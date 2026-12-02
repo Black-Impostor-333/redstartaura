@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "FAQ",
+  description: "Shipping, returns, and product questions for AURA eaux de parfum.",
+};
+
+const groups = [
+  {
+    title: "Shipping",
+    items: [
+      ["Where do you ship?", "Across India. Enter your pincode at checkout, or on the fragrance page, and we check serviceability. When Shiprocket is connected, that check and the airway bill are live. Until then, a preview courier stands in."],
+      ["How long does it take?", "Most parcels arrive in three to seven working days after dispatch. The estimate on your pincode is a guide, not a promise from the courier."],
+      ["What does shipping cost?", "₹49 on orders under ₹399, and complimentary from ₹399. If Shiprocket quotes a different rate, checkout shows that rate before you pay. Orders of ₹399 or more are sent complimentary and the house covers the courier."],
+      ["How do I track?", "Use the order id with the email or phone from checkout. The page shows the status, the airway bill, and the courier once a shipment exists."],
+    ],
+  },
+  {
+    title: "Returns",
+    items: [
+      ["Can I return a bottle?", "Unopened bottles can be returned within 7 days of delivery. Opened fragrances are final sale, for hygiene. If a bottle arrives damaged or is not what you ordered, write to us with the order id and we will replace it or refund it."],
+      ["How do refunds work?", "Approved refunds go back to the original Razorpay payment. In preview mode no money moves."],
+    ],
+  },
+  {
+    title: "The fragrances",
+    items: [
+      ["What size is this?", "10 ml eau de parfum. The catalogue can hold other sizes later. Only sizes marked active are for sale."],
+      ["Are the notes the ingredient list?", "No. Notes describe the scent. The carton carries the full ingredient list. Every listed bottle is alcohol-based and for external use."],
+      ["Why are some names missing?", "Still Fresh, Luxe, and Still Dark exist in the house records and stay unlisted until they are safety-checked and their prices are confirmed. Zest is ₹99, Bloom is ₹129, and Still is ₹149."],
+      ["Is the price inclusive?", "Prices are in INR and include applicable taxes."],
+    ],
+  },
+];
+
+export default function FaqPage() {
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+      <p className="eyebrow text-muted">Questions</p>
+      <h1 className="mt-3 font-serif text-6xl">FAQ</h1>
+      <div className="mt-12 space-y-12">
+        {groups.map((group) => (
+          <section key={group.title}>
+            <h2 className="font-serif text-4xl">{group.title}</h2>
+            <div className="mt-4 divide-y divide-line border-y border-line">
+              {group.items.map(([question, answer]) => (
+                <details key={question} className="py-4">
+                  <summary className="cursor-pointer text-base">{question}</summary>
+                  <p className="mt-3 text-sm leading-6 text-muted">{answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

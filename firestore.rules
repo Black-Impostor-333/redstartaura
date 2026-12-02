@@ -1,0 +1,281 @@
+rules_version = '2';
+// Prototype rules for the AURA shop. Review them before a public launch.
+//
+// Assumed data model
+//
+// products/{productId}
+//   id, slug, position, name, epithet, tagline, description, story,
+//   families, notes, sizes, active, safetyChecked, image, imageAlt,
+//   accent, ingredients, safety
+//   Public read is intentional: the catalogue is the shop.
+//
+// content/homepage — marketing copy, no personal data. Admin SDK only.
+// inventory/{id} — packaging counts. Admin only.
+// discounts/{code} — admin only.
+// orders/{orderId} — customer PII. Owner read, admin write.
+// users/{uid} — name, email, phone. Owner, or admin.
+// messages/{id} — contact form. Admin only.
+// checkouts/{id} — in-progress payment. Admin only.
+// meta/shop — seed marker. Admin only.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAllowlistedAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() in [
+          "admin@aura.test"
+        ];
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.admin == true || isAllowlistedAdmin()
+      );
+    }
+
+    function isIso(value) {
+      return value is string && value.matches("^\\d{4}-\\d{2}-\\d{2}T.*");
+    }
+
+    function stringListOk(list) {
+      return list is list
+        && list.size() >= 1
+        && list.size() <= 8
+        && list[0] is string && list[0].size() > 0 && list[0].size() <= 40
+        && (list.size() < 2 || (list[1] is string && list[1].size() > 0 && list[1].size() <= 40))
+        && (list.size() < 3 || (list[2] is string && list[2].size() > 0 && list[2].size() <= 40))
+        && (list.size() < 4 || (list[3] is string && list[3].size() > 0 && list[3].size() <= 40))
+        && (list.size() < 5 || (list[4] is string && list[4].size() > 0 && list[4].size() <= 40))
+        && (list.size() < 6 || (list[5] is string && list[5].size() > 0 && list[5].size() <= 40))
+        && (list.size() < 7 || (list[6] is string && list[6].size() > 0 && list[6].size() <= 40))
+        && (list.size() < 8 || (list[7] is string && list[7].size() > 0 && list[7].size() <= 40));
+    }
+
+    function sizeOk(size) {
+      return size is map
+        && size.keys().hasOnly(["id", "label", "volumeMl", "priceInr", "priceIsPlaceholder", "priceNote", "sku", "stock", "active"])
+        && size.id is string && size.id.size() > 0 && size.id.size() <= 40
+        && size.label is string && size.label.size() > 0 && size.label.size() <= 40
+        && size.volumeMl is int && size.volumeMl > 0 && size.volumeMl <= 200
+        && size.priceInr is int && size.priceInr >= 0 && size.priceInr <= 100000
+        && size.priceIsPlaceholder is bool
+        && size.priceNote is string && size.priceNote.size() <= 240
+        && size.sku is string && size.sku.size() > 0 && size.sku.size() <= 40
+        && size.stock is int && size.stock >= 0 && size.stock <= 100000
+        && size.active is bool;
+    }
+
+    function sizesOk(sizes) {
+      return sizes is list && sizes.size() >= 1 && sizes.size() <= 4
+        && sizeOk(sizes[0])
+        && (sizes.size() < 2 || sizeOk(sizes[1]))
+        && (sizes.size() < 3 || sizeOk(sizes[2]))
+        && (sizes.size() < 4 || sizeOk(sizes[3]));
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasOnly([
+          "id", "slug", "position", "name", "epithet", "tagline", "description", "story",
+          "families", "notes", "sizes", "active", "safetyChecked", "image", "imageAlt",
+          "accent", "ingredients", "safety"
+        ])
+        && data.id is string && data.id.size() > 0 && data.id.size() <= 80
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80
+        && data.position is int && data.position >= 0 && data.position <= 999
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.epithet is string && data.epithet.size() >= 1 && data.epithet.size() <= 40
+        && data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 80
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 800
+        && data.story is string && data.story.size() <= 800
+        && stringListOk(data.families)
+        && data.notes is map
+        && data.notes.keys().hasOnly(["top", "heart", "base"])
+        && stringListOk(data.notes.top)
+        && stringListOk(data.notes.heart)
+        && stringListOk(data.notes.base)
+        && sizesOk(data.sizes)
+        && data.active is bool
+        && data.safetyChecked is bool
+        && data.image is string && data.image.size() > 0 && data.image.size() <= 500
+        && data.imageAlt is string && data.imageAlt.size() >= 4 && data.imageAlt.size() <= 180
+        && data.accent is string && data.accent.size() <= 20
+        && data.ingredients is string && data.ingredients.size() >= 4 && data.ingredients.size() <= 600
+        && data.safety is string && data.safety.size() >= 4 && data.safety.size() <= 800;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasOnly(["id", "name", "email", "phone", "createdAt"])
+        && data.id is string && data.id.size() > 0 && data.id.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.email is string
+        && data.email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$")
+        && data.email.size() <= 120
+        && data.phone is string && data.phone.size() <= 15
+        && isIso(data.createdAt);
+    }
+
+    function addressOk(address) {
+      return address is map
+        && address.keys().hasOnly(["fullName", "phone", "email", "line1", "line2", "city", "state", "pincode", "country"])
+        && address.fullName is string && address.fullName.size() >= 2 && address.fullName.size() <= 80
+        && address.phone is string && address.phone.matches("^[6-9]\\d{9}$")
+        && address.email is string && address.email.size() <= 120
+        && address.line1 is string && address.line1.size() >= 4 && address.line1.size() <= 160
+        && address.line2 is string && address.line2.size() <= 160
+        && address.city is string && address.city.size() >= 2 && address.city.size() <= 60
+        && address.state is string && address.state.size() >= 2 && address.state.size() <= 80
+        && address.pincode is string && address.pincode.matches("^[1-9]\\d{5}$")
+        && address.country == "IN";
+    }
+
+    function itemOk(item) {
+      return item is map
+        && item.keys().hasOnly(["productId", "slug", "name", "sizeId", "sizeLabel", "sku", "qty", "unitPriceInr", "priceIsPlaceholder"])
+        && item.productId is string && item.productId.size() <= 80
+        && item.name is string && item.name.size() <= 80
+        && item.qty is int && item.qty >= 1 && item.qty <= 5
+        && item.unitPriceInr is int && item.unitPriceInr >= 0 && item.unitPriceInr <= 100000;
+    }
+
+    function itemsOk(items) {
+      return items is list && items.size() >= 1 && items.size() <= 12
+        && itemOk(items[0])
+        && (items.size() < 2 || itemOk(items[1]))
+        && (items.size() < 3 || itemOk(items[2]))
+        && (items.size() < 4 || itemOk(items[3]))
+        && (items.size() < 5 || itemOk(items[4]))
+        && (items.size() < 6 || itemOk(items[5]));
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasOnly([
+          "id", "userId", "email", "phone", "address", "items", "subtotal", "discount",
+          "discountCode", "shipping", "total", "paymentStatus", "paymentMethod",
+          "razorpayOrderId", "razorpayPaymentId", "fulfilmentStatus", "shipment",
+          "timeline", "createdAt", "updatedAt"
+        ])
+        && data.id is string && data.id.size() >= 6 && data.id.size() <= 40
+        && data.email is string && data.email.size() <= 120
+        && data.phone is string && data.phone.size() <= 15
+        && addressOk(data.address)
+        && itemsOk(data.items)
+        && data.subtotal is int && data.subtotal >= 0 && data.subtotal <= 500000
+        && data.discount is int && data.discount >= 0 && data.discount <= data.subtotal
+        && data.shipping is int && data.shipping >= 0 && data.shipping <= 20000
+        && data.total is int && data.total >= 0 && data.total <= 500000
+        && data.paymentStatus in ["paid", "failed"]
+        && data.paymentMethod in ["razorpay", "preview"]
+        && data.fulfilmentStatus in ["processing", "dispatched", "delivered", "cancelled"]
+        && data.timeline is list && data.timeline.size() >= 1 && data.timeline.size() <= 20
+        && isIso(data.createdAt)
+        && isIso(data.updatedAt)
+        && (!("userId" in data) || (data.userId is string && data.userId.size() <= 128))
+        && (!("discountCode" in data) || (data.discountCode is string && data.discountCode.size() <= 40));
+    }
+
+    function canReadOrder() {
+      return isAdmin()
+        || (isAuthenticated() && resource.data.userId == request.auth.uid)
+        || (
+          isAuthenticated()
+          && request.auth.token.email_verified == true
+          && request.auth.token.email is string
+          && resource.data.email == request.auth.token.email.lower()
+        );
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidProduct(request.resource.data) && request.resource.data.id == productId;
+      allow update: if isAdmin()
+        && isValidProduct(request.resource.data)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.id == productId;
+      allow delete: if isAdmin();
+    }
+
+    match /content/{docId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    match /inventory/{itemId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(["id", "name", "sku", "kind", "quantity", "reorderAt", "unit", "note"])
+        && request.resource.data.id == itemId
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.quantity is int && request.resource.data.quantity >= 0
+        && request.resource.data.reorderAt is int && request.resource.data.reorderAt >= 0
+        && request.resource.data.kind in ["packaging", "component", "other"];
+      allow delete: if isAdmin();
+    }
+
+    match /discounts/{code} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(["code", "type", "value", "active", "minSubtotal", "label"])
+        && request.resource.data.code == code
+        && request.resource.data.type in ["percent", "flat"]
+        && request.resource.data.value is int && request.resource.data.value >= 1 && request.resource.data.value <= 10000
+        && request.resource.data.active is bool
+        && request.resource.data.minSubtotal is int && request.resource.data.minSubtotal >= 0
+        && (request.resource.data.type == "flat" || request.resource.data.value <= 90);
+      allow delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow read: if canReadOrder();
+      allow create: if isAdmin() && isValidOrder(request.resource.data) && request.resource.data.id == orderId;
+      allow update: if isAdmin()
+        && isValidOrder(request.resource.data)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.email == resource.data.email;
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isAuthenticated()
+        && isValidUser(request.resource.data)
+        && request.resource.data.id == userId
+        && request.resource.data.email.lower() == request.auth.token.email.lower()
+        && (isOwner(userId) || isAdmin());
+      allow update: if isValidUser(request.resource.data)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (isAdmin() || isOwner(userId));
+      allow delete: if isAdmin();
+    }
+
+    match /messages/{messageId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(["id", "name", "email", "phone", "message", "createdAt"])
+        && request.resource.data.id == messageId
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.message is string && request.resource.data.message.size() <= 2000
+        && isIso(request.resource.data.createdAt);
+      allow delete: if isAdmin();
+    }
+
+    match /checkouts/{checkoutId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /meta/{docId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

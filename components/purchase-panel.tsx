@@ -1,0 +1,128 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { Button, Field, Input } from "@/components/ui";
+import { useShop } from "@/components/shop-context";
+import { formatInr } from "@/lib/format";
+import { activeSizes } from "@/lib/pricing";
+import type { Product, Serviceability } from "@/lib/types";
+
+export function PurchasePanel({ product }: { product: Product }) {
+  const sizes = activeSizes(product);
+  const shop = useShop();
+  const router = useRouter();
+  const [sizeId, setSizeId] = useState(sizes[0]?.id ?? "");
+  const [qty, setQty] = useState(1);
+  const [pincode, setPincode] = useState("");
+  const [service, setService] = useState<Serviceability | null>(null);
+  const [checking, setChecking] = useState(false);
+  const size = useMemo(() => sizes.find((entry) => entry.id === sizeId) ?? sizes[0], [sizeId, sizes]);
+
+  if (!size) return <p>This bottle is not available.</p>;
+  const soldOut = size.stock < 1;
+
+  async function checkPin() {
+    setChecking(true);
+    setService(null);
+    const response = await fetch("/api/shipping/serviceability", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pincode, units: qty, merchandise: size.priceInr * qty }),
+    });
+    const data = (await response.json()) as Serviceability & { error?: string };
+    setChecking(false);
+    if (!response.ok) {
+      setService({ serviceable: false, pincode, shippingInr: 0, etaDays: 0, courier: "", mock: true, message: data.error || "Could not check that pincode." });
+      return;
+    }
+    setService(data);
+  }
+
+  function buyNow() {
+    sessionStorage.setItem("aura.buynow", JSON.stringify([{ productId: product.id, sizeId: size.id, qty }]));
+    router.push("/checkout?mode=now");
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="text-sm text-muted">{size.label} · Eau de Parfum</p>
+        <p className="mt-2 font-serif text-4xl tabular-nums">{formatInr(size.priceInr)}</p>
+        {size.priceIsPlaceholder ? <p className="mt-2 text-sm text-gold">This price is a placeholder until it is confirmed.</p> : null}
+        <p className="mt-2 text-sm text-muted">{soldOut ? "Currently unavailable" : `${size.stock} in the atelier`}</p>
+      </div>
+      {sizes.length > 1 ? (
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Bottle size">
+          {sizes.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              role="radio"
+              aria-checked={entry.id === size.id}
+              onClick={() => setSizeId(entry.id)}
+              className={`min-h-11 border px-4 text-sm ${entry.id === size.id ? "border-navy bg-navy text-ice" : "border-line bg-white"}`}
+            >
+              {entry.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <div className="flex items-center gap-3">
+        <label htmlFor="qty" className="text-[11px] uppercase tracking-[0.18em] text-muted">
+          Qty
+        </label>
+        <Input
+          id="qty"
+          type="number"
+          min={1}
+          max={Math.min(5, size.stock || 1)}
+          value={qty}
+          onChange={(event) => setQty(Math.max(1, Math.min(5, Number(event.target.value) || 1)))}
+          className="!w-20"
+          disabled={soldOut}
+        />
+      </div>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button
+          className="flex-1"
+          disabled={soldOut}
+          onClick={() => shop.addToCart({ productId: product.id, sizeId: size.id, qty }, product.name)}
+        >
+          Add to bag
+        </Button>
+        <Button variant="line" className="flex-1" disabled={soldOut} onClick={buyNow}>
+          Buy now
+        </Button>
+      </div>
+      <form
+        className="border-t border-line pt-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void checkPin();
+        }}
+      >
+        <Field label="Check delivery" htmlFor="pincode" hint="Indian pincodes. Free shipping from ₹399.">
+          <div className="flex gap-2">
+            <Input
+              id="pincode"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              maxLength={6}
+              value={pincode}
+              onChange={(event) => setPincode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+              placeholder="Pincode"
+              aria-describedby="pin-result"
+            />
+            <Button type="submit" variant="line" disabled={checking || pincode.length !== 6}>
+              {checking ? "Checking" : "Check"}
+            </Button>
+          </div>
+        </Field>
+        <p id="pin-result" className="mt-3 text-sm text-muted" aria-live="polite">
+          {service ? (service.serviceable ? `${service.message}${service.shippingInr ? ` · ${formatInr(service.shippingInr)}` : ""}` : service.message) : "Ships across India once the pincode is serviceable."}
+        </p>
+      </form>
+    </div>
+  );
+}

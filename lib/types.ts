@@ -1,0 +1,221 @@
+export type ScentNotes = {
+  top: string[];
+  heart: string[];
+  base: string[];
+};
+
+export type BottleSize = {
+  id: string;
+  label: string;
+  volumeMl: number;
+  priceInr: number;
+  priceIsPlaceholder: boolean;
+  priceNote: string;
+  sku: string;
+  stock: number;
+  active: boolean;
+};
+
+export type Product = {
+  id: string;
+  slug: string;
+  position: number;
+  name: string;
+  epithet: string;
+  tagline: string;
+  description: string;
+  story: string;
+  families: string[];
+  notes: ScentNotes;
+  sizes: BottleSize[];
+  active: boolean;
+  safetyChecked: boolean;
+  image: string;
+  imageAlt: string;
+  accent: string;
+  ingredients: string;
+  safety: string;
+};
+
+export type InventoryItem = {
+  id: string;
+  name: string;
+  sku: string;
+  kind: "packaging" | "component" | "other";
+  quantity: number;
+  reorderAt: number;
+  unit: string;
+  note: string;
+};
+
+export type DiscountCode = {
+  code: string;
+  type: "percent" | "flat";
+  value: number;
+  active: boolean;
+  minSubtotal: number;
+  label: string;
+};
+
+export type HomeContent = {
+  heroLine: string;
+  tagline: string;
+  cta: string;
+  announcement: string;
+  storyTitle: string;
+  storyTeaser: string;
+};
+
+export type Address = {
+  fullName: string;
+  phone: string;
+  email: string;
+  line1: string;
+  line2: string;
+  city: string;
+  state: string;
+  pincode: string;
+  country: "IN";
+};
+
+export type OrderItem = {
+  productId: string;
+  slug: string;
+  name: string;
+  sizeId: string;
+  sizeLabel: string;
+  sku: string;
+  qty: number;
+  unitPriceInr: number;
+  priceIsPlaceholder: boolean;
+};
+
+export type TimelineEvent = {
+  key: string;
+  label: string;
+  at: string;
+  note?: string;
+};
+
+export type TrackingActivity = {
+  at: string;
+  status: string;
+  location?: string;
+};
+
+export type ShipmentInfo = {
+  mock: boolean;
+  orderId?: string;
+  shipmentId?: string;
+  awb?: string;
+  courier?: string;
+  status?: string;
+  trackingUrl?: string;
+  error?: string;
+  activities: TrackingActivity[];
+};
+
+export type FulfilmentStatus = "processing" | "dispatched" | "delivered" | "cancelled";
+
+export type Order = {
+  id: string;
+  userId?: string;
+  email: string;
+  phone: string;
+  address: Address;
+  items: OrderItem[];
+  subtotal: number;
+  discount: number;
+  discountCode?: string;
+  shipping: number;
+  total: number;
+  paymentStatus: "paid" | "failed";
+  paymentMethod: "razorpay" | "preview";
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  fulfilmentStatus: FulfilmentStatus;
+  shipment?: ShipmentInfo;
+  timeline: TimelineEvent[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CheckoutSession = {
+  id: string;
+  userId?: string;
+  items: OrderItem[];
+  address: Address;
+  subtotal: number;
+  discount: number;
+  discountCode?: string;
+  shipping: number;
+  total: number;
+  courier: string;
+  etaDays: number;
+  shippingMock: boolean;
+  razorpayOrderId?: string;
+  status: "pending" | "paid";
+  orderId?: string;
+  createdAt: string;
+};
+
+export type ContactMessage = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  createdAt: string;
+};
+
+export type StoredUser = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  passwordHash?: string;
+  createdAt: string;
+};
+
+export type SessionUser = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  admin: boolean;
+};
+
+export type CartLine = {
+  productId: string;
+  sizeId: string;
+  qty: number;
+};
+
+export type Serviceability = {
+  serviceable: boolean;
+  pincode: string;
+  shippingInr: number;
+  etaDays: number;
+  courier: string;
+  mock: boolean;
+  message: string;
+};
+
+export type PublicCatalog = {
+  products: Product[];
+  content: HomeContent;
+  offers: { code: string; label: string }[];
+  preview: boolean;
+  payments: "razorpay" | "preview";
+  shipping: "shiprocket" | "preview";
+};
+
+export type CustomerRow = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  orders: number;
+  spend: number;
+  createdAt: string;
+};
