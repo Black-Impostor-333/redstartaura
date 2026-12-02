@@ -1,8 +1,6 @@
 import { mkdir, readFile, rename, stat, writeFile } from "fs/promises";
 import path from "path";
-import type { DocumentData } from "firebase-admin/firestore";
 import { cloneSeed } from "@/lib/catalog";
-import { adminDb } from "@/lib/server/firebase-admin";
 import { isLive, previewPassword } from "@/lib/server/mode";
 import { hashPassword } from "@/lib/server/password";
 import type {
@@ -132,11 +130,16 @@ function strip(value: unknown): unknown {
   return value;
 }
 
+async function firestore() {
+  const { adminDb } = await import("@/lib/server/firebase-admin");
+  return adminDb();
+}
+
 async function syncCollection(name: string, previous: { id: string }[], next: { id: string }[]) {
-  const db = adminDb();
+  const db = await firestore();
   const kept = new Set(next.map((item) => item.id));
   for (const item of next) {
-    await db.collection(name).doc(item.id).set(strip(item) as DocumentData);
+    await db.collection(name).doc(item.id).set(strip(item) as { [key: string]: unknown });
   }
   for (const item of previous) {
     if (!kept.has(item.id)) await db.collection(name).doc(item.id).delete();
@@ -144,7 +147,7 @@ async function syncCollection(name: string, previous: { id: string }[], next: { 
 }
 
 async function seedLiveIfNeeded() {
-  const db = adminDb();
+  const db = await firestore();
   const meta = await db.collection("meta").doc("shop").get();
   if (meta.exists && meta.data()?.seeded === true) return;
   const seed = cloneSeed();
@@ -159,7 +162,7 @@ async function seedLiveIfNeeded() {
 
 async function liveRead(): Promise<AppState> {
   await seedLiveIfNeeded();
-  const db = adminDb();
+  const db = await firestore();
   const [products, inventory, discounts, content, orders, checkouts, messages, users] = await Promise.all([
     db.collection("products").get(),
     db.collection("inventory").get(),
@@ -188,7 +191,7 @@ async function liveRead(): Promise<AppState> {
 }
 
 async function liveWrite(previous: AppState, next: AppState) {
-  const db = adminDb();
+  const db = await firestore();
   await syncCollection("products", previous.products, next.products.map((product, position) => ({ ...product, position })));
   await syncCollection("inventory", previous.inventory, next.inventory);
   const previousDiscounts = previous.discounts.map((discount) => ({ ...discount, id: discount.code }));

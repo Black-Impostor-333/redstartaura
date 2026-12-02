@@ -8,7 +8,6 @@ import { makeOrderId } from "@/lib/format";
 import { ShopError } from "@/lib/server/errors";
 import { isAdminEmail, isLive, paymentsMode, shippingMode } from "@/lib/server/mode";
 import { readState, updateState, type AppState } from "@/lib/server/persist";
-import { adminAuth, adminBucket } from "@/lib/server/firebase-admin";
 import { hashPassword, verifyPassword } from "@/lib/server/password";
 import {
   bookShipment,
@@ -565,7 +564,8 @@ export async function updateProfile(user: SessionUser, name: string, phone: stri
 export async function liveUser(token: string): Promise<SessionUser | null> {
   if (!isLive()) return null;
   try {
-    const decoded = await adminAuth().verifyIdToken(token);
+    const { adminAuth } = await import("@/lib/server/firebase-admin");
+    const decoded = await (await adminAuth()).verifyIdToken(token);
     const email = decoded.email?.toLowerCase() ?? "";
     if (!email) return null;
     const admin = decoded.admin === true || (decoded.email_verified === true && isAdminEmail(email));
@@ -613,7 +613,8 @@ export async function saveUpload(productId: string, file: File) {
   if (isLive()) {
     const token = randomUUID();
     const objectPath = `products/${productId}/${filename}`;
-    const bucketFile = adminBucket().file(objectPath);
+    const { adminBucket } = await import("@/lib/server/firebase-admin");
+    const bucketFile = (await adminBucket()).file(objectPath);
     await bucketFile.save(bytes, {
       contentType: file.type,
       metadata: { metadata: { firebaseStorageDownloadTokens: token } },
