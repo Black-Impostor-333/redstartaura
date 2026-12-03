@@ -1,3 +1,10 @@
+export function shipmentTrackUrl(shipment?: { awb?: string; trackingUrl?: string; mock?: boolean; courier?: string }) {
+  if (!shipment?.awb) return undefined;
+  if (shipment.trackingUrl) return shipment.trackingUrl;
+  if (!shipment.mock && shipment.courier === "Delhivery") return `https://www.delhivery.com/track/package/${encodeURIComponent(shipment.awb)}`;
+  return undefined;
+}
+
 export function formatInr(value: number) {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",

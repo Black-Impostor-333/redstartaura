@@ -31,12 +31,12 @@ export function paymentsMode(): "razorpay" | "preview" {
   return process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET ? "razorpay" : "preview";
 }
 
-export function shiprocketConfigured() {
-  return Boolean(process.env.SHIPROCKET_TOKEN || (process.env.SHIPROCKET_EMAIL && process.env.SHIPROCKET_PASSWORD));
+export function delhiveryConfigured() {
+  return Boolean(process.env.DELHIVERY_API_TOKEN);
 }
 
-export function shippingMode(): "shiprocket" | "preview" {
-  return shiprocketConfigured() ? "shiprocket" : "preview";
+export function shippingMode(): "delhivery" | "preview" {
+  return delhiveryConfigured() ? "delhivery" : "preview";
 }
 
 export function previewPassword() {

@@ -66,7 +66,7 @@ export default async function HomePage() {
       <section className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:grid-cols-3 sm:px-6">
         {[
           ["10 ml", "Eau de parfum, sized to be worn before it is owned."],
-          ["India first", "Prepaid with Razorpay. Dispatched through Shiprocket."],
+          ["India first", "Prepaid with Razorpay. Dispatched through Delhivery."],
           ["One house", "Only safety-checked AURA fragrances are listed."],
         ].map(([title, copy]) => (
           <div key={title} className="border-t border-line pt-5">

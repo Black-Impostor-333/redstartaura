@@ -22,7 +22,7 @@ npm run dev -- -p 43123
 
 Open [http://127.0.0.1:43123](http://127.0.0.1:43123).
 
-No Firebase, Razorpay, or Shiprocket keys are required. Without them the shop runs in **preview**:
+No Firebase, Razorpay, or Delhivery keys are required. Without them the shop runs in **preview**:
 
 - Catalogue, orders, messages, stock, and accounts live in `.data/store.json` when that directory is writable. On a read-only host such as Vercel, the same preview store uses `/tmp/aura-preview-store.json`, then memory if `/tmp` cannot be written either. The shop and checkout still respond. Preview orders on Vercel last only as long as that server instance.
 - Sign in at `/account` with `admin@aura.test` / `aura-preview` to open `/admin`.
@@ -41,13 +41,13 @@ Photographs live in `public/products/`. Replace a file, or upload another from t
 
 ## Environment
 
-See `.env.example`. Preview keeps working until **both** the Firebase web config and `FIREBASE_SERVICE_ACCOUNT_JSON` are set. Razorpay and Shiprocket switch on independently when their own keys are present.
+See `.env.example`. Preview keeps working until **both** the Firebase web config and `FIREBASE_SERVICE_ACCOUNT_JSON` are set. Razorpay and Delhivery switch on independently when their own keys are present.
 
 | Service | What turns it on |
 | --- | --- |
 | Firebase Auth, Firestore, Storage | Web config **and** service account JSON |
 | Razorpay | `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Checkout sends the buyer to a Razorpay Payment Link. |
-| Shiprocket | `SHIPROCKET_EMAIL` + `SHIPROCKET_PASSWORD`, or `SHIPROCKET_TOKEN` |
+| Delhivery | `DELHIVERY_API_TOKEN`. Pickup name and pincode default to the registered warehouse. |
 
 `AUTH_SECRET` signs the preview session cookie. Set a long random value before anyone else can reach the server. `ADMIN_PREVIEW_PASSWORD` is only for the preview account.
 
@@ -87,14 +87,14 @@ I've set up prototype Security Rules to keep the data in Firestore safe. They ar
 2. Copy the test Key Id and Key Secret into `.env.local`.
 3. Use the test cards and UPI from Razorpay's dashboard. The checkout script verifies `order_id|payment_id` with HMAC SHA256 on the server before an order is stored.
 
-## Shiprocket
+## Delhivery
 
-1. Create a Shiprocket account and a pickup location. The location **name** must match `SHIPROCKET_PICKUP_LOCATION` (default `Primary`).
-2. Set `SHIPROCKET_PICKUP_PINCODE` to that location's pincode.
-3. In Settings → API, create an API user. Put that email and password in `SHIPROCKET_EMAIL` and `SHIPROCKET_PASSWORD`. Or paste a bearer token into `SHIPROCKET_TOKEN`.
-4. On a paid order the server creates an adhoc order, asks for an airway bill, and stores the courier. Tracking reads `/courier/track/awb/{awb}` when the customer looks up the order. The atelier can book a shipment again if the first attempt failed. Payment is still accepted if Shiprocket is briefly down; the order stays in processing with the error on the shipment.
+1. Use the Delhivery One B2C live API. Put the token in `DELHIVERY_API_TOKEN`. It is sent as `Authorization: Token <token>` and is never written into the source.
+2. `DELHIVERY_PICKUP_LOCATION` must be the registered warehouse name (`REDSTART AURA B2C`). `DELHIVERY_PICKUP_PINCODE` is `201002`. `DELHIVERY_BASE_URL` defaults to `https://track.delhivery.com`.
+3. Checkout checks the pincode, then quotes surface prepaid charges and rounds the total up to the next rupee. That quote is calculated again on the server when the payment link is created. If the rate call fails, checkout uses the ₹49 fallback. An unserviceable pincode blocks payment.
+4. After payment, the server manifests the shipment and stores the waybill. Tracking is `https://www.delhivery.com/track/package/<waybill>`. The atelier can retry a failed booking. Payment is still accepted if Delhivery is briefly down; the order stays in processing with Delhivery's error on the shipment.
 
-Weight sent to Shiprocket is at least 0.5 kg, which is the usual minimum billable weight for a 10 ml parcel.
+Weight is the same parcel weight as before: at least 0.5 kg, then 0.1 kg for each extra bottle, sent to Delhivery in grams.
 
 ## Seed
 
@@ -112,7 +112,7 @@ Confirmed prices are in `lib/catalog.ts`. Placeholder prices are flagged `priceI
 
 Import the repository as a Next.js project. No `vercel.json` is required. The framework preset builds with `next build`.
 
-No environment variables are required for a preview deployment. The site, bag, and checkout run without Firebase, Razorpay, or Shiprocket. Add variables only when you connect a service. `NEXT_PUBLIC_*` values are exposed to the browser. Never put the Razorpay secret, the Shiprocket password, or the service account in a `NEXT_PUBLIC_` name.
+No environment variables are required for a preview deployment. The site, bag, and checkout run without Firebase, Razorpay, or Delhivery. Add variables only when you connect a service. `NEXT_PUBLIC_*` values are exposed to the browser. Never put the Razorpay secret, the Delhivery token, or the service account in a `NEXT_PUBLIC_` name.
 
 | When you connect it | Variables |
 | --- | --- |
@@ -121,7 +121,7 @@ No environment variables are required for a preview deployment. The site, bag, a
 | Preview session | `AUTH_SECRET`, `ADMIN_PREVIEW_PASSWORD` |
 | Firebase | `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`, `FIREBASE_SERVICE_ACCOUNT_JSON` |
 | Razorpay | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`. Optional: `RAZORPAY_WEBHOOK_SECRET` for `payment_link.paid`. |
-| Shiprocket | `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD` or `SHIPROCKET_TOKEN`, plus `SHIPROCKET_PICKUP_LOCATION` and `SHIPROCKET_PICKUP_PINCODE` |
+| Delhivery | `DELHIVERY_API_TOKEN`, `DELHIVERY_PICKUP_LOCATION`, `DELHIVERY_PICKUP_PINCODE`. Optional: `DELHIVERY_BASE_URL`. |
 
 Set `NEXT_PUBLIC_SITE_URL` to the deployment URL, then to the real domain when you have one. Connect Firebase before taking real orders. Until then, preview data on Vercel is stored in `/tmp` or memory and does not survive a new instance. Uploaded product photos also need Firebase Storage; paste an image URL if the host filesystem is read-only.
 
@@ -129,7 +129,7 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployment URL, then to the real domain when y
 
 - A Firebase project (Auth, Firestore, Storage, service account, deployed rules).
 - A Razorpay account, in test mode first.
-- A Shiprocket account, pickup location, and API user.
+- A Delhivery One B2C token and the registered warehouse `REDSTART AURA B2C`.
 - The domain, then `NEXT_PUBLIC_SITE_URL` and the Firebase authorized domain.
 - The founder's real admin email in `ADMIN_EMAILS` and in the rules allowlist, or an admin custom claim.
 - Confirmed prices for Still Fresh and Luxe before they are listed. Still Dark stays off the shop until it is safety-checked.

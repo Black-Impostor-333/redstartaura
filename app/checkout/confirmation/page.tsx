@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useShop } from "@/components/shop-context";
-import { formatInr, formatWhenTime } from "@/lib/format";
+import { formatInr, formatWhenTime, shipmentTrackUrl } from "@/lib/format";
 import type { Order } from "@/lib/types";
 
 function unpaidCopy(status: string) {
@@ -108,7 +108,19 @@ function Confirmation() {
             {order.id} · {formatInr(order.total)}
           </p>
           <p className="mt-2 text-sm text-muted">
-            A note is kept for {order.email}. {order.shipment?.awb ? `Airway bill ${order.shipment.awb}.` : "The airway bill will appear once the courier assigns it."}
+            A note is kept for {order.email}.{" "}
+            {order.shipment?.awb ? (
+              <>
+                Waybill {order.shipment.awb}.{" "}
+                {shipmentTrackUrl(order.shipment) ? (
+                  <a className="underline" href={shipmentTrackUrl(order.shipment)} target="_blank" rel="noreferrer">
+                    Track with Delhivery
+                  </a>
+                ) : null}
+              </>
+            ) : (
+              "The waybill will appear once Delhivery assigns it."
+            )}
           </p>
           <ol className="mt-8 space-y-4 border-l border-line pl-5">
             {order.timeline.map((event) => (

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { SAFETY_COPY } from "@/lib/catalog";
-import { formatInr, formatWhen } from "@/lib/format";
+import { formatInr, formatWhen, shipmentTrackUrl } from "@/lib/format";
 import type { ContactMessage, CustomerRow, DiscountCode, FulfilmentStatus, HomeContent, InventoryItem, Order, Product } from "@/lib/types";
 
 type AdminData = {
@@ -336,7 +336,16 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: (order: Order
           </p>
           <p className="mt-2 text-sm">{order.items.map((item) => `${item.name} ${item.sizeLabel} × ${item.qty}`).join(", ")}</p>
           <p className="mt-2 text-sm">
-            {order.paymentStatus === "paid" ? "Paid" : "Awaiting payment"} · {order.paymentMethod === "preview" ? "Preview payment" : "Razorpay"} · {order.shipment?.awb ? `AWB ${order.shipment.awb}` : "No AWB yet"}
+            {order.paymentStatus === "paid" ? "Paid" : "Awaiting payment"} · {order.paymentMethod === "preview" ? "Preview payment" : "Razorpay"} · {order.shipment?.awb ? `Waybill ${order.shipment.awb}` : "No waybill yet"}
+            {shipmentTrackUrl(order.shipment) ? (
+              <>
+                {" "}
+                ·{" "}
+                <a className="underline" href={shipmentTrackUrl(order.shipment)} target="_blank" rel="noreferrer">
+                  Track
+                </a>
+              </>
+            ) : null}
             {order.shipment?.courier ? ` · ${order.shipment.courier}` : ""}
             {order.shipment?.mock ? " · preview" : ""}
           </p>

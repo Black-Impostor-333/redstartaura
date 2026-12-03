@@ -84,7 +84,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <details className="border-t border-line py-4">
             <summary className="cursor-pointer text-[11px] uppercase tracking-[0.18em]">Shipping</summary>
             <p className="mt-3 text-sm leading-6 text-muted">
-              Prepaid orders ship across India. Shipping is calculated at checkout from your pincode. The check above uses Shiprocket when it is connected, and a preview courier until then. Most addresses arrive in three to seven working days. The bottle travels upright, capped, and boxed.
+              Prepaid orders ship across India. Shipping is calculated at checkout from your pincode. The check above uses Delhivery when it is connected, and a preview courier until then. Most addresses arrive in three to seven working days. The bottle travels upright, capped, and boxed.
             </p>
           </details>
         </div>

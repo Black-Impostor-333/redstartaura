@@ -7,7 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Button, Field, Input } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { firebaseAuthCode, friendlyAuthError } from "@/lib/auth-errors";
-import { formatInr, formatWhen } from "@/lib/format";
+import { formatInr, formatWhen, shipmentTrackUrl } from "@/lib/format";
 import type { Order } from "@/lib/types";
 
 export function AccountView() {
@@ -270,7 +270,16 @@ export function AccountView() {
                 <p className="font-medium">{order.id}</p>
                 <p className="text-sm text-muted">
                   {formatWhen(order.createdAt)} · {order.fulfilmentStatus}
-                  {order.shipment?.awb ? ` · AWB ${order.shipment.awb}` : ""}
+                  {order.shipment?.awb ? ` · Waybill ${order.shipment.awb}` : ""}
+                  {shipmentTrackUrl(order.shipment) ? (
+                    <>
+                      {" "}
+                      ·{" "}
+                      <a className="underline" href={shipmentTrackUrl(order.shipment)} target="_blank" rel="noreferrer">
+                        Track
+                      </a>
+                    </>
+                  ) : null}
                 </p>
               </div>
               <p className="tabular-nums">{formatInr(order.total)}</p>

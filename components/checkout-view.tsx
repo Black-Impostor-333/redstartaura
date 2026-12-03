@@ -287,7 +287,7 @@ export function CheckoutView() {
           {shop.payments === "razorpay"
             ? "You will be taken to Razorpay to pay by UPI, card, or netbanking."
             : "No charge is made. Connect Razorpay keys to take a real test payment."}{" "}
-          {shop.shipping === "shiprocket" ? "Shiprocket books the shipment after payment." : "A preview airway bill is created until Shiprocket is connected."}
+          {shop.shipping === "delhivery" ? "Delhivery books the shipment after payment." : "A preview airway bill is created until Delhivery is connected."}
         </p>
       </div>
       <aside className="h-fit border border-line bg-paper p-6">

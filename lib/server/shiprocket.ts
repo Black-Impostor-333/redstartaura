@@ -1,8 +1,11 @@
 import { parcelWeightKg } from "@/lib/india";
 import { PREVIEW_SHIPPING_INR } from "@/lib/pricing";
 import { ShopError } from "@/lib/server/errors";
-import { shiprocketConfigured } from "@/lib/server/mode";
 import type { Order, Serviceability, ShipmentInfo, TrackingActivity } from "@/lib/types";
+
+function shiprocketConfigured() {
+  return Boolean(process.env.SHIPROCKET_TOKEN || (process.env.SHIPROCKET_EMAIL && process.env.SHIPROCKET_PASSWORD));
+}
 
 const ROOT = "https://apiv2.shiprocket.in/v1/external";
 

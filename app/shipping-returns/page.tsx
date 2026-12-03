@@ -10,7 +10,7 @@ export default function ShippingPage() {
   return (
     <Policy title="Shipping and returns" lede="Small parcels, prepaid, sent across India.">
       <h2 className="font-serif text-3xl">Shipping</h2>
-      <p>We ship to serviceable Indian pincodes. Checkout checks the pincode before payment. With Shiprocket connected, that check uses live courier coverage and the order is booked for pickup after payment, with an airway bill when the courier assigns one. Without those keys, the shop uses a preview courier and a preview airway bill so the flow can be tried end to end.</p>
+      <p>We ship to serviceable Indian pincodes. Checkout checks the pincode before payment. With Delhivery connected, that check uses live coverage and the order is booked after payment, with a waybill when Delhivery assigns one. Without that token, the shop uses a preview courier and a preview airway bill so the flow can be tried end to end.</p>
       <p>Shipping is calculated at checkout from your pincode. The charge shown there is the courier quote, and it is added to the total before you pay. Most deliveries take three to seven working days after dispatch.</p>
       <h2 className="font-serif text-3xl">Returns</h2>
       <p>Unopened bottles may be returned within 7 days of delivery. Opened fragrances are final sale. If the parcel arrives damaged, leaking, or incorrect, contact us with the order id and we will replace the bottle or refund the payment, including shipping.</p>

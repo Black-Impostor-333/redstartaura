@@ -9,14 +9,7 @@ import { ShopError } from "@/lib/server/errors";
 import { isAdminEmail, isLive, paymentsMode, shippingMode } from "@/lib/server/mode";
 import { readState, updateState, type AppState } from "@/lib/server/persist";
 import { hashPassword, verifyPassword } from "@/lib/server/password";
-import {
-  bookShipment,
-  liveServiceability,
-  mockServiceability,
-  mockShipment,
-  serviceabilityResult,
-  trackShipment,
-} from "@/lib/server/shiprocket";
+import { bookShipment, delhiveryTrackingUrl, fallbackQuote, liveServiceability, mockServiceability, mockShipment } from "@/lib/server/delhivery";
 import type {
   CheckoutSession,
   CustomerRow,
@@ -24,6 +17,7 @@ import type {
   Order,
   OrderItem,
   Product,
+  Serviceability,
   SessionUser,
   ShipmentInfo,
 } from "@/lib/types";
@@ -84,16 +78,22 @@ export async function publicCatalog() {
   };
 }
 
-export async function checkServiceability(pincode: string, units: number, merchandise: number) {
+export async function checkServiceability(pincode: string, units: number, _merchandise: number) {
   if (!PINCODE_PATTERN.test(pincode)) throw new ShopError(PINCODE_FORMAT_MESSAGE);
   const safeUnits = Math.max(1, Math.min(20, units || 1));
-  const goods = Math.max(0, merchandise || 0);
   try {
-    if (shippingMode() === "shiprocket") {
-      const quote = await liveServiceability(pincode, safeUnits);
-      return serviceabilityResult(pincode, quote, goods, false);
+    if (shippingMode() === "delhivery") {
+      try {
+        const quote = await liveServiceability(pincode, safeUnits);
+        return quoteResult(pincode, quote.rate, false);
+      } catch (error) {
+        if (error instanceof ShopError && error.status === 400) throw error;
+        if (Number.isFinite(fallbackQuote().rate)) return quoteResult(pincode, fallbackQuote().rate, true);
+        throw error;
+      }
     }
-    return serviceabilityResult(pincode, mockServiceability(pincode), goods, true);
+    const preview = mockServiceability(pincode);
+    return quoteResult(pincode, preview.rate, true, preview.courier, preview.etaDays);
   } catch (error) {
     if (error instanceof ShopError && error.status === 400) {
       return {
@@ -102,12 +102,25 @@ export async function checkServiceability(pincode: string, units: number, mercha
         shippingInr: 0,
         etaDays: 0,
         courier: "",
-        mock: shippingMode() !== "shiprocket",
-        message: PINCODE_UNSERVICEABLE_MESSAGE,
+        mock: shippingMode() !== "delhivery",
+        message: error.message || PINCODE_UNSERVICEABLE_MESSAGE,
       };
     }
     throw error;
   }
+}
+
+function quoteResult(pincode: string, rate: number, mock: boolean, courier = "Delhivery", etaDays = 5): Serviceability {
+  const shippingInr = Math.max(0, Math.ceil(Number.isFinite(rate) ? rate : 0));
+  return {
+    serviceable: true,
+    pincode,
+    shippingInr,
+    etaDays,
+    courier,
+    mock,
+    message: etaDays ? `${courier} · about ${etaDays} days` : courier,
+  };
 }
 
 type RazorpayLink = {
@@ -604,7 +617,7 @@ export async function verifyCheckout(input: {
 }
 
 async function attachShipment(order: Order): Promise<ShipmentInfo> {
-  if (shippingMode() !== "shiprocket") return mockShipment(order);
+  if (shippingMode() !== "delhivery") return mockShipment(order);
   try {
     return await bookShipment(order);
   } catch (error) {
@@ -612,7 +625,7 @@ async function attachShipment(order: Order): Promise<ShipmentInfo> {
       mock: false,
       activities: [],
       status: "Booking failed",
-      error: error instanceof Error ? error.message : "Shiprocket could not book this order.",
+      error: error instanceof Error ? error.message : "Delhivery could not book this order.",
     };
   }
 }
@@ -643,32 +656,9 @@ function advance(order: Order, status: FulfilmentStatus) {
   }
 }
 
-function rank(status: string) {
-  const value = status.toLowerCase();
-  if (value.includes("deliver")) return "delivered" as const;
-  if (value.includes("out for") || value.includes("transit") || value.includes("pick") || value.includes("ship") || value.includes("awb")) {
-    return "dispatched" as const;
-  }
-  return null;
-}
-
 export async function refreshTracking(order: Order) {
-  if (!order.shipment?.awb || order.shipment.mock || shippingMode() !== "shiprocket") return order;
-  try {
-    const tracked = await trackShipment(order.shipment.awb);
-    order.shipment.status = tracked.status;
-    order.shipment.courier = tracked.courier || order.shipment.courier;
-    order.shipment.activities = tracked.activities.length ? tracked.activities : order.shipment.activities;
-    order.shipment.trackingUrl = `https://shiprocket.co/tracking/${order.shipment.awb}`;
-    const next = rank(tracked.status);
-    if (next && order.fulfilmentStatus !== "cancelled") advance(order, next);
-    await updateState((state) => {
-      const index = state.orders.findIndex((entry) => entry.id === order.id);
-      if (index >= 0) state.orders[index] = order;
-    });
-  } catch (error) {
-    order.shipment.error = error instanceof Error ? error.message : "Tracking is unavailable right now.";
-  }
+  if (!order.shipment?.awb || order.shipment.mock || order.shipment.courier !== "Delhivery") return order;
+  if (!order.shipment.trackingUrl) order.shipment.trackingUrl = delhiveryTrackingUrl(order.shipment.awb);
   return order;
 }
 

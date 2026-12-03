@@ -212,7 +212,7 @@ export type PublicCatalog = {
   offers: { code: string; label: string; type: "percent" | "flat"; value: number; minSubtotal: number }[];
   preview: boolean;
   payments: "razorpay" | "preview";
-  shipping: "shiprocket" | "preview";
+  shipping: "delhivery" | "preview";
 };
 
 export type CustomerRow = {
