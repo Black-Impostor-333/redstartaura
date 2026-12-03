@@ -27,7 +27,7 @@ const groups = [
     items: [
       ["What size is this?", "10 ml eau de parfum. The catalogue can hold other sizes later. Only sizes marked active are for sale."],
       ["Are the notes the ingredient list?", "No. Notes describe the scent. The carton carries the full ingredient list. Every listed bottle is alcohol-based and for external use."],
-      ["Why are some names missing?", "Still Fresh, Luxe, and Still Dark exist in the house records and stay unlisted until they are safety-checked and their prices are confirmed. Zest is ₹100, Bloom is ₹100, and Still is ₹120."],
+      ["Why are some names missing?", "Still Fresh, Luxe, and Still Dark exist in the house records and stay unlisted until they are safety-checked and their prices are confirmed. Zest is ₹99, Bloom is ₹99, and Still is ₹149."],
       ["Is the price inclusive?", "Prices are in INR and include applicable taxes."],
     ],
   },

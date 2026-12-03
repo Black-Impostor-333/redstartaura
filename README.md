@@ -6,9 +6,9 @@ The shop lists three fragrances:
 
 | Fragrance | 10 ml | Status |
 | --- | --- | --- |
-| AURA ZEST | ₹100 | Confirmed, listed |
-| AURA BLOOM | ₹100 | Confirmed, listed |
-| AURA STILL | ₹120 | Confirmed, listed |
+| AURA ZEST | ₹99 | Confirmed, listed |
+| AURA BLOOM | ₹99 | Confirmed, listed |
+| AURA STILL | ₹149 | Confirmed, listed |
 
 AURA STILL FRESH, AURA LUXE, and AURA STILL DARK are in the catalogue at a **placeholder** of ₹150 and stay unlisted. Turn one on from the atelier only after its price is confirmed and it is safety-checked. The shop shows a fragrance only when both **Listed** and **Safety-checked** are on.
 

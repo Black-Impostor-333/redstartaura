@@ -4,9 +4,9 @@ import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/ty
  * Seed catalogue for AURA.
  *
  * Confirmed 10 ml prices, listed in the shop:
- * - AURA ZEST ₹100
- * - AURA BLOOM ₹100
- * - AURA STILL ₹120
+ * - AURA ZEST ₹99
+ * - AURA BLOOM ₹99
+ * - AURA STILL ₹149
  *
  * Unlisted until Reyansh enables them from the admin, after a safety check:
  * - AURA STILL FRESH, AURA LUXE, AURA STILL DARK
@@ -62,7 +62,7 @@ export const seedProducts: Product[] = [
       heart: ["Basil", "Green tea", "Neroli"],
       base: ["White musk", "Cedar"],
     },
-    sizes: [size("AURA-ZEST-10", 100, 42, false, confirmed)],
+    sizes: [size("AURA-ZEST-10", 99, 42, false, confirmed)],
     active: true,
     safetyChecked: true,
     image: "/products/aura-zest.jpg",
@@ -87,7 +87,7 @@ export const seedProducts: Product[] = [
       heart: ["Rose", "Peony", "Jasmine"],
       base: ["Vanilla", "Soft musk", "Sandalwood"],
     },
-    sizes: [size("AURA-BLOOM-10", 100, 36, false, confirmed)],
+    sizes: [size("AURA-BLOOM-10", 99, 36, false, confirmed)],
     active: true,
     safetyChecked: true,
     image: "/products/aura-bloom.jpg",
@@ -113,7 +113,7 @@ export const seedProducts: Product[] = [
       heart: ["Jasmine", "Orange blossom"],
       base: ["Sandalwood", "Cedar", "Amber"],
     },
-    sizes: [size("AURA-STILL-10", 120, 30, false, confirmed)],
+    sizes: [size("AURA-STILL-10", 149, 30, false, confirmed)],
     active: true,
     safetyChecked: true,
     image: "/products/aura-still.jpg",

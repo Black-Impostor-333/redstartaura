@@ -89,5 +89,5 @@ if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON && process.env.NEXT_PUBLIC_FIREBAS
   await seedFile();
 }
 
-console.log("Listed: AURA ZEST ₹100, AURA BLOOM ₹100, AURA STILL ₹120.");
+console.log("Listed: AURA ZEST ₹99, AURA BLOOM ₹99, AURA STILL ₹149.");
 console.log("Unlisted placeholders at ₹150: STILL FRESH, LUXE, STILL DARK.");
