@@ -11,7 +11,7 @@ const groups = [
     items: [
       ["Where do you ship?", "Across India. Enter your pincode at checkout, or on the fragrance page, and we check serviceability. When Shiprocket is connected, that check and the airway bill are live. Until then, a preview courier stands in."],
       ["How long does it take?", "Most parcels arrive in three to seven working days after dispatch. The estimate on your pincode is a guide, not a promise from the courier."],
-      ["What does shipping cost?", "₹49 on orders under ₹399, and complimentary from ₹399. If Shiprocket quotes a different rate, checkout shows that rate before you pay. Orders of ₹399 or more are sent complimentary and the house covers the courier."],
+      ["What does shipping cost?", "Shipping is calculated at checkout from your pincode. The charge is the courier quote, and that amount is added to the total before you pay."],
       ["How do I track?", "Use the order id with the email or phone from checkout. The page shows the status, the airway bill, and the courier once a shipment exists."],
     ],
   },

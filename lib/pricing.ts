@@ -1,6 +1,5 @@
 import type { DiscountCode, Product } from "@/lib/types";
 
-export const FREE_SHIPPING_THRESHOLD = 399;
 export const PREVIEW_SHIPPING_INR = 49;
 
 export function isListed(product: Product) {
@@ -13,12 +12,6 @@ export function activeSizes(product: Product) {
 
 export function primarySize(product: Product) {
   return activeSizes(product)[0] ?? product.sizes[0];
-}
-
-export function shippingForSubtotal(subtotal: number, courierRate?: number) {
-  if (subtotal <= 0) return 0;
-  if (subtotal >= FREE_SHIPPING_THRESHOLD) return 0;
-  return Math.max(0, Math.round(courierRate ?? PREVIEW_SHIPPING_INR));
 }
 
 export function applyDiscount(subtotal: number, discounts: DiscountCode[], rawCode?: string) {

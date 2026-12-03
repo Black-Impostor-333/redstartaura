@@ -204,7 +204,7 @@ export type Serviceability = {
 export type PublicCatalog = {
   products: Product[];
   content: HomeContent;
-  offers: { code: string; label: string }[];
+  offers: { code: string; label: string; type: "percent" | "flat"; value: number; minSubtotal: number }[];
   preview: boolean;
   payments: "razorpay" | "preview";
   shipping: "shiprocket" | "preview";

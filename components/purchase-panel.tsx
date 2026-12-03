@@ -102,7 +102,7 @@ export function PurchasePanel({ product }: { product: Product }) {
           void checkPin();
         }}
       >
-        <Field label="Check delivery" htmlFor="pincode" hint="Indian pincodes. Free shipping from ₹399.">
+        <Field label="Check delivery" htmlFor="pincode" hint="Indian pincodes. Shipping is calculated at checkout.">
           <div className="flex gap-2">
             <Input
               id="pincode"

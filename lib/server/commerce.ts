@@ -69,7 +69,15 @@ export async function publicCatalog() {
   return {
     products: state.products.filter(isListed),
     content: state.content,
-    offers: state.discounts.filter((discount) => discount.active).map((discount) => ({ code: discount.code, label: discount.label })),
+    offers: state.discounts
+      .filter((discount) => discount.active)
+      .map((discount) => ({
+        code: discount.code,
+        label: discount.label,
+        type: discount.type,
+        value: discount.value,
+        minSubtotal: discount.minSubtotal,
+      })),
     preview: !isLive(),
     payments: paymentsMode(),
     shipping: shippingMode(),

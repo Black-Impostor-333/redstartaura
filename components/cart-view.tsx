@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
-import { FREE_SHIPPING_THRESHOLD, primarySize } from "@/lib/pricing";
+import { primarySize } from "@/lib/pricing";
 
 export function CartView() {
   const shop = useShop();
@@ -74,9 +74,7 @@ export function CartView() {
           <span>Subtotal</span>
           <span className="tabular-nums">{formatInr(subtotal)}</span>
         </p>
-        <p className="mt-3 text-sm leading-6 text-muted">
-          {subtotal >= FREE_SHIPPING_THRESHOLD ? "Shipping is complimentary." : `Complimentary shipping from ${formatInr(FREE_SHIPPING_THRESHOLD)}.`}
-        </p>
+        <p className="mt-3 text-sm leading-6 text-muted">Shipping calculated at checkout.</p>
         {shop.offers[0] ? <p className="mt-3 text-sm text-muted">Code {shop.offers[0].code}: {shop.offers[0].label}.</p> : null}
         <Link href="/checkout" className="mt-6 flex min-h-11 items-center justify-center bg-navy px-5 text-[11px] uppercase tracking-[0.22em] text-ice">
           Checkout

@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { ProductImage } from "@/components/product-image";
 import { PurchasePanel } from "@/components/purchase-panel";
 import { publicCatalog } from "@/lib/server/commerce";
-import { formatInr } from "@/lib/format";
 import { isListed, primarySize } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
@@ -83,7 +82,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <details className="border-t border-line py-4">
             <summary className="cursor-pointer text-[11px] uppercase tracking-[0.18em]">Shipping</summary>
             <p className="mt-3 text-sm leading-6 text-muted">
-              Prepaid orders ship across India. A 10 ml bottle is a small parcel, usually {formatInr(49)} below {formatInr(399)}, and complimentary after that. The pincode check above uses Shiprocket when it is connected, and a preview courier until then. Most addresses arrive in three to seven working days. The bottle travels upright, capped, and boxed.
+              Prepaid orders ship across India. Shipping is calculated at checkout from your pincode. The check above uses Shiprocket when it is connected, and a preview courier until then. Most addresses arrive in three to seven working days. The bottle travels upright, capped, and boxed.
             </p>
           </details>
         </div>

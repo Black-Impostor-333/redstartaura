@@ -7,6 +7,7 @@ import { Button, Field, Input, Select } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
 import { INDIAN_STATES } from "@/lib/india";
+import { applyDiscount } from "@/lib/pricing";
 import type { CartLine, Order, Serviceability } from "@/lib/types";
 
 type Fields = Record<string, string>;
@@ -76,28 +77,56 @@ export function CheckoutView() {
 
   const subtotal = rows.reduce((sum, row) => sum + row.size.priceInr * row.line.qty, 0);
   const units = rows.reduce((sum, row) => sum + row.line.qty, 0);
+  const discountQuote = applyDiscount(
+    subtotal,
+    shop.offers.map((offer) => ({ ...offer, active: true })),
+    code,
+  );
+  const discount = discountQuote.discount;
+  const codeIsKnown = shop.offers.some((offer) => offer.code.toUpperCase() === code.trim().toUpperCase());
+  const discountError = code.trim() && codeIsKnown ? discountQuote.error : undefined;
 
-  async function lookup(pincode: string) {
-    if (pincode.length !== 6) return;
-    const response = await fetch("/api/shipping/serviceability", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pincode, units, merchandise: subtotal }),
-    });
-    const data = (await response.json()) as Serviceability & { error?: string };
-    if (!response.ok) {
-      setService({ serviceable: false, pincode, shippingInr: 0, etaDays: 0, courier: "", mock: true, message: data.error || "We could not check that pincode." });
-      return;
-    }
-    setService(data);
-  }
+  useEffect(() => {
+    if (form.pincode.length !== 6 || units < 1) return;
+    const pincode = form.pincode;
+    let cancelled = false;
+    void (async () => {
+      const response = await fetch("/api/shipping/serviceability", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pincode, units, merchandise: Math.max(0, subtotal - discount) }),
+      });
+      const data = (await response.json()) as Serviceability & { error?: string };
+      if (cancelled) return;
+      if (!response.ok) {
+        setService({
+          serviceable: false,
+          pincode,
+          shippingInr: 0,
+          etaDays: 0,
+          courier: "",
+          mock: true,
+          message: data.error || "We could not check that pincode.",
+        });
+        return;
+      }
+      setService(data);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [form.pincode, units, subtotal, discount]);
 
   async function pay(event: FormEvent) {
     event.preventDefault();
     setError("");
     setFields({});
     if (!service?.serviceable) {
-      setError("Check a serviceable pincode before paying.");
+      setError(service?.message || "This pincode is not serviceable. Choose another address before paying.");
+      return;
+    }
+    if (discountError) {
+      setError(discountError);
       return;
     }
     setPaying(true);
@@ -192,6 +221,7 @@ export function CheckoutView() {
   }
 
   const shipping = service?.serviceable ? service.shippingInr : null;
+  const total = shipping === null ? null : subtotal - discount + shipping;
 
   return (
     <form onSubmit={pay} className="mx-auto grid max-w-5xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.15fr_0.85fr]">
@@ -237,17 +267,19 @@ export function CheckoutView() {
               onChange={(event) => {
                 const pincode = event.target.value.replace(/\D/g, "").slice(0, 6);
                 setForm({ ...form, pincode });
-                setService(null);
+                if (pincode.length !== 6) setService(null);
               }}
-              onBlur={() => void lookup(form.pincode)}
             />
           </Field>
         </div>
-        <p className="text-sm text-muted" aria-live="polite">
-          {service ? service.message : "Enter a pincode to see if we can deliver."}
-          {service?.serviceable ? ` · ${service.shippingInr ? formatInr(service.shippingInr) : "Free shipping"}` : ""}
+        <p className={service && !service.serviceable ? "text-sm text-red-800" : "text-sm text-muted"} aria-live="polite" role={service && !service.serviceable ? "alert" : undefined}>
+          {service?.serviceable
+            ? `${service.message}. Shipping ${formatInr(service.shippingInr)}.`
+            : service
+              ? service.message
+              : "Enter your pincode to calculate shipping."}
         </p>
-        <Field label="Discount code" htmlFor="code" error={fields.discountCode}>
+        <Field label="Discount code" htmlFor="code" error={fields.discountCode || discountError}>
           <Input id="code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder={shop.offers[0]?.code || "Code"} />
         </Field>
         {shop.offers.length ? (
@@ -264,7 +296,7 @@ export function CheckoutView() {
             {error}
           </p>
         ) : null}
-        <Button type="submit" disabled={paying || !service?.serviceable}>
+        <Button type="submit" disabled={paying || !service?.serviceable || Boolean(discountError)}>
           {paying ? "Placing the order" : shop.payments === "razorpay" ? "Pay with Razorpay" : "Place preview order"}
         </Button>
         <p className="text-xs leading-5 text-muted">
@@ -290,11 +322,20 @@ export function CheckoutView() {
           <span>Subtotal</span>
           <span className="tabular-nums">{formatInr(subtotal)}</span>
         </p>
+        {discount > 0 ? (
+          <p className="mt-2 flex justify-between text-sm text-muted">
+            <span>Discount{discountQuote.code ? ` ${discountQuote.code}` : ""}</span>
+            <span className="tabular-nums">−{formatInr(discount)}</span>
+          </p>
+        ) : null}
         <p className="mt-2 flex justify-between text-sm text-muted">
           <span>Shipping</span>
-          <span>{shipping === null ? "—" : shipping === 0 ? "Free" : formatInr(shipping)}</span>
+          <span className="tabular-nums">{shipping === null ? "—" : formatInr(shipping)}</span>
         </p>
-        <p className="mt-3 text-xs text-muted">A code is applied on the server, so the paid total can be lower than this subtotal.</p>
+        <p className="mt-3 flex justify-between font-serif text-2xl">
+          <span>Total to pay</span>
+          <span className="tabular-nums">{total === null ? "—" : formatInr(total)}</span>
+        </p>
       </aside>
     </form>
   );

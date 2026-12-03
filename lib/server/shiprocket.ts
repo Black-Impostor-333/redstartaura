@@ -1,5 +1,5 @@
 import { parcelWeightKg } from "@/lib/india";
-import { shippingForSubtotal } from "@/lib/pricing";
+import { PREVIEW_SHIPPING_INR } from "@/lib/pricing";
 import { ShopError } from "@/lib/server/errors";
 import { shiprocketConfigured } from "@/lib/server/mode";
 import type { Order, Serviceability, ShipmentInfo, TrackingActivity } from "@/lib/types";
@@ -253,7 +253,7 @@ export function mockServiceability(pincode: string): { rate: number; etaDays: nu
   if (blocked.has(pincode)) throw new ShopError("This pincode is outside the preview courier network.", 400);
   const metro = ["11", "12", "40", "56", "60", "70", "80"];
   return {
-    rate: 49,
+    rate: PREVIEW_SHIPPING_INR,
     etaDays: metro.some((prefix) => pincode.startsWith(prefix)) ? 3 : 5,
     courier: "AURA Dispatch (preview)",
   };
@@ -275,11 +275,10 @@ export function mockShipment(order: Order): ShipmentInfo {
 export function serviceabilityResult(
   pincode: string,
   quote: { rate: number; etaDays: number; courier: string },
-  merchandise: number,
+  _merchandise: number,
   mock: boolean,
 ): Serviceability {
-  const shippingInr = shippingForSubtotal(merchandise, quote.rate);
-  const free = shippingInr === 0 && merchandise > 0;
+  const shippingInr = Math.max(0, Math.round(Number.isFinite(quote.rate) ? quote.rate : 0));
   return {
     serviceable: true,
     pincode,
@@ -287,8 +286,6 @@ export function serviceabilityResult(
     etaDays: quote.etaDays,
     courier: quote.courier,
     mock,
-    message: free
-      ? `Free shipping · about ${quote.etaDays} days · ${quote.courier}`
-      : `${quote.courier} · about ${quote.etaDays} days`,
+    message: `${quote.courier} · about ${quote.etaDays} days`,
   };
 }
