@@ -29,7 +29,7 @@ No Firebase, Razorpay, or Shiprocket keys are required. Without them the shop ru
 - Checkout records a paid order and a preview airway bill. No money moves.
 - Any other email and a password of 8 or more characters creates a customer account.
 - Pincodes are checked by a preview courier. `111111`, `999999`, and `123456` are treated as unserviceable. Shipping is calculated at checkout from that quote.
-- Codes: `REMEMBERED` (10%) and `ATELIER` (₹30 off from ₹129).
+- Codes: `REMEMBERED` (10%) and `ATELIER` (₹29 off orders above ₹199).
 
 `npm run build` and `npm run seed` also work with an empty `.env.local`.
 

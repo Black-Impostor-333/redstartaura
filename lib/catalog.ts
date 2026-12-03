@@ -254,10 +254,10 @@ export const seedDiscounts: DiscountCode[] = [
   {
     code: "ATELIER",
     type: "flat",
-    value: 30,
+    value: 29,
     active: true,
-    minSubtotal: 129,
-    label: "₹30 off orders of ₹129 or more",
+    minSubtotal: 200,
+    label: "₹29 off orders above ₹199",
   },
   {
     code: "STUDIO",
