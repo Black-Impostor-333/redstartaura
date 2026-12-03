@@ -10,6 +10,7 @@ import { isAdminEmail, isLive, paymentsMode, shippingMode } from "@/lib/server/m
 import { readState, updateState, type AppState } from "@/lib/server/persist";
 import { hashPassword, verifyPassword } from "@/lib/server/password";
 import { bookShipment, delhiveryTrackingUrl, fallbackQuote, liveServiceability, mockServiceability, mockShipment } from "@/lib/server/delhivery";
+import { notifyOwnerOfOrder } from "@/lib/server/owner-email";
 import type {
   CheckoutSession,
   CustomerRow,
@@ -485,6 +486,11 @@ async function settlePaidLink(input: { orderId?: string; referenceId?: string; p
       current.updatedAt = new Date().toISOString();
     });
     order = saved.orders.find((entry) => entry.id === order.id) ?? order;
+  }
+  try {
+    await notifyOwnerOfOrder(order);
+  } catch (error) {
+    console.error("Could not email the order to the owner.", error instanceof Error ? error.message : "send failed");
   }
   return order;
 }

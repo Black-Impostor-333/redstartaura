@@ -213,6 +213,21 @@ export function AdminDashboard() {
               if (!response.ok) setError(body.error || "Could not update the order.");
               else await load();
             }}
+            onNotify={async (order) => {
+              setError("");
+              setNotice("");
+              const response = await shop.authFetch("/api/admin/orders", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: order.id, fulfilmentStatus: order.fulfilmentStatus, action: "notify" }),
+              });
+              const body = await response.json();
+              if (!response.ok) setError(body.error || "The order email could not be sent.");
+              else {
+                setNotice("Order email sent.");
+                await load();
+              }
+            }}
           />
         ) : null}
         {section === "Fragrances" ? (
@@ -321,7 +336,15 @@ function Overview({ data }: { data: AdminData }) {
   );
 }
 
-function Orders({ orders, onChange }: { orders: Order[]; onChange: (order: Order, status: FulfilmentStatus, book: boolean) => void }) {
+function Orders({
+  orders,
+  onChange,
+  onNotify,
+}: {
+  orders: Order[];
+  onChange: (order: Order, status: FulfilmentStatus, book: boolean) => void;
+  onNotify: (order: Order) => void;
+}) {
   if (!orders.length) return <p className="text-muted">No orders yet.</p>;
   return (
     <div className="space-y-4">
@@ -371,6 +394,11 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: (order: Order
             {order.shipment?.error && !order.shipment.awb ? (
               <Button variant="line" onClick={() => onChange(order, order.fulfilmentStatus, true)}>
                 Retry shipment
+              </Button>
+            ) : null}
+            {order.paymentStatus === "paid" ? (
+              <Button variant="line" onClick={() => onNotify(order)}>
+                Resend order email
               </Button>
             ) : null}
           </div>

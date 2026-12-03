@@ -163,7 +163,7 @@ export const contentSchema = z.object({
 export const fulfilmentSchema = z.object({
   id: z.string().trim().min(6).max(40),
   fulfilmentStatus: z.enum(["processing", "dispatched", "delivered", "cancelled"]),
-  action: z.enum(["status", "book"]).optional(),
+  action: z.enum(["status", "book", "notify"]).optional(),
 });
 
 export function fieldErrors(error: z.ZodError) {

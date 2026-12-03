@@ -135,6 +135,7 @@ export type Order = {
   razorpayPaymentId?: string;
   razorpayPaymentLinkId?: string;
   razorpayReferenceId?: string;
+  ownerNotifiedAt?: string;
   fulfilmentStatus: FulfilmentStatus;
   shipment?: ShipmentInfo;
   timeline: TimelineEvent[];
