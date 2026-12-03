@@ -13,12 +13,6 @@ import type { CartLine, Order, Serviceability } from "@/lib/types";
 
 type Fields = Record<string, string>;
 
-type RazorpaySuccess = {
-  razorpay_order_id: string;
-  razorpay_payment_id: string;
-  razorpay_signature: string;
-};
-
 const empty = {
   fullName: "",
   phone: "",
@@ -160,11 +154,15 @@ export function CheckoutView() {
         setFields(checkout.fields || {});
         return;
       }
-      if (checkout.razorpay) {
-        await openRazorpay(checkout.razorpay, checkout.checkoutId);
-      } else {
-        await finish(checkout.checkoutId);
+      if (typeof checkout.shortUrl === "string" && checkout.shortUrl.startsWith("https://")) {
+        window.location.assign(checkout.shortUrl);
+        return;
       }
+      if (shop.payments === "razorpay") {
+        failPayment("Razorpay did not return a payment link. Try again.");
+        return;
+      }
+      await finish(checkout.checkoutId);
     } catch (err) {
       failPayment(err instanceof Error && err.message ? err.message : "Payment could not be completed.");
     }
@@ -176,60 +174,11 @@ export function CheckoutView() {
     setPaying(false);
   }
 
-  async function openRazorpay(
-    razorpay: { keyId?: string; key?: string; orderId?: string; amount?: number; currency?: string },
-    checkoutId: string,
-  ) {
-    const keyId = razorpay.keyId || razorpay.key || "";
-    const orderId = razorpay.orderId || "";
-    const amount = razorpay.amount || 0;
-    if (!keyId || !orderId || amount < 100) {
-      throw new Error("Razorpay did not return a payment key. Try again.");
-    }
-    await loadRazorpay();
-    const Razorpay = window.Razorpay;
-    if (typeof Razorpay !== "function") throw new Error("Razorpay did not load. Try again.");
-    let closed = false;
-    const instance = new Razorpay({
-      key: keyId,
-      amount,
-      currency: razorpay.currency || "INR",
-      name: "AURA",
-      description: "Eau de Parfum",
-      order_id: orderId,
-      prefill: { name: form.fullName, email: form.email, contact: form.phone },
-      theme: { color: "#0B1424" },
-      handler: (response: RazorpaySuccess) => {
-        closed = true;
-        void finish(checkoutId, response);
-      },
-      modal: {
-        ondismiss: () => {
-          closed = true;
-          failPayment("Payment window closed.");
-        },
-      },
-    });
-    instance.on("payment.failed", () => {
-      closed = true;
-      failPayment("The payment was not completed.");
-    });
-    instance.open();
-    const opened = await waitForRazorpayModal();
-    if (!opened && !closed) throw new Error("The Razorpay window did not open. Try again.");
-  }
-
-  async function finish(checkoutId: string, payment?: RazorpaySuccess) {
+  async function finish(checkoutId: string) {
     const response = await shop.authFetch("/api/checkout/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        checkoutId,
-        mock: !payment,
-        razorpay_order_id: payment?.razorpay_order_id,
-        razorpay_payment_id: payment?.razorpay_payment_id,
-        razorpay_signature: payment?.razorpay_signature,
-      }),
+      body: JSON.stringify({ checkoutId, mock: true }),
     });
     const data = await response.json();
     if (!response.ok) {
@@ -332,11 +281,11 @@ export function CheckoutView() {
           </p>
         ) : null}
         <Button type="submit" disabled={paying || !delivery?.serviceable || Boolean(discountError)}>
-          {paying ? "Placing the order" : shop.payments === "razorpay" ? "Pay with Razorpay" : "Place preview order"}
+          {paying ? (shop.payments === "razorpay" ? "Redirecting to Razorpay…" : "Placing the order") : shop.payments === "razorpay" ? "Pay with Razorpay" : "Place preview order"}
         </Button>
         <p className="text-xs leading-5 text-muted">
           {shop.payments === "razorpay"
-            ? "UPI, cards, and netbanking via Razorpay test mode."
+            ? "You will be taken to Razorpay to pay by UPI, card, or netbanking."
             : "No charge is made. Connect Razorpay keys to take a real test payment."}{" "}
           {shop.shipping === "shiprocket" ? "Shiprocket books the shipment after payment." : "A preview airway bill is created until Shiprocket is connected."}
         </p>
@@ -374,61 +323,4 @@ export function CheckoutView() {
       </aside>
     </form>
   );
-}
-
-const RAZORPAY_SRC = "https://checkout.razorpay.com/v1/checkout.js";
-
-function loadRazorpay() {
-  if (typeof window.Razorpay === "function") return Promise.resolve();
-  return new Promise<void>((resolve, reject) => {
-    let script = document.querySelector(`script[src="${RAZORPAY_SRC}"]`) as HTMLScriptElement | null;
-    if (!script) {
-      script = document.createElement("script");
-      script.src = RAZORPAY_SRC;
-      script.async = true;
-      document.body.appendChild(script);
-    }
-    const started = Date.now();
-    let settled = false;
-    const timer = window.setInterval(() => {
-      if (settled) return;
-      if (typeof window.Razorpay === "function") {
-        settled = true;
-        window.clearInterval(timer);
-        resolve();
-      } else if (Date.now() - started > 8000) {
-        settled = true;
-        window.clearInterval(timer);
-        reject(new Error("Razorpay did not load. Try again."));
-      }
-    }, 50);
-    script.addEventListener("error", () => {
-      if (settled) return;
-      settled = true;
-      window.clearInterval(timer);
-      reject(new Error("Razorpay could not be loaded."));
-    });
-  });
-}
-
-function waitForRazorpayModal() {
-  return new Promise<boolean>((resolve) => {
-    const started = Date.now();
-    const timer = window.setInterval(() => {
-      const opened = Boolean(document.querySelector(".razorpay-container, iframe.razorpay-checkout-frame"));
-      if (opened || Date.now() - started > 1800) {
-        window.clearInterval(timer);
-        resolve(opened);
-      }
-    }, 100);
-  });
-}
-
-declare global {
-  interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => {
-      open: () => void;
-      on: (event: string, handler: () => void) => void;
-    };
-  }
 }

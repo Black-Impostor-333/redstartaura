@@ -28,6 +28,8 @@ export function friendlyAuthError(error: unknown) {
       return "Network problem. Check your connection and try again.";
     case "auth/popup-closed-by-user":
       return "The sign-in window was closed before it finished.";
+    case "auth/unauthorized-domain":
+      return "Google sign-in is not available on this domain yet. Add it under Firebase Authentication, Authorized domains.";
     default:
       return "Something went wrong. Please try again.";
   }

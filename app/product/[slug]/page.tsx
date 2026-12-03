@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PerfumeCare } from "@/components/perfume-care";
 import { ProductImage } from "@/components/product-image";
 import { PurchasePanel } from "@/components/purchase-panel";
 import { publicCatalog } from "@/lib/server/commerce";
@@ -64,6 +65,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <p className="mt-4 font-serif text-2xl italic text-muted">{product.tagline}</p>
         <p className="mt-6 max-w-xl text-lg leading-8">{product.description}</p>
         <p className="mt-4 max-w-xl text-sm leading-6 text-muted">{product.story}</p>
+        <PerfumeCare slug={product.slug} />
         <div className="mt-8">
           <PurchasePanel product={product} />
         </div>

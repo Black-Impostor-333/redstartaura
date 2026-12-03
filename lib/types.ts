@@ -129,10 +129,12 @@ export type Order = {
   discountCode?: string;
   shipping: number;
   total: number;
-  paymentStatus: "paid" | "failed";
+  paymentStatus: "pending" | "paid" | "failed";
   paymentMethod: "razorpay" | "preview";
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
+  razorpayPaymentLinkId?: string;
+  razorpayReferenceId?: string;
   fulfilmentStatus: FulfilmentStatus;
   shipment?: ShipmentInfo;
   timeline: TimelineEvent[];
@@ -154,6 +156,9 @@ export type CheckoutSession = {
   etaDays: number;
   shippingMock: boolean;
   razorpayOrderId?: string;
+  paymentLinkId?: string;
+  paymentLinkUrl?: string;
+  paymentLinkExpiresAt?: string;
   status: "pending" | "paid";
   orderId?: string;
   createdAt: string;

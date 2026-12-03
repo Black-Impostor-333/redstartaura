@@ -115,7 +115,7 @@ export function AdminDashboard() {
     return (
       <div className="mx-auto max-w-lg px-4 py-20">
         <h1 className="font-serif text-5xl">This desk is for the house.</h1>
-        <p className="mt-4 text-muted">Sign in with an allowlisted email. In preview that is admin@aura.test.</p>
+        <p className="mt-4 text-muted">Sign in with an allowlisted email.</p>
       </div>
     );
   }
@@ -336,7 +336,7 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: (order: Order
           </p>
           <p className="mt-2 text-sm">{order.items.map((item) => `${item.name} ${item.sizeLabel} × ${item.qty}`).join(", ")}</p>
           <p className="mt-2 text-sm">
-            {order.paymentMethod === "preview" ? "Preview payment" : "Razorpay"} · {order.shipment?.awb ? `AWB ${order.shipment.awb}` : "No AWB yet"}
+            {order.paymentStatus === "paid" ? "Paid" : "Awaiting payment"} · {order.paymentMethod === "preview" ? "Preview payment" : "Razorpay"} · {order.shipment?.awb ? `AWB ${order.shipment.awb}` : "No AWB yet"}
             {order.shipment?.courier ? ` · ${order.shipment.courier}` : ""}
             {order.shipment?.mock ? " · preview" : ""}
           </p>

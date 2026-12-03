@@ -28,9 +28,7 @@ export function isLive() {
 }
 
 export function paymentsMode(): "razorpay" | "preview" {
-  return process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET && process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID
-    ? "razorpay"
-    : "preview";
+  return process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET ? "razorpay" : "preview";
 }
 
 export function shiprocketConfigured() {

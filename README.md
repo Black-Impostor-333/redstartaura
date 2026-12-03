@@ -46,7 +46,7 @@ See `.env.example`. Preview keeps working until **both** the Firebase web config
 | Service | What turns it on |
 | --- | --- |
 | Firebase Auth, Firestore, Storage | Web config **and** service account JSON |
-| Razorpay | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `NEXT_PUBLIC_RAZORPAY_KEY_ID` |
+| Razorpay | `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Checkout sends the buyer to a Razorpay Payment Link. |
 | Shiprocket | `SHIPROCKET_EMAIL` + `SHIPROCKET_PASSWORD`, or `SHIPROCKET_TOKEN` |
 
 `AUTH_SECRET` signs the preview session cookie. Set a long random value before anyone else can reach the server. `ADMIN_PREVIEW_PASSWORD` is only for the preview account.
@@ -120,7 +120,7 @@ No environment variables are required for a preview deployment. The site, bag, a
 | Atelier allowlist | `ADMIN_EMAILS`, `NEXT_PUBLIC_ADMIN_EMAILS` |
 | Preview session | `AUTH_SECRET`, `ADMIN_PREVIEW_PASSWORD` |
 | Firebase | `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`, `FIREBASE_SERVICE_ACCOUNT_JSON` |
-| Razorpay | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID` |
+| Razorpay | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`. Optional: `RAZORPAY_WEBHOOK_SECRET` for `payment_link.paid`. |
 | Shiprocket | `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD` or `SHIPROCKET_TOKEN`, plus `SHIPROCKET_PICKUP_LOCATION` and `SHIPROCKET_PICKUP_PINCODE` |
 
 Set `NEXT_PUBLIC_SITE_URL` to the deployment URL, then to the real domain when you have one. Connect Firebase before taking real orders. Until then, preview data on Vercel is stored in `/tmp` or memory and does not survive a new instance. Uploaded product photos also need Firebase Storage; paste an image URL if the host filesystem is read-only.

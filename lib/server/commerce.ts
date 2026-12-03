@@ -110,21 +110,86 @@ export async function checkServiceability(pincode: string, units: number, mercha
   }
 }
 
-async function razorpayOrder(amountInr: number, receipt: string) {
+type RazorpayLink = {
+  id: string;
+  short_url?: string;
+  amount?: number;
+  status?: string;
+  expire_by?: number;
+  reference_id?: string;
+  payments?: { payment_id?: string; amount?: number; status?: string }[];
+  error?: { description?: string };
+};
+
+function razorpayAuth() {
   const key = process.env.RAZORPAY_KEY_ID ?? "";
   const secret = process.env.RAZORPAY_KEY_SECRET ?? "";
-  const auth = Buffer.from(`${key}:${secret}`).toString("base64");
-  const response = await fetch("https://api.razorpay.com/v1/orders", {
-    method: "POST",
-    headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ amount: amountInr * 100, currency: "INR", receipt: receipt.slice(0, 40) }),
+  return Buffer.from(`${key}:${secret}`).toString("base64");
+}
+
+async function razorpayRequest<T extends { error?: { description?: string } }>(path: string, init?: { method?: string; body?: unknown }) {
+  const response = await fetch(`https://api.razorpay.com/v1${path}`, {
+    method: init?.method ?? "GET",
+    headers: { Authorization: `Basic ${razorpayAuth()}`, "Content-Type": "application/json" },
+    body: init?.body === undefined ? undefined : JSON.stringify(init.body),
     signal: AbortSignal.timeout(15000),
   });
-  const body = (await response.json().catch(() => null)) as { id?: string; error?: { description?: string } } | null;
-  if (!response.ok || !body?.id) {
-    throw new ShopError(body?.error?.description || "Razorpay could not open this payment.", 502);
+  const body = (await response.json().catch(() => null)) as T | null;
+  if (!response.ok || !body) {
+    throw new ShopError(body?.error?.description || "Razorpay could not start this payment.", 502);
   }
-  return body.id;
+  return body;
+}
+
+function siteUrl() {
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/$/, "");
+  if (!site) throw new ShopError("Set NEXT_PUBLIC_SITE_URL before taking a Razorpay payment.", 500);
+  return site;
+}
+
+function razorpayContact(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
+  return `+${digits}`;
+}
+
+function linkDescription(items: OrderItem[]) {
+  const text = items.map((item) => `${item.name} ${item.sizeLabel} × ${item.qty}`).join(", ");
+  return (text || "AURA").slice(0, 255);
+}
+
+async function createPaymentLink(order: Order, referenceId: string) {
+  const expireBy = Math.floor(Date.now() / 1000) + 30 * 60;
+  const body = await razorpayRequest<RazorpayLink>("/payment_links", {
+    method: "POST",
+    body: {
+      amount: Math.round(order.total * 100),
+      currency: "INR",
+      accept_partial: false,
+      description: linkDescription(order.items),
+      reference_id: referenceId.slice(0, 40),
+      customer: {
+        name: order.address.fullName.slice(0, 50),
+        email: order.email,
+        contact: razorpayContact(order.phone),
+      },
+      notify: { sms: false, email: false },
+      reminder_enable: false,
+      callback_url: `${siteUrl()}/checkout/confirmation?order=${encodeURIComponent(order.id)}`,
+      callback_method: "get",
+      expire_by: expireBy,
+      notes: { order_id: order.id },
+    },
+  });
+  if (!body.id || !body.short_url) throw new ShopError("Razorpay did not return a payment link.", 502);
+  return body;
+}
+
+async function fetchPaymentLink(id: string) {
+  const body = await razorpayRequest<RazorpayLink>(`/payment_links/${encodeURIComponent(id)}`);
+  if (!body.id) throw new ShopError("Razorpay could not confirm this payment link.", 502);
+  return body;
 }
 
 function signaturesMatch(expected: string, given: string) {
@@ -146,35 +211,113 @@ export async function createCheckout(input: {
   if (!service.serviceable) throw new ShopError(service.message || "We cannot ship to this pincode yet.");
   const priced = quoteFrom(state, input.items, input.discountCode, service.shippingInr);
   const reusable = [...state.checkouts].reverse().find((session) => pendingCheckoutMatches(session, input, priced));
-  if (reusable && (paymentsMode() !== "razorpay" || reusable.razorpayOrderId)) {
+  if (reusable && (paymentsMode() !== "razorpay" || paymentLinkOpen(reusable))) {
     return checkoutPayload(reusable);
   }
-  const id = `chk_${randomUUID()}`;
-  let razorpayOrderId: string | undefined;
-  if (paymentsMode() === "razorpay") {
-    razorpayOrderId = await razorpayOrder(priced.total, id);
+
+  const livePay = paymentsMode() === "razorpay";
+  let session = reusable && (!livePay || reusable.orderId) ? reusable : undefined;
+  let order = session?.orderId ? state.orders.find((entry) => entry.id === session?.orderId && entry.paymentStatus === "pending") : undefined;
+  if (livePay && session && !order) session = undefined;
+  if (!session) {
+    const now = new Date().toISOString();
+    const orderId = makeOrderId();
+    const checkoutId = `chk_${randomUUID()}`;
+    if (livePay) {
+      order = {
+        id: orderId,
+        userId: input.userId,
+        email: input.address.email,
+        phone: input.address.phone,
+        address: input.address,
+        items: priced.lines,
+        subtotal: priced.subtotal,
+        discount: priced.discount,
+        discountCode: priced.discountCode,
+        shipping: priced.shipping,
+        total: priced.total,
+        paymentStatus: "pending",
+        paymentMethod: "razorpay",
+        fulfilmentStatus: "processing",
+        timeline: [{ key: "placed", label: "Awaiting payment", at: now }],
+        createdAt: now,
+        updatedAt: now,
+      };
+    }
+    session = {
+      id: checkoutId,
+      userId: input.userId,
+      items: priced.lines,
+      address: input.address,
+      subtotal: priced.subtotal,
+      discount: priced.discount,
+      discountCode: priced.discountCode,
+      shipping: priced.shipping,
+      total: priced.total,
+      courier: service.courier,
+      etaDays: service.etaDays,
+      shippingMock: service.mock,
+      status: "pending",
+      orderId: order?.id,
+      createdAt: now,
+    };
+    const pendingOrder = order;
+    const pendingSession = session;
+    await updateState((draft) => {
+      if (pendingOrder) draft.orders.unshift(pendingOrder);
+      draft.checkouts.push(pendingSession);
+    });
   }
-  const session: CheckoutSession = {
-    id,
-    userId: input.userId,
-    items: priced.lines,
-    address: input.address,
-    subtotal: priced.subtotal,
-    discount: priced.discount,
-    discountCode: priced.discountCode,
-    shipping: priced.shipping,
-    total: priced.total,
-    courier: service.courier,
-    etaDays: service.etaDays,
-    shippingMock: service.mock,
-    razorpayOrderId,
-    status: "pending",
-    createdAt: new Date().toISOString(),
-  };
-  await updateState((draft) => {
-    draft.checkouts.push(session);
-  });
+
+  if (paymentsMode() === "razorpay" && order && session && !paymentLinkOpen(session)) {
+    const linked = await issuePaymentLink(order);
+    session.paymentLinkId = linked.id;
+    session.paymentLinkUrl = linked.short_url;
+    session.paymentLinkExpiresAt = linked.expiresAt;
+    const sessionId = session.id;
+    const orderId = order.id;
+    await updateState((draft) => {
+      const current = draft.checkouts.find((entry) => entry.id === sessionId);
+      const currentOrder = draft.orders.find((entry) => entry.id === orderId);
+      if (current) {
+        current.paymentLinkId = linked.id;
+        current.paymentLinkUrl = linked.short_url;
+        current.paymentLinkExpiresAt = linked.expiresAt;
+        current.orderId = orderId;
+      }
+      if (currentOrder) {
+        currentOrder.razorpayPaymentLinkId = linked.id;
+        currentOrder.razorpayReferenceId = linked.referenceId;
+      }
+    });
+  }
+  if (!session) throw new ShopError("Could not start checkout.");
   return checkoutPayload(session);
+}
+
+function paymentLinkOpen(session: CheckoutSession) {
+  if (!session.paymentLinkUrl || !session.paymentLinkExpiresAt) return false;
+  return Date.parse(session.paymentLinkExpiresAt) > Date.now() + 60_000;
+}
+
+async function issuePaymentLink(order: Order) {
+  let referenceId = order.razorpayPaymentLinkId ? `${order.id}-${randomUUID().slice(0, 4)}` : order.id;
+  let link: RazorpayLink;
+  try {
+    link = await createPaymentLink(order, referenceId);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (!/reference/i.test(message)) throw error;
+    referenceId = `${order.id}-${randomUUID().slice(0, 4)}`.slice(0, 40);
+    link = await createPaymentLink(order, referenceId);
+  }
+  const expireSeconds = link.expire_by && link.expire_by > 0 ? link.expire_by : Math.floor(Date.now() / 1000) + 30 * 60;
+  return {
+    id: link.id,
+    short_url: link.short_url || "",
+    referenceId: link.reference_id || referenceId,
+    expiresAt: new Date(expireSeconds * 1000).toISOString(),
+  };
 }
 
 function addressKey(address: CheckoutSession["address"]) {
@@ -211,16 +354,110 @@ function checkoutPayload(session: CheckoutSession) {
       etaDays: session.etaDays,
       mockShipping: session.shippingMock,
     },
-    razorpay:
-      paymentsMode() === "razorpay" && session.razorpayOrderId
-        ? {
-            keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-            orderId: session.razorpayOrderId,
-            amount: session.total * 100,
-            currency: "INR",
-          }
-        : null,
+    orderId: session.orderId,
+    shortUrl: paymentsMode() === "razorpay" ? session.paymentLinkUrl ?? null : null,
   };
+}
+
+export async function confirmPaymentLink(input: {
+  orderId?: string;
+  paymentId: string;
+  paymentLinkId: string;
+  referenceId: string;
+  status: string;
+  signature: string;
+}) {
+  const secret = process.env.RAZORPAY_KEY_SECRET ?? "";
+  if (!secret) throw new ShopError("Razorpay is not configured.", 500);
+  const expected = createHmac("sha256", secret)
+    .update(`${input.paymentLinkId}|${input.referenceId}|${input.status}|${input.paymentId}`)
+    .digest("hex");
+  if (!signaturesMatch(expected, input.signature)) throw new ShopError("Payment signature could not be verified.", 400);
+  if (input.status !== "paid") return { paid: false as const, status: input.status, orderId: input.orderId || input.referenceId };
+  const link = await fetchPaymentLink(input.paymentLinkId);
+  if (link.status !== "paid") throw new ShopError("The payment is not complete yet.");
+  if (link.reference_id && link.reference_id !== input.referenceId) throw new ShopError("Payment does not match this order.", 400);
+  const order = await settlePaidLink({
+    orderId: input.orderId,
+    referenceId: input.referenceId,
+    paymentLinkId: input.paymentLinkId,
+    paymentId: input.paymentId,
+    amount: link.amount ?? 0,
+  });
+  return { paid: true as const, order };
+}
+
+export async function confirmPaymentLinkWebhook(linkId: string) {
+  const link = await fetchPaymentLink(linkId);
+  if (link.status !== "paid") throw new ShopError("The payment is not complete yet.", 409);
+  const paymentId = link.payments?.find((payment) => payment.payment_id)?.payment_id || "";
+  const order = await settlePaidLink({
+    referenceId: link.reference_id,
+    paymentLinkId: link.id,
+    paymentId,
+    amount: link.amount ?? 0,
+  });
+  return order;
+}
+
+async function settlePaidLink(input: { orderId?: string; referenceId?: string; paymentLinkId: string; paymentId: string; amount: number }) {
+  const state = await readState();
+  const found = state.orders.find(
+    (order) =>
+      (input.orderId && order.id === input.orderId) ||
+      (input.referenceId && (order.id === input.referenceId || order.razorpayReferenceId === input.referenceId)) ||
+      order.razorpayPaymentLinkId === input.paymentLinkId,
+  );
+  if (!found) throw new ShopError("This order could not be found.", 404);
+  if (input.orderId && input.orderId !== found.id) throw new ShopError("Payment does not match this order.", 400);
+  if (input.referenceId && found.razorpayReferenceId && input.referenceId !== found.razorpayReferenceId && input.referenceId !== found.id) {
+    throw new ShopError("Payment does not match this order.", 400);
+  }
+  if (input.amount !== Math.round(found.total * 100)) throw new ShopError("The payment amount does not match this order.", 400);
+
+  let order = found;
+  if (found.paymentStatus !== "paid") {
+    const saved = await updateState((draft) => {
+      const current = draft.orders.find((entry) => entry.id === found.id);
+      if (!current || current.paymentStatus === "paid") return;
+      const now = new Date().toISOString();
+      let stockNote = "";
+      try {
+        consumeStock(draft, current.items);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "The atelier will confirm stock.";
+        stockNote = message.replace("Your payment was not taken.", "Payment was received. We will be in touch.");
+      }
+      current.paymentStatus = "paid";
+      current.razorpayPaymentId = input.paymentId || current.razorpayPaymentId;
+      current.razorpayPaymentLinkId = input.paymentLinkId;
+      current.updatedAt = now;
+      current.timeline.push({ key: "paid", label: "Payment received", at: now, note: "Razorpay" });
+      current.timeline.push({ key: "processing", label: "Preparing your bottle", at: now });
+      if (stockNote) current.timeline.push({ key: "stock", label: "Stock needs a look", at: now, note: stockNote });
+      const session = draft.checkouts.find((entry) => entry.orderId === current.id || entry.id === current.id);
+      if (session) {
+        session.status = "paid";
+        session.orderId = current.id;
+      }
+    });
+    order = saved.orders.find((entry) => entry.id === found.id) ?? found;
+  }
+
+  if (!order.shipment) {
+    const shipment = await attachShipment(order);
+    order.shipment = shipment;
+    withShipmentActivities(order, shipment);
+    const saved = await updateState((draft) => {
+      const current = draft.orders.find((entry) => entry.id === order.id);
+      if (!current || current.shipment?.awb) return;
+      current.shipment = order.shipment;
+      current.timeline = order.timeline;
+      current.updatedAt = new Date().toISOString();
+    });
+    order = saved.orders.find((entry) => entry.id === order.id) ?? order;
+  }
+  return order;
 }
 
 function consumeStock(state: AppState, items: OrderItem[]) {
@@ -431,7 +668,7 @@ export async function trackOrder(orderId: string, email: string, phone: string) 
 export async function ordersForUser(user: SessionUser) {
   const state = await readState();
   return state.orders
-    .filter((order) => order.userId === user.id || order.email === user.email)
+    .filter((order) => order.paymentStatus === "paid" && (order.userId === user.id || order.email === user.email))
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 }
 

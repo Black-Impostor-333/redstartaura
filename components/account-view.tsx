@@ -34,7 +34,10 @@ export function AccountView() {
   }, [shop.authFetch, shop.user]);
 
   useEffect(() => {
-    if (!shop.user) return;
+    if (!shop.user) {
+      setMode("in");
+      return;
+    }
     setForm((current) => ({ ...current, name: shop.user?.name || "", email: shop.user?.email || "", phone: shop.user?.phone || "" }));
   }, [shop.user]);
 
@@ -131,6 +134,7 @@ export function AccountView() {
         throw error;
       }
     } catch (err) {
+      console.error("Google sign-in failed.", firebaseAuthCode(err) || "unknown");
       setError(friendlyAuthError(err));
     } finally {
       setBusy(false);
