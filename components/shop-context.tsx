@@ -1,17 +1,22 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { friendlyAuthError, firebaseAuthCode } from "@/lib/auth-errors";
 import type { CartLine, PublicCatalog, SessionUser } from "@/lib/types";
 
 const CART_KEY = "aura.cart.v1";
 
 type ShopValue = PublicCatalog & {
   authReady: boolean;
+  profileReady: boolean;
+  authError: string;
   user: SessionUser | null;
   cart: CartLine[];
   cartCount: number;
   refreshUser: () => Promise<void>;
+  retryAuth: () => Promise<void>;
+  adoptSession: (user: SessionUser) => void;
   signOut: () => Promise<void>;
   authFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
   addToCart: (line: CartLine, name: string) => void;
@@ -32,11 +37,26 @@ function readCart(): CartLine[] {
   }
 }
 
+function firebaseSession(user: { uid: string; email: string | null; displayName: string | null; phoneNumber: string | null }): SessionUser {
+  return {
+    id: user.uid,
+    email: user.email || "",
+    name: user.displayName || user.email?.split("@")[0] || "",
+    phone: user.phoneNumber || "",
+    admin: false,
+  };
+}
+
 export function Providers({ initial, children }: { initial: PublicCatalog; children: React.ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [profileReady, setProfileReady] = useState(false);
+  const [authError, setAuthError] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartReady, setCartReady] = useState(false);
+  const settled = useRef(false);
+  const signedIn = useRef(false);
+  const refreshGen = useRef(0);
 
   const authFetch = useCallback(
     async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -51,12 +71,58 @@ export function Providers({ initial, children }: { initial: PublicCatalog; child
     [initial.preview],
   );
 
-  const refreshUser = useCallback(async () => {
-    const response = await authFetch("/api/auth/me");
-    const data = (await response.json()) as { user?: SessionUser | null };
-    setUser(data.user ?? null);
+  const adoptSession = useCallback((next: SessionUser) => {
+    signedIn.current = true;
     setAuthReady(true);
+    setUser((current) => (current?.id === next.id ? { ...next, admin: current.admin || next.admin } : next));
+  }, []);
+
+  const refreshUser = useCallback(async () => {
+    const gen = ++refreshGen.current;
+    try {
+      const response = await authFetch("/api/auth/me", { signal: AbortSignal.timeout(8000) });
+      const data = (await response.json()) as { user?: SessionUser | null; error?: string };
+      if (gen !== refreshGen.current) return;
+      if (!response.ok) throw new Error(data.error || "Could not open the account.");
+      settled.current = true;
+      if (data.user) {
+        setUser(data.user);
+        signedIn.current = true;
+        setAuthError("");
+      } else if (!signedIn.current) {
+        setUser(null);
+        setAuthError("");
+      } else {
+        setAuthError("We couldn't confirm your sign-in. Try again.");
+      }
+    } catch {
+      if (gen !== refreshGen.current) return;
+      if (signedIn.current || !settled.current) setAuthError("We couldn't confirm your sign-in. Try again.");
+    } finally {
+      if (gen !== refreshGen.current) return;
+      settled.current = true;
+      setProfileReady(true);
+      setAuthReady(true);
+    }
   }, [authFetch]);
+
+  const retryAuth = useCallback(async () => {
+    setAuthError("");
+    setProfileReady(false);
+    settled.current = false;
+    await refreshUser();
+  }, [refreshUser]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setAuthReady(true);
+      if (!settled.current) {
+        setProfileReady(true);
+        setAuthError("We couldn't confirm your sign-in. Try again.");
+      }
+    }, 8000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (initial.preview) {
@@ -66,17 +132,43 @@ export function Providers({ initial, children }: { initial: PublicCatalog; child
     let unsub = () => {};
     let active = true;
     void (async () => {
-      const [{ onAuthStateChanged }, { clientAuth }] = await Promise.all([import("firebase/auth"), import("@/lib/firebase-client")]);
+      const [{ onAuthStateChanged, getRedirectResult }, { clientAuth }] = await Promise.all([
+        import("firebase/auth"),
+        import("@/lib/firebase-client"),
+      ]);
       if (!active) return;
-      unsub = onAuthStateChanged(clientAuth(), () => {
+      const auth = clientAuth();
+      void getRedirectResult(auth).catch((error) => {
+        const code = firebaseAuthCode(error);
+        if (!code) return;
+        setAuthReady(true);
+        setProfileReady(true);
+        setAuthError(friendlyAuthError(error));
+      });
+      unsub = onAuthStateChanged(auth, (fbUser) => {
+        setAuthReady(true);
+        if (!fbUser) {
+          signedIn.current = false;
+          settled.current = true;
+          setUser(null);
+          setProfileReady(true);
+          setAuthError((current) => (current.startsWith("We couldn't confirm") ? "" : current));
+          return;
+        }
+        adoptSession(firebaseSession(fbUser));
+        setProfileReady(false);
         void refreshUser();
       });
-    })();
+    })().catch(() => {
+      setAuthReady(true);
+      setProfileReady(true);
+      if (!settled.current) setAuthError("We couldn't confirm your sign-in. Try again.");
+    });
     return () => {
       active = false;
       unsub();
     };
-  }, [initial.preview, refreshUser]);
+  }, [adoptSession, initial.preview, refreshUser]);
 
   useEffect(() => {
     setCart(readCart());
@@ -91,10 +183,14 @@ export function Providers({ initial, children }: { initial: PublicCatalog; child
     () => ({
       ...initial,
       authReady,
+      profileReady,
+      authError,
       user,
       cart,
       cartCount: cart.reduce((sum, line) => sum + line.qty, 0),
       refreshUser,
+      retryAuth,
+      adoptSession,
       authFetch,
       async signOut() {
         if (!initial.preview) {
@@ -102,7 +198,12 @@ export function Providers({ initial, children }: { initial: PublicCatalog; child
           await signOut(clientAuth());
         }
         await fetch("/api/auth/signout", { method: "POST" });
+        signedIn.current = false;
+        settled.current = true;
         setUser(null);
+        setAuthError("");
+        setProfileReady(true);
+        setAuthReady(true);
       },
       addToCart(line, name) {
         setCart((current) => {
@@ -124,7 +225,7 @@ export function Providers({ initial, children }: { initial: PublicCatalog; child
         setCart((current) => current.filter((line) => !lines.some((bought) => bought.productId === line.productId && bought.sizeId === line.sizeId)));
       },
     }),
-    [authFetch, authReady, cart, initial, refreshUser, user],
+    [adoptSession, authError, authFetch, authReady, cart, initial, profileReady, refreshUser, retryAuth, user],
   );
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;

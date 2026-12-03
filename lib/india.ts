@@ -52,6 +52,10 @@ export function normalizeEmail(input: string) {
   return input.trim().toLowerCase();
 }
 
+export const PINCODE_PATTERN = /^[1-9][0-9]{5}$/;
+export const PINCODE_FORMAT_MESSAGE = "Enter a valid 6-digit pincode.";
+export const PINCODE_UNSERVICEABLE_MESSAGE = "Sorry, we don't deliver to this pincode yet.";
+
 export function parcelWeightKg(units: number) {
   return Math.max(0.5, Number((Math.max(1, units) * 0.1).toFixed(2)));
 }

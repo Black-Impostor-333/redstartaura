@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { ensureLiveProfile } from "@/lib/server/commerce";
 import { fromError, json } from "@/lib/server/http";
 import { isLive } from "@/lib/server/mode";
@@ -10,7 +11,13 @@ export const runtime = "nodejs";
 export async function GET(request: Request) {
   try {
     const user = await currentUser(request);
-    if (user && isLive()) await ensureLiveProfile(user);
+    if (user && isLive()) {
+      after(() => {
+        void ensureLiveProfile(user).catch((error) => {
+          console.error("Could not save the account profile.", error);
+        });
+      });
+    }
     return json({ user, preview: !isLive() });
   } catch (error) {
     return fromError(error);

@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, stat, writeFile } from "fs/promises";
 import path from "path";
 import { cloneSeed } from "@/lib/catalog";
+import { withHouseOffers } from "@/lib/pricing";
 import { isLive, previewPassword } from "@/lib/server/mode";
 import { hashPassword } from "@/lib/server/password";
 import type {
@@ -56,7 +57,7 @@ function hydrate(parsed: Partial<AppState> | null): AppState {
   return {
     products: Array.isArray(parsed.products) ? parsed.products : seed.products,
     inventory: Array.isArray(parsed.inventory) ? parsed.inventory : seed.inventory,
-    discounts: Array.isArray(parsed.discounts) ? parsed.discounts : seed.discounts,
+    discounts: withHouseOffers(Array.isArray(parsed.discounts) ? parsed.discounts : seed.discounts),
     content: { ...seed.content, ...(parsed.content ?? {}) },
     orders: Array.isArray(parsed.orders) ? parsed.orders : [],
     checkouts: Array.isArray(parsed.checkouts) ? parsed.checkouts : [],
@@ -175,10 +176,31 @@ async function liveRead(): Promise<AppState> {
   ]);
   const seed = cloneSeed();
   const productRows = products.docs.map((doc) => doc.data() as Product).sort((a, b) => a.position - b.position);
+  const storedDiscounts = discounts.docs.map((doc) => doc.data() as DiscountCode);
+  const houseDiscounts = withHouseOffers(storedDiscounts);
+  const storedAtelier = storedDiscounts.find((discount) => discount.code.trim().toUpperCase() === "ATELIER");
+  const houseAtelier = houseDiscounts.find((discount) => discount.code === "ATELIER");
+  if (
+    houseAtelier &&
+    (!storedAtelier ||
+      storedAtelier.value !== houseAtelier.value ||
+      storedAtelier.minSubtotal !== houseAtelier.minSubtotal ||
+      storedAtelier.label !== houseAtelier.label ||
+      storedAtelier.type !== houseAtelier.type ||
+      storedAtelier.active !== houseAtelier.active)
+  ) {
+    void db
+      .collection("discounts")
+      .doc(houseAtelier.code)
+      .set(houseAtelier)
+      .catch((error) => {
+        console.error("Could not refresh the ATELIER offer.", error);
+      });
+  }
   return {
     products: productRows.length ? productRows : seed.products,
     inventory: inventory.docs.map((doc) => doc.data() as InventoryItem),
-    discounts: discounts.docs.map((doc) => doc.data() as DiscountCode),
+    discounts: houseDiscounts,
     content: { ...seed.content, ...(content.data() as Partial<HomeContent> | undefined) },
     orders: orders.docs.map((doc) => doc.data() as Order),
     checkouts: checkouts.docs.map((doc) => doc.data() as CheckoutSession),

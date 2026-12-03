@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Button, Field, Input } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
+import { PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN } from "@/lib/india";
 import { activeSizes } from "@/lib/pricing";
 import type { Product, Serviceability } from "@/lib/types";
 
@@ -23,6 +24,18 @@ export function PurchasePanel({ product }: { product: Product }) {
   const soldOut = size.stock < 1;
 
   async function checkPin() {
+    if (!PINCODE_PATTERN.test(pincode)) {
+      setService({
+        serviceable: false,
+        pincode,
+        shippingInr: 0,
+        etaDays: 0,
+        courier: "",
+        mock: true,
+        message: PINCODE_FORMAT_MESSAGE,
+      });
+      return;
+    }
     setChecking(true);
     setService(null);
     const response = await fetch("/api/shipping/serviceability", {

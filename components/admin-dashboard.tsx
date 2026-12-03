@@ -43,14 +43,18 @@ export function AdminDashboard() {
   const [notes, setNotes] = useState({ top: "", heart: "", base: "" });
 
   async function load() {
-    const response = await shop.authFetch("/api/admin");
-    const body = await response.json();
-    if (!response.ok) {
-      setError(body.error || "The atelier could not be opened.");
-      return;
+    try {
+      const response = await shop.authFetch("/api/admin", { signal: AbortSignal.timeout(8000) });
+      const body = await response.json();
+      if (!response.ok) {
+        setError(body.error || "The atelier could not be opened.");
+        return;
+      }
+      setData(body as AdminData);
+      setError("");
+    } catch {
+      setError("The atelier could not be opened.");
     }
-    setData(body as AdminData);
-    setError("");
   }
 
   useEffect(() => {
@@ -77,14 +81,33 @@ export function AdminDashboard() {
     await load();
   }
 
-  if (!shop.authReady) return <p className="px-6 py-20">Opening the atelier…</p>;
+  if (!shop.authReady || (shop.user && !shop.profileReady)) return <p className="px-6 py-20">Opening the atelier…</p>;
   if (!shop.user) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20">
         <h1 className="font-serif text-5xl">The atelier is locked.</h1>
-        <Link href="/account?next=/admin" className="mt-6 inline-block text-[11px] uppercase tracking-[0.18em]">
-          Sign in
-        </Link>
+        {shop.authError ? <p className="mt-4 text-sm text-red-800">{shop.authError}</p> : null}
+        <div className="mt-6 flex flex-wrap gap-4">
+          <Link href="/account?next=/admin" className="text-[11px] uppercase tracking-[0.18em]">
+            Sign in
+          </Link>
+          {shop.authError ? (
+            <button type="button" className="text-[11px] uppercase tracking-[0.18em] text-muted" onClick={() => void shop.retryAuth()}>
+              Try again
+            </button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+  if (shop.authError && !shop.user.admin) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-20">
+        <h1 className="font-serif text-5xl">The atelier could not be opened.</h1>
+        <p className="mt-4 text-sm text-red-800">{shop.authError}</p>
+        <button type="button" className="mt-6 text-[11px] uppercase tracking-[0.18em]" onClick={() => void shop.retryAuth()}>
+          Try again
+        </button>
       </div>
     );
   }
@@ -96,7 +119,18 @@ export function AdminDashboard() {
       </div>
     );
   }
-  if (!data) return <p className="px-6 py-20">{error || "Loading the books…"}</p>;
+  if (!data) {
+    return (
+      <div className="px-6 py-20">
+        <p>{error || "Loading the books…"}</p>
+        {error ? (
+          <button type="button" className="mt-4 text-[11px] uppercase tracking-[0.18em]" onClick={() => void load()}>
+            Try again
+          </button>
+        ) : null}
+      </div>
+    );
+  }
 
   function edit(product: Product) {
     setDraft(structuredClone(product));

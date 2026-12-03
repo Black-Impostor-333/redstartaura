@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { INDIAN_STATES, isIndianMobile, normalizeEmail, normalizePhone } from "@/lib/india";
+import { INDIAN_STATES, isIndianMobile, normalizeEmail, normalizePhone, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN } from "@/lib/india";
 
 export const phoneSchema = z
   .string()
@@ -24,7 +24,7 @@ export const addressSchema = z.object({
   line2: z.string().trim().max(160).optional().default(""),
   city: z.string().trim().min(2, "Enter the city").max(60),
   state: z.string().refine((value) => (INDIAN_STATES as readonly string[]).includes(value), "Choose a state"),
-  pincode: z.string().regex(/^[1-9]\d{5}$/, "Enter a 6-digit pincode"),
+  pincode: z.string().regex(PINCODE_PATTERN, PINCODE_FORMAT_MESSAGE),
   country: z.literal("IN"),
 });
 

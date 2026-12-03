@@ -1,10 +1,12 @@
 "use client";
 
+import type { User } from "firebase/auth";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button, Field, Input } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
+import { firebaseAuthCode, friendlyAuthError } from "@/lib/auth-errors";
 import { formatInr, formatWhen } from "@/lib/format";
 import type { Order } from "@/lib/types";
 
@@ -41,6 +43,35 @@ export function AccountView() {
     if (shop.user && next && next.startsWith("/") && !next.startsWith("//")) router.replace(next);
   }, [params, router, shop.user]);
 
+  function remember(user: { uid: string; email: string | null; displayName: string | null; phoneNumber: string | null }, name?: string) {
+    shop.adoptSession({
+      id: user.uid,
+      email: user.email || "",
+      name: name || user.displayName || user.email?.split("@")[0] || "",
+      phone: user.phoneNumber || "",
+      admin: false,
+    });
+  }
+
+  function saveProfileInBackground(user: User, name: string, phone: string) {
+    void (async () => {
+      try {
+        if (name) {
+          const { updateProfile } = await import("firebase/auth");
+          await updateProfile(user, { displayName: name });
+        }
+        await shop.authFetch("/api/auth/me", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: name || user.displayName || user.email?.split("@")[0] || "AURA", phone }),
+        });
+        await shop.refreshUser();
+      } catch (error) {
+        console.error("Could not save the account profile.", error);
+      }
+    })();
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -56,26 +87,51 @@ export function AccountView() {
         if (!response.ok) throw new Error(data.error || "Could not sign in.");
         await shop.refreshUser();
       } else {
-        const [{ createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile }, { clientAuth }] = await Promise.all([
+        const [{ createUserWithEmailAndPassword, signInWithEmailAndPassword }, { clientAuth }] = await Promise.all([
           import("firebase/auth"),
           import("@/lib/firebase-client"),
         ]);
         const auth = clientAuth();
         if (mode === "up") {
           const cred = await createUserWithEmailAndPassword(auth, form.email, form.password);
-          await updateProfile(cred.user, { displayName: form.name });
-          await shop.authFetch("/api/auth/me", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: form.name, phone: form.phone }),
-          });
+          remember(cred.user, form.name);
+          saveProfileInBackground(cred.user, form.name, form.phone);
         } else {
-          await signInWithEmailAndPassword(auth, form.email, form.password);
+          const cred = await signInWithEmailAndPassword(auth, form.email, form.password);
+          remember(cred.user);
         }
-        await shop.refreshUser();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not sign in.");
+      setError(shop.preview ? (err instanceof Error ? err.message : "Could not sign in.") : friendlyAuthError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function continueWithGoogle() {
+    setBusy(true);
+    setError("");
+    try {
+      const [{ GoogleAuthProvider, signInWithPopup, signInWithRedirect }, { clientAuth }] = await Promise.all([
+        import("firebase/auth"),
+        import("@/lib/firebase-client"),
+      ]);
+      const auth = clientAuth();
+      const provider = new GoogleAuthProvider();
+      try {
+        const cred = await signInWithPopup(auth, provider);
+        remember(cred.user, cred.user.displayName || "");
+        saveProfileInBackground(cred.user, cred.user.displayName || cred.user.email?.split("@")[0] || "AURA", cred.user.phoneNumber || "");
+      } catch (error) {
+        const code = firebaseAuthCode(error);
+        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+          await signInWithRedirect(auth, provider);
+          return;
+        }
+        throw error;
+      }
+    } catch (err) {
+      setError(friendlyAuthError(err));
     } finally {
       setBusy(false);
     }
@@ -85,18 +141,23 @@ export function AccountView() {
     event.preventDefault();
     setBusy(true);
     setError("");
-    const response = await shop.authFetch("/api/auth/me", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: form.name || shop.user?.name, phone: form.phone }),
-    });
-    const data = await response.json();
-    setBusy(false);
-    if (!response.ok) {
-      setError(data.error || "Could not save the profile.");
-      return;
+    try {
+      const response = await shop.authFetch("/api/auth/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: form.name || shop.user?.name, phone: form.phone }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.error || "Could not save the profile.");
+        return;
+      }
+      await shop.refreshUser();
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    await shop.refreshUser();
   }
 
   if (!shop.authReady) return <p className="px-6 py-20">Opening your account…</p>;
@@ -130,10 +191,21 @@ export function AccountView() {
             </Field>
           ) : null}
           {error ? <p className="text-sm text-red-800">{error}</p> : null}
+          {shop.authError ? <p className="text-sm text-red-800">{shop.authError}</p> : null}
           <Button type="submit" disabled={busy}>
             {busy ? "Please wait" : mode === "in" ? "Sign in" : "Create account"}
           </Button>
         </form>
+        {shop.authError ? (
+          <button type="button" className="mt-4 text-[11px] uppercase tracking-[0.16em] text-muted" onClick={() => void shop.retryAuth()}>
+            Try again
+          </button>
+        ) : null}
+        {shop.preview ? null : (
+          <Button variant="line" className="mt-4 w-full" disabled={busy} onClick={() => void continueWithGoogle()}>
+            {busy ? "Please wait" : "Continue with Google"}
+          </Button>
+        )}
         <button type="button" className="mt-6 text-[11px] uppercase tracking-[0.16em] text-muted" onClick={() => setMode(mode === "in" ? "up" : "in")}>
           {mode === "in" ? "New here? Create an account" : "Already have an account? Sign in"}
         </button>
@@ -146,6 +218,14 @@ export function AccountView() {
       <p className="eyebrow text-muted">Account</p>
       <h1 className="mt-3 font-serif text-6xl">{shop.user.name || "Your account"}</h1>
       <p className="mt-2 text-sm text-muted">{shop.user.email}</p>
+      {shop.authError ? (
+        <p className="mt-4 text-sm text-red-800">
+          {shop.authError}{" "}
+          <button type="button" className="uppercase tracking-[0.16em]" onClick={() => void shop.retryAuth()}>
+            Try again
+          </button>
+        </p>
+      ) : null}
       <div className="mt-6 flex flex-wrap gap-4">
         {shop.user.admin ? (
           <Link href="/admin" className="text-[11px] uppercase tracking-[0.18em]">

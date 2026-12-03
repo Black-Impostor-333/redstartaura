@@ -2,8 +2,8 @@ import { createHmac, randomUUID, timingSafeEqual } from "crypto";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { isListed } from "@/lib/pricing";
-import { applyDiscount } from "@/lib/pricing";
-import { normalizeEmail, normalizePhone } from "@/lib/india";
+import { applyDiscount, withHouseOffers } from "@/lib/pricing";
+import { normalizeEmail, normalizePhone, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, PINCODE_UNSERVICEABLE_MESSAGE } from "@/lib/india";
 import { makeOrderId } from "@/lib/format";
 import { ShopError } from "@/lib/server/errors";
 import { isAdminEmail, isLive, paymentsMode, shippingMode } from "@/lib/server/mode";
@@ -69,7 +69,7 @@ export async function publicCatalog() {
   return {
     products: state.products.filter(isListed),
     content: state.content,
-    offers: state.discounts
+    offers: withHouseOffers(state.discounts)
       .filter((discount) => discount.active)
       .map((discount) => ({
         code: discount.code,
@@ -85,7 +85,7 @@ export async function publicCatalog() {
 }
 
 export async function checkServiceability(pincode: string, units: number, merchandise: number) {
-  if (!/^[1-9]\d{5}$/.test(pincode)) throw new ShopError("Enter a 6-digit pincode.");
+  if (!PINCODE_PATTERN.test(pincode)) throw new ShopError(PINCODE_FORMAT_MESSAGE);
   const safeUnits = Math.max(1, Math.min(20, units || 1));
   const goods = Math.max(0, merchandise || 0);
   try {
@@ -103,7 +103,7 @@ export async function checkServiceability(pincode: string, units: number, mercha
         etaDays: 0,
         courier: "",
         mock: shippingMode() !== "shiprocket",
-        message: error.message,
+        message: PINCODE_UNSERVICEABLE_MESSAGE,
       };
     }
     throw error;
@@ -145,6 +145,10 @@ export async function createCheckout(input: {
   const service = await checkServiceability(input.address.pincode, units, probe.subtotal - probe.discount);
   if (!service.serviceable) throw new ShopError(service.message || "We cannot ship to this pincode yet.");
   const priced = quoteFrom(state, input.items, input.discountCode, service.shippingInr);
+  const reusable = [...state.checkouts].reverse().find((session) => pendingCheckoutMatches(session, input, priced));
+  if (reusable && (paymentsMode() !== "razorpay" || reusable.razorpayOrderId)) {
+    return checkoutPayload(reusable);
+  }
   const id = `chk_${randomUUID()}`;
   let razorpayOrderId: string | undefined;
   if (paymentsMode() === "razorpay") {
@@ -170,25 +174,49 @@ export async function createCheckout(input: {
   await updateState((draft) => {
     draft.checkouts.push(session);
   });
+  return checkoutPayload(session);
+}
+
+function addressKey(address: CheckoutSession["address"]) {
+  return [address.fullName, address.phone, address.email, address.line1, address.line2, address.city, address.state, address.pincode].join("|");
+}
+
+function pendingCheckoutMatches(
+  session: CheckoutSession,
+  input: { userId?: string; address: CheckoutSession["address"] },
+  priced: { lines: CheckoutSession["items"]; total: number; discountCode?: string },
+) {
+  if (session.status !== "pending") return false;
+  const age = Date.now() - Date.parse(session.createdAt);
+  if (!Number.isFinite(age) || age < 0 || age > 30 * 60 * 1000) return false;
+  if ((session.userId || "") !== (input.userId || "")) return false;
+  if (session.total !== priced.total || (session.discountCode || "") !== (priced.discountCode || "")) return false;
+  if (addressKey(session.address) !== addressKey(input.address)) return false;
+  const key = (items: { productId: string; sizeId: string; qty: number }[]) =>
+    items.map((item) => `${item.productId}:${item.sizeId}:${item.qty}`).sort().join("|");
+  return key(session.items) === key(priced.lines);
+}
+
+function checkoutPayload(session: CheckoutSession) {
   return {
-    checkoutId: id,
+    checkoutId: session.id,
     quote: {
-      items: priced.lines,
-      subtotal: priced.subtotal,
-      discount: priced.discount,
-      discountCode: priced.discountCode,
-      shipping: priced.shipping,
-      total: priced.total,
-      courier: service.courier,
-      etaDays: service.etaDays,
-      mockShipping: service.mock,
+      items: session.items,
+      subtotal: session.subtotal,
+      discount: session.discount,
+      discountCode: session.discountCode,
+      shipping: session.shipping,
+      total: session.total,
+      courier: session.courier,
+      etaDays: session.etaDays,
+      mockShipping: session.shippingMock,
     },
     razorpay:
-      paymentsMode() === "razorpay"
+      paymentsMode() === "razorpay" && session.razorpayOrderId
         ? {
             keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-            orderId: razorpayOrderId,
-            amount: priced.total * 100,
+            orderId: session.razorpayOrderId,
+            amount: session.total * 100,
             currency: "INR",
           }
         : null,
@@ -569,6 +597,18 @@ export async function updateProfile(user: SessionUser, name: string, phone: stri
   return { ...user, name, phone };
 }
 
+async function readLiveProfile(uid: string) {
+  try {
+    const { adminDb } = await import("@/lib/server/firebase-admin");
+    const snap = await (await adminDb()).collection("users").doc(uid).get();
+    if (!snap.exists) return null;
+    const data = snap.data() as { name?: string; phone?: string };
+    return { name: data.name || "", phone: data.phone || "" };
+  } catch {
+    return null;
+  }
+}
+
 export async function liveUser(token: string): Promise<SessionUser | null> {
   if (!isLive()) return null;
   try {
@@ -577,8 +617,19 @@ export async function liveUser(token: string): Promise<SessionUser | null> {
     const email = decoded.email?.toLowerCase() ?? "";
     if (!email) return null;
     const admin = decoded.admin === true || (decoded.email_verified === true && isAdminEmail(email));
-    const state = await readState();
-    const profile = state.users.find((user) => user.id === decoded.uid || user.email === email);
+    const profile = await new Promise<{ name: string; phone: string } | null>((resolve) => {
+      const timer = setTimeout(() => resolve(null), 4000);
+      void readLiveProfile(decoded.uid).then(
+        (value) => {
+          clearTimeout(timer);
+          resolve(value);
+        },
+        () => {
+          clearTimeout(timer);
+          resolve(null);
+        },
+      );
+    });
     return {
       id: decoded.uid,
       email,

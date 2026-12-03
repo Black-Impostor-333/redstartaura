@@ -75,7 +75,11 @@ export function CartView() {
           <span className="tabular-nums">{formatInr(subtotal)}</span>
         </p>
         <p className="mt-3 text-sm leading-6 text-muted">Shipping calculated at checkout.</p>
-        {shop.offers[0] ? <p className="mt-3 text-sm text-muted">Code {shop.offers[0].code}: {shop.offers[0].label}.</p> : null}
+        {shop.offers.map((offer) => (
+          <p key={offer.code} className="mt-3 text-sm text-muted">
+            Code {offer.code}: {offer.label}.
+          </p>
+        ))}
         <Link href="/checkout" className="mt-6 flex min-h-11 items-center justify-center bg-navy px-5 text-[11px] uppercase tracking-[0.22em] text-ice">
           Checkout
         </Link>

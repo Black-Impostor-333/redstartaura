@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { Button, Field, Input, Select } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
-import { INDIAN_STATES } from "@/lib/india";
+import { INDIAN_STATES, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN } from "@/lib/india";
 import { applyDiscount } from "@/lib/pricing";
 import type { CartLine, Order, Serviceability } from "@/lib/types";
 
@@ -85,10 +86,23 @@ export function CheckoutView() {
   const discount = discountQuote.discount;
   const codeIsKnown = shop.offers.some((offer) => offer.code.toUpperCase() === code.trim().toUpperCase());
   const discountError = code.trim() && codeIsKnown ? discountQuote.error : undefined;
+  const delivery: Serviceability | null =
+    form.pincode.length === 6 && !PINCODE_PATTERN.test(form.pincode)
+      ? {
+          serviceable: false,
+          pincode: form.pincode,
+          shippingInr: 0,
+          etaDays: 0,
+          courier: "",
+          mock: true,
+          message: PINCODE_FORMAT_MESSAGE,
+        }
+      : service;
 
   useEffect(() => {
     if (form.pincode.length !== 6 || units < 1) return;
     const pincode = form.pincode;
+    if (!PINCODE_PATTERN.test(pincode)) return;
     let cancelled = false;
     void (async () => {
       const response = await fetch("/api/shipping/serviceability", {
@@ -121,8 +135,8 @@ export function CheckoutView() {
     event.preventDefault();
     setError("");
     setFields({});
-    if (!service?.serviceable) {
-      setError(service?.message || "This pincode is not serviceable. Choose another address before paying.");
+    if (!delivery?.serviceable) {
+      setError(delivery?.message || "This pincode is not serviceable. Choose another address before paying.");
       return;
     }
     if (discountError) {
@@ -142,9 +156,8 @@ export function CheckoutView() {
       });
       const checkout = await created.json();
       if (!created.ok) {
-        setError(checkout.error || "Could not start checkout.");
+        failPayment(checkout.error || "Could not start checkout.");
         setFields(checkout.fields || {});
-        setPaying(false);
         return;
       }
       if (checkout.razorpay) {
@@ -153,34 +166,57 @@ export function CheckoutView() {
         await finish(checkout.checkoutId);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Payment could not be completed.");
-      setPaying(false);
+      failPayment(err instanceof Error && err.message ? err.message : "Payment could not be completed.");
     }
   }
 
-  async function openRazorpay(razorpay: { keyId: string; orderId: string; amount: number; currency: string }, checkoutId: string) {
+  function failPayment(message: string) {
+    setError(message);
+    toast.error(message);
+    setPaying(false);
+  }
+
+  async function openRazorpay(
+    razorpay: { keyId?: string; key?: string; orderId?: string; amount?: number; currency?: string },
+    checkoutId: string,
+  ) {
+    const keyId = razorpay.keyId || razorpay.key || "";
+    const orderId = razorpay.orderId || "";
+    const amount = razorpay.amount || 0;
+    if (!keyId || !orderId || amount < 100) {
+      throw new Error("Razorpay did not return a payment key. Try again.");
+    }
     await loadRazorpay();
     const Razorpay = window.Razorpay;
-    if (!Razorpay) throw new Error("Razorpay did not load.");
+    if (typeof Razorpay !== "function") throw new Error("Razorpay did not load. Try again.");
+    let closed = false;
     const instance = new Razorpay({
-      key: razorpay.keyId,
-      amount: razorpay.amount,
-      currency: razorpay.currency,
+      key: keyId,
+      amount,
+      currency: razorpay.currency || "INR",
       name: "AURA",
       description: "Eau de Parfum",
-      order_id: razorpay.orderId,
+      order_id: orderId,
       prefill: { name: form.fullName, email: form.email, contact: form.phone },
       theme: { color: "#0B1424" },
       handler: (response: RazorpaySuccess) => {
+        closed = true;
         void finish(checkoutId, response);
       },
-      modal: { ondismiss: () => setPaying(false) },
+      modal: {
+        ondismiss: () => {
+          closed = true;
+          failPayment("Payment window closed.");
+        },
+      },
     });
     instance.on("payment.failed", () => {
-      setError("The payment was not completed.");
-      setPaying(false);
+      closed = true;
+      failPayment("The payment was not completed.");
     });
     instance.open();
+    const opened = await waitForRazorpayModal();
+    if (!opened && !closed) throw new Error("The Razorpay window did not open. Try again.");
   }
 
   async function finish(checkoutId: string, payment?: RazorpaySuccess) {
@@ -197,8 +233,7 @@ export function CheckoutView() {
     });
     const data = await response.json();
     if (!response.ok) {
-      setError(data.error || "We could not confirm the order.");
-      setPaying(false);
+      failPayment(data.error || "We could not confirm the order.");
       return;
     }
     const order = data.order as Order;
@@ -220,7 +255,7 @@ export function CheckoutView() {
     );
   }
 
-  const shipping = service?.serviceable ? service.shippingInr : null;
+  const shipping = delivery?.serviceable ? delivery.shippingInr : null;
   const total = shipping === null ? null : subtotal - discount + shipping;
 
   return (
@@ -272,11 +307,11 @@ export function CheckoutView() {
             />
           </Field>
         </div>
-        <p className={service && !service.serviceable ? "text-sm text-red-800" : "text-sm text-muted"} aria-live="polite" role={service && !service.serviceable ? "alert" : undefined}>
-          {service?.serviceable
-            ? `${service.message}. Shipping ${formatInr(service.shippingInr)}.`
-            : service
-              ? service.message
+        <p className={delivery && !delivery.serviceable ? "text-sm text-red-800" : "text-sm text-muted"} aria-live="polite" role={delivery && !delivery.serviceable ? "alert" : undefined}>
+          {delivery?.serviceable
+            ? `${delivery.message}. Shipping ${formatInr(delivery.shippingInr)}.`
+            : delivery
+              ? delivery.message
               : "Enter your pincode to calculate shipping."}
         </p>
         <Field label="Discount code" htmlFor="code" error={fields.discountCode || discountError}>
@@ -296,7 +331,7 @@ export function CheckoutView() {
             {error}
           </p>
         ) : null}
-        <Button type="submit" disabled={paying || !service?.serviceable || Boolean(discountError)}>
+        <Button type="submit" disabled={paying || !delivery?.serviceable || Boolean(discountError)}>
           {paying ? "Placing the order" : shop.payments === "razorpay" ? "Pay with Razorpay" : "Place preview order"}
         </Button>
         <p className="text-xs leading-5 text-muted">
@@ -341,14 +376,51 @@ export function CheckoutView() {
   );
 }
 
+const RAZORPAY_SRC = "https://checkout.razorpay.com/v1/checkout.js";
+
 function loadRazorpay() {
-  if (window.Razorpay) return Promise.resolve();
+  if (typeof window.Razorpay === "function") return Promise.resolve();
   return new Promise<void>((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Razorpay could not be loaded."));
-    document.body.appendChild(script);
+    let script = document.querySelector(`script[src="${RAZORPAY_SRC}"]`) as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement("script");
+      script.src = RAZORPAY_SRC;
+      script.async = true;
+      document.body.appendChild(script);
+    }
+    const started = Date.now();
+    let settled = false;
+    const timer = window.setInterval(() => {
+      if (settled) return;
+      if (typeof window.Razorpay === "function") {
+        settled = true;
+        window.clearInterval(timer);
+        resolve();
+      } else if (Date.now() - started > 8000) {
+        settled = true;
+        window.clearInterval(timer);
+        reject(new Error("Razorpay did not load. Try again."));
+      }
+    }, 50);
+    script.addEventListener("error", () => {
+      if (settled) return;
+      settled = true;
+      window.clearInterval(timer);
+      reject(new Error("Razorpay could not be loaded."));
+    });
+  });
+}
+
+function waitForRazorpayModal() {
+  return new Promise<boolean>((resolve) => {
+    const started = Date.now();
+    const timer = window.setInterval(() => {
+      const opened = Boolean(document.querySelector(".razorpay-container, iframe.razorpay-checkout-frame"));
+      if (opened || Date.now() - started > 1800) {
+        window.clearInterval(timer);
+        resolve(opened);
+      }
+    }, 100);
   });
 }
 

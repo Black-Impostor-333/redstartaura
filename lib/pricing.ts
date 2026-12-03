@@ -2,6 +2,26 @@ import type { DiscountCode, Product } from "@/lib/types";
 
 export const PREVIEW_SHIPPING_INR = 49;
 
+/** The only ATELIER definition. Seed, copy, and checkout all read this. */
+export const ATELIER_OFFER: DiscountCode = {
+  code: "ATELIER",
+  type: "flat",
+  value: 30,
+  active: true,
+  minSubtotal: 249,
+  label: "₹30 off orders of ₹249 or more",
+};
+
+export function withHouseOffers(discounts: DiscountCode[]): DiscountCode[] {
+  let found = false;
+  const next = discounts.map((discount) => {
+    if (discount.code.trim().toUpperCase() !== ATELIER_OFFER.code) return discount;
+    found = true;
+    return { ...ATELIER_OFFER };
+  });
+  return found ? next : [...next, { ...ATELIER_OFFER }];
+}
+
 export function isListed(product: Product) {
   return product.active && product.safetyChecked;
 }
@@ -17,7 +37,7 @@ export function primarySize(product: Product) {
 export function applyDiscount(subtotal: number, discounts: DiscountCode[], rawCode?: string) {
   const code = rawCode?.trim().toUpperCase() ?? "";
   if (!code) return { discount: 0, code: undefined as string | undefined, label: "" };
-  const match = discounts.find((entry) => entry.code.toUpperCase() === code);
+  const match = withHouseOffers(discounts).find((entry) => entry.code.toUpperCase() === code);
   if (!match) return { discount: 0, code, label: "", error: "That code is not recognised." };
   if (!match.active) return { discount: 0, code, label: "", error: "That code is not active." };
   if (subtotal < match.minSubtotal) {

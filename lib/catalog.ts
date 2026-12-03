@@ -1,3 +1,4 @@
+import { ATELIER_OFFER } from "@/lib/pricing";
 import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/types";
 
 /**
@@ -251,14 +252,7 @@ export const seedDiscounts: DiscountCode[] = [
     minSubtotal: 0,
     label: "Ten percent off the house",
   },
-  {
-    code: "ATELIER",
-    type: "flat",
-    value: 30,
-    active: true,
-    minSubtotal: 249,
-    label: "₹30 off orders of ₹249 or more",
-  },
+  { ...ATELIER_OFFER },
   {
     code: "STUDIO",
     type: "percent",
