@@ -1,0 +1,66 @@
+export type FragranceProfile = {
+  slug: string;
+  index: string;
+  notes: string;
+  tagline: string;
+  paragraphs: readonly [string, string];
+  love: string;
+  personality: string;
+};
+
+export const discoverTitle = "DISCOVER YOUR AURA";
+
+export const discoverIntro = "Three fragrances. Three personalities. Which one is yours?";
+
+export const comparisonTitle = "WHICH AURA ARE YOU?";
+
+export const comparisonLines = [
+  "ZEST: Fresh, crisp and energetic.",
+  "BLOOM: Sweet, floral and elegant.",
+  "STILL: Exotic, warm and sophisticated.",
+] as const;
+
+export const discoverClosing = ["Find your fragrance. Make your presence unforgettable.", "AURA", "BE REMEMBERED."] as const;
+
+export const fragranceProfiles: readonly FragranceProfile[] = [
+  {
+    slug: "aura-zest",
+    index: "01. AURA ZEST",
+    notes: "FRESH · CITRUS · AROMATIC",
+    tagline: "ENERGISE YOUR PRESENCE.",
+    paragraphs: [
+      "Imagine the refreshing feeling of stepping into a beautiful garden on a bright morning. ZEST opens with lively, lemony freshness, followed by soothing aromatic lavender and a smooth, warm sandalwood finish.",
+      "It smells crisp, refreshing, energetic and effortlessly clean. Perfect for someone who loves fresh fragrances that make them feel awake, confident and refreshed.",
+    ],
+    love: "You'll love ZEST if you enjoy: Fresh citrus, clean aromatic scents and refreshing everyday fragrances.",
+    personality: "Your personality: Energetic, vibrant and refreshing.",
+  },
+  {
+    slug: "aura-bloom",
+    index: "02. AURA BLOOM",
+    notes: "SWEET · FLORAL · ELEGANT",
+    tagline: "BLOOM FOREVER.",
+    paragraphs: [
+      "A beautiful bouquet of flowers transformed into a soft, luxurious fragrance. BLOOM brings together the creamy sweetness of mogra, the rich floral character of jasmine and the delicate elegance of rose, rounded off with warm sandalwood.",
+      "It smells sweet, graceful, romantic and beautifully floral without being simply sugary. A fragrance for someone who loves the richness and beauty of flowers.",
+    ],
+    love: "You'll love BLOOM if you enjoy: Jasmine, roses, sweet white florals and elegant floral fragrances.",
+    personality: "Your personality: Graceful, expressive and elegant.",
+  },
+  {
+    slug: "aura-still",
+    index: "03. AURA STILL",
+    notes: "EXOTIC · WOODY · SOPHISTICATED",
+    tagline: "STAY UNFORGETTABLE.",
+    paragraphs: [
+      "The most distinctive personality of the collection. STILL combines the freshness of lavender and lemongrass with a rich floral heart of jasmine, mogra and rose, resting on a warm sandalwood foundation.",
+      "It smells exotic, smooth, warm and sophisticated. The floral notes give it richness, while sandalwood brings depth and a refined woody character. It is designed for someone who wants something more distinctive than an ordinary fresh or floral perfume.",
+    ],
+    love: "You'll love STILL if you enjoy: Exotic florals, warm woods, sophisticated fragrances and a balanced floral-woody character.",
+    personality: "Your personality: Confident, distinctive and sophisticated.",
+  },
+];
+
+export function fragranceProfile(slug: string) {
+  return fragranceProfiles.find((profile) => profile.slug === slug);
+}

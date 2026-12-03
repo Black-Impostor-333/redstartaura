@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { DiscoverAura } from "@/components/discover-aura";
 import { ProductCard } from "@/components/product-card";
 import { publicCatalog } from "@/lib/server/commerce";
 import { isListed } from "@/lib/pricing";
@@ -49,6 +50,7 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+      <DiscoverAura />
       <section className="border-y border-line bg-paper">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
           <div>
