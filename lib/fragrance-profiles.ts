@@ -6,6 +6,7 @@ export type FragranceProfile = {
   paragraphs: readonly [string, string];
   love: string;
   personality: string;
+  spray: string;
 };
 
 export const discoverTitle = "DISCOVER YOUR AURA";
@@ -34,6 +35,7 @@ export const fragranceProfiles: readonly FragranceProfile[] = [
     ],
     love: "You'll love ZEST if you enjoy: Fresh citrus, clean aromatic scents and refreshing everyday fragrances.",
     personality: "Your personality: Energetic, vibrant and refreshing.",
+    spray: "One spray is enough to scent you and last for hours.",
   },
   {
     slug: "aura-bloom",
@@ -46,6 +48,7 @@ export const fragranceProfiles: readonly FragranceProfile[] = [
     ],
     love: "You'll love BLOOM if you enjoy: Jasmine, roses, sweet white florals and elegant floral fragrances.",
     personality: "Your personality: Graceful, expressive and elegant.",
+    spray: "One spray is enough to mesmerise you with its sweet, floral scent and relax you.",
   },
   {
     slug: "aura-still",
@@ -58,6 +61,7 @@ export const fragranceProfiles: readonly FragranceProfile[] = [
     ],
     love: "You'll love STILL if you enjoy: Exotic florals, warm woods, sophisticated fragrances and a balanced floral-woody character.",
     personality: "Your personality: Confident, distinctive and sophisticated.",
+    spray: "One spray is enough to last about a day and reveal its exotic character.",
   },
 ];
 

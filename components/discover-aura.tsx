@@ -24,6 +24,8 @@ export function DiscoverAura() {
               <p className="text-[11px] uppercase tracking-[0.2em]">{profile.index}</p>
               <p className="mt-5 text-[11px] tracking-[0.16em] text-muted">{profile.notes}</p>
               <p className="mt-3 font-serif text-3xl leading-tight">{profile.tagline}</p>
+              <p className="mt-5 text-[11px] uppercase tracking-[0.16em] text-muted">How much to spray</p>
+              <p className="mt-2 text-sm leading-6 text-navy/80">{profile.spray}</p>
             </Link>
           ))}
         </div>

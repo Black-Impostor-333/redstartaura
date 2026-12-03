@@ -14,6 +14,8 @@ export function FragranceProfile({ slug }: { slug: string }) {
       ))}
       <p className="mt-4 text-sm leading-6">{profile.love}</p>
       <p className="mt-2 text-sm leading-6">{profile.personality}</p>
+      <p className="mt-4 text-[11px] uppercase tracking-[0.16em] text-muted">How much to spray</p>
+      <p className="mt-2 text-sm leading-6">{profile.spray}</p>
     </section>
   );
 }
