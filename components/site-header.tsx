@@ -41,8 +41,8 @@ export function SiteHeader({ admin = false }: { admin?: boolean }) {
             <Link href="/track" className="hidden text-[11px] uppercase tracking-[0.2em] text-muted hover:text-ink sm:inline">
               Track
             </Link>
-            <Link href={shop.user?.admin ? "/admin" : "/account"} className="text-[11px] uppercase tracking-[0.2em] text-muted hover:text-ink">
-              {admin ? "Atelier" : shop.user ? "Account" : "Sign in"}
+            <Link href={!shop.authReady || !shop.user?.admin ? "/account" : "/admin"} className="text-[11px] uppercase tracking-[0.2em] text-muted hover:text-ink">
+              {!shop.authReady ? "Account" : admin ? "Atelier" : shop.user ? "Account" : "Sign in"}
             </Link>
             <Link href="/cart" className="text-[11px] uppercase tracking-[0.2em] text-ink" aria-label={count ? `Bag, ${count} items` : "Bag"}>
               Bag{count ? ` ${count}` : ""}

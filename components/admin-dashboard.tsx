@@ -359,6 +359,11 @@ function Orders({ orders, onChange }: { orders: Order[]; onChange: (order: Order
             <Button variant="line" onClick={() => onChange(order, "dispatched", true)}>
               Book shipment
             </Button>
+            {order.shipment?.error && !order.shipment.awb ? (
+              <Button variant="line" onClick={() => onChange(order, order.fulfilmentStatus, true)}>
+                Retry shipment
+              </Button>
+            ) : null}
           </div>
         </article>
       ))}

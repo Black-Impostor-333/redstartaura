@@ -7,14 +7,14 @@ export const phoneSchema = z
   .min(10, "Enter a 10-digit Indian mobile number")
   .max(16)
   .transform(normalizePhone)
-  .refine(isIndianMobile, "Enter a 10-digit Indian mobile number");
+  .refine(isIndianMobile, "Enter a valid 10-digit Indian mobile number.");
 
 export const optionalPhoneSchema = z
   .string()
   .trim()
   .max(16)
   .transform((value) => (value ? normalizePhone(value) : ""))
-  .refine((value) => value === "" || isIndianMobile(value), "Enter a 10-digit Indian mobile number");
+  .refine((value) => value === "" || isIndianMobile(value), "Enter a valid 10-digit Indian mobile number.");
 
 export const addressSchema = z.object({
   fullName: z.string().trim().min(2, "Enter the full name").max(80),

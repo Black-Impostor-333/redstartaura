@@ -21,17 +21,25 @@ export function AccountView() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!shop.user) return;
+    if (!shop.authReady || !shop.user) return;
     let active = true;
-    void shop.authFetch("/api/orders/mine").then(async (response) => {
-      if (!response.ok || !active) return;
+    void (async () => {
+      let response = await shop.authFetch("/api/orders/mine");
+      if (response.status === 401 && !shop.preview) {
+        const { clientAuth } = await import("@/lib/firebase-client");
+        const current = clientAuth().currentUser;
+        if (current) await current.getIdToken(true);
+        response = await shop.authFetch("/api/orders/mine");
+      }
+      if (!active) return;
+      if (!response.ok) return;
       const data = (await response.json()) as { orders?: Order[] };
       setOrders(data.orders ?? []);
-    });
+    })();
     return () => {
       active = false;
     };
-  }, [shop.authFetch, shop.user]);
+  }, [shop.authFetch, shop.authReady, shop.preview, shop.user]);
 
   useEffect(() => {
     if (!shop.user) {
@@ -68,6 +76,7 @@ export function AccountView() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: name || user.displayName || user.email?.split("@")[0] || "AURA", phone }),
         });
+        await user.getIdToken(true);
         await shop.refreshUser();
       } catch (error) {
         console.error("Could not save the account profile.", error);

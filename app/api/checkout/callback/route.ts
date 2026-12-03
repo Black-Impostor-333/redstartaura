@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { confirmPaymentLink } from "@/lib/server/commerce";
+import { claimPaidOrder, confirmPaymentLink } from "@/lib/server/commerce";
 import { fromError, json } from "@/lib/server/http";
+import { currentUser } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -17,6 +18,7 @@ const schema = z.object({
 export async function POST(request: Request) {
   try {
     const input = schema.parse(await request.json());
+    const user = await currentUser(request);
     const result = await confirmPaymentLink({
       orderId: input.orderId || undefined,
       paymentId: input.razorpay_payment_id,
@@ -25,6 +27,10 @@ export async function POST(request: Request) {
       status: input.razorpay_payment_link_status,
       signature: input.razorpay_signature,
     });
+    if (user && result.paid && result.order && (!result.order.userId || result.order.email.toLowerCase() === user.email)) {
+      await claimPaidOrder(result.order.id, user);
+      result.order = { ...result.order, userId: result.order.userId || user.id };
+    }
     return json(result);
   } catch (error) {
     return fromError(error);

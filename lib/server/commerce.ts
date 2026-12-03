@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { isListed } from "@/lib/pricing";
 import { applyDiscount, withHouseOffers } from "@/lib/pricing";
-import { normalizeEmail, normalizePhone, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, PINCODE_UNSERVICEABLE_MESSAGE } from "@/lib/india";
+import { isIndianMobile, normalizeEmail, normalizePhone, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, PINCODE_UNSERVICEABLE_MESSAGE } from "@/lib/india";
 import { makeOrderId } from "@/lib/format";
 import { ShopError } from "@/lib/server/errors";
 import { isAdminEmail, isLive, paymentsMode, shippingMode } from "@/lib/server/mode";
@@ -148,10 +148,9 @@ function siteUrl() {
 }
 
 function razorpayContact(phone: string) {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.length === 10) return `+91${digits}`;
-  if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
-  return `+${digits}`;
+  const digits = normalizePhone(phone);
+  if (!isIndianMobile(digits)) throw new ShopError("Enter a valid 10-digit Indian mobile number.");
+  return `+91${digits}`;
 }
 
 function linkDescription(items: OrderItem[]) {
@@ -428,6 +427,11 @@ async function settlePaidLink(input: { orderId?: string; referenceId?: string; p
         const message = error instanceof Error ? error.message : "The atelier will confirm stock.";
         stockNote = message.replace("Your payment was not taken.", "Payment was received. We will be in touch.");
       }
+      const session = draft.checkouts.find((entry) => entry.orderId === current.id || entry.paymentLinkId === input.paymentLinkId);
+      if (session?.userId && !current.userId) current.userId = session.userId;
+      if (session?.address?.line1 && !current.address?.line1) current.address = session.address;
+      if (session?.address?.email && !current.email) current.email = session.address.email;
+      if (session?.address?.phone && !current.phone) current.phone = session.address.phone;
       current.paymentStatus = "paid";
       current.razorpayPaymentId = input.paymentId || current.razorpayPaymentId;
       current.razorpayPaymentLinkId = input.paymentLinkId;
@@ -435,13 +439,25 @@ async function settlePaidLink(input: { orderId?: string; referenceId?: string; p
       current.timeline.push({ key: "paid", label: "Payment received", at: now, note: "Razorpay" });
       current.timeline.push({ key: "processing", label: "Preparing your bottle", at: now });
       if (stockNote) current.timeline.push({ key: "stock", label: "Stock needs a look", at: now, note: stockNote });
-      const session = draft.checkouts.find((entry) => entry.orderId === current.id || entry.id === current.id);
       if (session) {
         session.status = "paid";
         session.orderId = current.id;
       }
     });
     order = saved.orders.find((entry) => entry.id === found.id) ?? found;
+  }
+
+  if (!order.address?.line1 || !order.userId || !order.email) {
+    const saved = await updateState((draft) => {
+      const current = draft.orders.find((entry) => entry.id === found.id);
+      const session = draft.checkouts.find((entry) => entry.orderId === found.id || entry.paymentLinkId === input.paymentLinkId);
+      if (!current || !session) return;
+      if (session.userId && !current.userId) current.userId = session.userId;
+      if (session.address?.line1 && !current.address?.line1) current.address = session.address;
+      if (session.address?.email && !current.email) current.email = session.address.email;
+      if (session.address?.phone && !current.phone) current.phone = session.address.phone;
+    });
+    order = saved.orders.find((entry) => entry.id === found.id) ?? order;
   }
 
   if (!order.shipment) {
@@ -475,22 +491,23 @@ function consumeStock(state: AppState, items: OrderItem[]) {
 }
 
 function withShipmentActivities(order: Order, shipment: ShipmentInfo) {
-  if (order.timeline.some((event) => event.key === "awb")) return;
-  if (shipment.awb) {
-    order.timeline.push({
-      key: "awb",
-      label: "Shipment booked",
-      at: new Date().toISOString(),
-      note: `${shipment.courier ?? "Courier"} · AWB ${shipment.awb}`,
-    });
-  } else if (shipment.error) {
-    order.timeline.push({
-      key: "awb",
-      label: "Shipment pending",
-      at: new Date().toISOString(),
-      note: shipment.error,
-    });
+  const at = new Date().toISOString();
+  const booked = Boolean(shipment.awb);
+  const note = booked ? `${shipment.courier ?? "Courier"} · AWB ${shipment.awb}` : shipment.error;
+  if (!note) return;
+  const existing = order.timeline.find((event) => event.key === "awb");
+  if (existing) {
+    existing.label = booked ? "Shipment booked" : "Shipment pending";
+    existing.note = note;
+    existing.at = at;
+    return;
   }
+  order.timeline.push({
+    key: "awb",
+    label: booked ? "Shipment booked" : "Shipment pending",
+    at,
+    note,
+  });
 }
 
 export async function verifyCheckout(input: {
@@ -665,11 +682,58 @@ export async function trackOrder(orderId: string, email: string, phone: string) 
   return refreshTracking(structuredClone(order));
 }
 
+function sameEmail(left?: string, right?: string) {
+  return Boolean(left && right && left.trim().toLowerCase() === right.trim().toLowerCase());
+}
+
+function orderEmail(order: Order) {
+  return (order.email || order.address?.email || "").trim().toLowerCase();
+}
+
 export async function ordersForUser(user: SessionUser) {
+  const email = user.email.trim().toLowerCase();
   const state = await readState();
-  return state.orders
-    .filter((order) => order.paymentStatus === "paid" && (order.userId === user.id || order.email === user.email))
+  const needsLink = state.orders.some((order) => {
+    if (order.paymentStatus !== "paid") return false;
+    if (!order.userId && state.checkouts.some((entry) => entry.orderId === order.id && entry.userId)) return true;
+    return order.userId !== user.id && sameEmail(orderEmail(order), email);
+  });
+  const linked = needsLink
+    ? await updateState((draft) => {
+        for (const order of draft.orders) {
+          if (order.paymentStatus !== "paid") continue;
+          if (!order.userId) {
+            const session = draft.checkouts.find((entry) => entry.orderId === order.id && entry.userId);
+            if (session?.userId) order.userId = session.userId;
+          }
+          if (order.userId !== user.id && sameEmail(orderEmail(order), email)) order.userId = user.id;
+        }
+      })
+    : state;
+  return linked.orders
+    .filter((order) => order.paymentStatus === "paid" && (order.userId === user.id || sameEmail(orderEmail(order), email)))
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+}
+
+export async function claimPaidOrder(orderId: string, user: SessionUser) {
+  await updateState((state) => {
+    const order = state.orders.find((entry) => entry.id === orderId);
+    if (!order) return;
+    if (!order.userId || sameEmail(orderEmail(order), user.email)) order.userId = user.id;
+    if (!order.email) order.email = user.email;
+  });
+}
+
+function weakName(name: string, email: string) {
+  const local = email.split("@")[0] ?? "";
+  return !name.trim() || name.trim() === local;
+}
+
+export async function fillProfileFromCheckout(user: SessionUser, name: string, phone: string) {
+  const nextName = weakName(user.name, user.email) && name.trim() ? name.trim() : user.name;
+  const nextPhone = user.phone || phone;
+  if (nextName === user.name && nextPhone === user.phone) return user;
+  return updateProfile(user, nextName, nextPhone);
 }
 
 export async function saveMessage(input: { name: string; email: string; phone: string; message: string }) {
@@ -822,15 +886,22 @@ export async function userFromId(id: string): Promise<SessionUser | null> {
 }
 
 export async function updateProfile(user: SessionUser, name: string, phone: string) {
+  let createdAt = new Date().toISOString();
   await updateState((state) => {
     const current = state.users.find((entry) => entry.id === user.id || entry.email === user.email);
     if (current) {
       current.name = name;
       current.phone = phone;
+      current.email = user.email;
+      createdAt = current.createdAt;
       return;
     }
-    state.users.push({ id: user.id, name, email: user.email, phone, createdAt: new Date().toISOString() });
+    state.users.push({ id: user.id, name, email: user.email, phone, createdAt });
   });
+  if (isLive()) {
+    const { adminDb } = await import("@/lib/server/firebase-admin");
+    await (await adminDb()).collection("users").doc(user.id).set({ id: user.id, name, email: user.email, phone, createdAt }, { merge: true });
+  }
   return { ...user, name, phone };
 }
 
@@ -854,19 +925,7 @@ export async function liveUser(token: string): Promise<SessionUser | null> {
     const email = decoded.email?.toLowerCase() ?? "";
     if (!email) return null;
     const admin = decoded.admin === true || (decoded.email_verified === true && isAdminEmail(email));
-    const profile = await new Promise<{ name: string; phone: string } | null>((resolve) => {
-      const timer = setTimeout(() => resolve(null), 4000);
-      void readLiveProfile(decoded.uid).then(
-        (value) => {
-          clearTimeout(timer);
-          resolve(value);
-        },
-        () => {
-          clearTimeout(timer);
-          resolve(null);
-        },
-      );
-    });
+    const profile = await readLiveProfile(decoded.uid);
     return {
       id: decoded.uid,
       email,
@@ -883,8 +942,8 @@ export async function ensureLiveProfile(user: SessionUser, name?: string, phone?
   await updateState((state) => {
     const current = state.users.find((entry) => entry.id === user.id);
     if (current) {
-      if (name) current.name = name;
-      if (phone !== undefined) current.phone = phone;
+      if (name && weakName(current.name, current.email)) current.name = name;
+      if (phone && !current.phone) current.phone = phone;
       current.email = user.email;
       return;
     }

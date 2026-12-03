@@ -1,4 +1,4 @@
-import { createCheckout } from "@/lib/server/commerce";
+import { createCheckout, fillProfileFromCheckout } from "@/lib/server/commerce";
 import { fromError, json } from "@/lib/server/http";
 import { clientKey, rateLimit } from "@/lib/server/rate";
 import { currentUser } from "@/lib/server/session";
@@ -12,14 +12,18 @@ export async function POST(request: Request) {
     rateLimit(clientKey(request, "checkout"), 20, 60 * 60 * 1000);
     const input = checkoutSchema.parse(await request.json());
     const user = await currentUser(request);
-    return json(
-      await createCheckout({
-        items: input.items,
-        address: input.address,
-        discountCode: input.discountCode,
-        userId: user?.id,
-      }),
-    );
+    const checkout = await createCheckout({
+      items: input.items,
+      address: input.address,
+      discountCode: input.discountCode,
+      userId: user?.id,
+    });
+    if (user) {
+      void fillProfileFromCheckout(user, input.address.fullName, input.address.phone).catch((error) => {
+        console.error("Could not save the checkout name on the profile.", error);
+      });
+    }
+    return json(checkout);
   } catch (error) {
     return fromError(error);
   }

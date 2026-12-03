@@ -37,6 +37,17 @@ function readCart(): CartLine[] {
   }
 }
 
+function weakAccountName(name: string, email: string) {
+  const local = email.split("@")[0] ?? "";
+  return !name.trim() || name.trim() === local;
+}
+
+function mergeProfile(current: SessionUser | null, next: SessionUser): SessionUser {
+  if (!current || current.id !== next.id) return next;
+  const name = weakAccountName(next.name, next.email) && !weakAccountName(current.name, current.email) ? current.name : next.name;
+  return { ...next, name, phone: next.phone || current.phone };
+}
+
 function firebaseSession(user: { uid: string; email: string | null; displayName: string | null; phoneNumber: string | null }): SessionUser {
   return {
     id: user.uid,
@@ -86,7 +97,7 @@ export function Providers({ initial, children }: { initial: PublicCatalog; child
       if (!response.ok) throw new Error(data.error || "Could not open the account.");
       settled.current = true;
       if (data.user) {
-        setUser(data.user);
+        setUser((current) => mergeProfile(current, data.user as SessionUser));
         signedIn.current = true;
         setAuthError("");
       } else if (!signedIn.current) {

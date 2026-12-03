@@ -17,7 +17,9 @@ function Confirmation() {
   const params = useSearchParams();
   const shop = useShop();
   const clearPurchased = useRef(shop.clearPurchased);
+  const authFetch = useRef(shop.authFetch);
   clearPurchased.current = shop.clearPurchased;
+  authFetch.current = shop.authFetch;
   const query = params.toString();
   const [order, setOrder] = useState<Order | null>(null);
   const [problem, setProblem] = useState("");
@@ -34,7 +36,7 @@ function Confirmation() {
     if (paymentId && paymentLinkId && referenceId && status && signature) {
       let cancelled = false;
       setChecking(true);
-      void fetch("/api/checkout/callback", {
+      void authFetch.current("/api/checkout/callback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -11,14 +11,21 @@ let cached: { token: string; exp: number } | null = null;
 function messageOf(body: unknown) {
   if (!body || typeof body !== "object") return "";
   const record = body as Record<string, unknown>;
-  if (typeof record.message === "string") return record.message;
-  if (typeof record.error === "string") return record.error;
+  const parts: string[] = [];
+  if (typeof record.message === "string" && record.message.trim()) parts.push(record.message.trim());
+  if (typeof record.error === "string" && record.error.trim()) parts.push(record.error.trim());
   const errors = record.errors;
   if (errors && typeof errors === "object") {
-    const first = Object.values(errors as Record<string, unknown>)[0];
-    if (Array.isArray(first) && typeof first[0] === "string") return first[0];
+    for (const value of Object.values(errors as Record<string, unknown>)) {
+      if (typeof value === "string" && value.trim()) parts.push(value.trim());
+      if (Array.isArray(value)) {
+        for (const entry of value) {
+          if (typeof entry === "string" && entry.trim()) parts.push(entry.trim());
+        }
+      }
+    }
   }
-  return "";
+  return [...new Set(parts)].join(" ");
 }
 
 function findValue(source: unknown, key: string): string | undefined {
@@ -148,9 +155,24 @@ export async function liveServiceability(pincode: string, units: number): Promis
 }
 
 export async function bookShipment(order: Order): Promise<ShipmentInfo> {
-  const names = order.address.fullName.trim().split(/\s+/);
+  const address = order.address;
+  const missing = [
+    ["name", address?.fullName],
+    ["phone", address?.phone],
+    ["address", address?.line1],
+    ["city", address?.city],
+    ["state", address?.state],
+    ["pincode", address?.pincode],
+    ["email", order.email || address?.email],
+  ].filter(([, value]) => !value || !String(value).trim());
+  if (missing.length) {
+    throw new ShopError(`The delivery address on this order is incomplete (${missing.map(([label]) => label).join(", ")}).`);
+  }
+  const names = address.fullName.trim().split(/\s+/);
   const first = names[0] || "AURA";
   const last = names.slice(1).join(" ") || "Customer";
+  const phone = address.phone.replace(/\D/g, "").slice(-10);
+  const email = (order.email || address.email).trim();
   const units = order.items.reduce((sum, item) => sum + item.qty, 0);
   const created = new Date(order.createdAt);
   const stamp = Number.isNaN(created.getTime())
@@ -165,15 +187,25 @@ export async function bookShipment(order: Order): Promise<ShipmentInfo> {
       pickup_location: process.env.SHIPROCKET_PICKUP_LOCATION || "Primary",
       billing_customer_name: first,
       billing_last_name: last,
-      billing_address: order.address.line1,
-      billing_address_2: order.address.line2 || "",
-      billing_city: order.address.city,
-      billing_pincode: order.address.pincode,
-      billing_state: order.address.state,
+      billing_address: address.line1,
+      billing_address_2: address.line2 || "",
+      billing_city: address.city,
+      billing_pincode: address.pincode,
+      billing_state: address.state,
       billing_country: "India",
-      billing_email: order.email,
-      billing_phone: order.phone,
+      billing_email: email,
+      billing_phone: phone,
       shipping_is_billing: true,
+      shipping_customer_name: first,
+      shipping_last_name: last,
+      shipping_address: address.line1,
+      shipping_address_2: address.line2 || "",
+      shipping_city: address.city,
+      shipping_pincode: address.pincode,
+      shipping_state: address.state,
+      shipping_country: "India",
+      shipping_email: email,
+      shipping_phone: phone,
       order_items: order.items.map((item) => ({
         name: `${item.name} ${item.sizeLabel}`,
         sku: item.sku,

@@ -161,8 +161,8 @@ service cloud.firestore {
       return data.keys().hasOnly([
           "id", "userId", "email", "phone", "address", "items", "subtotal", "discount",
           "discountCode", "shipping", "total", "paymentStatus", "paymentMethod",
-          "razorpayOrderId", "razorpayPaymentId", "fulfilmentStatus", "shipment",
-          "timeline", "createdAt", "updatedAt"
+          "razorpayOrderId", "razorpayPaymentId", "razorpayPaymentLinkId", "razorpayReferenceId",
+          "fulfilmentStatus", "shipment", "timeline", "createdAt", "updatedAt"
         ])
         && data.id is string && data.id.size() >= 6 && data.id.size() <= 40
         && data.email is string && data.email.size() <= 120
@@ -173,7 +173,7 @@ service cloud.firestore {
         && data.discount is int && data.discount >= 0 && data.discount <= data.subtotal
         && data.shipping is int && data.shipping >= 0 && data.shipping <= 20000
         && data.total is int && data.total >= 0 && data.total <= 500000
-        && data.paymentStatus in ["paid", "failed"]
+        && data.paymentStatus in ["pending", "paid", "failed"]
         && data.paymentMethod in ["razorpay", "preview"]
         && data.fulfilmentStatus in ["processing", "dispatched", "delivered", "cancelled"]
         && data.timeline is list && data.timeline.size() >= 1 && data.timeline.size() <= 20
