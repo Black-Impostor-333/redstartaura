@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { perfumeBatches, perfumeLongevity, stillOnSkin, zestOnSkin } from "@/components/perfume-care";
+import { REMEMBERED_REPEAT_MESSAGE } from "@/lib/remembered";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -30,6 +31,7 @@ const groups = [
       ["Are the notes the ingredient list?", "No. Notes describe the scent. The carton carries the full ingredient list. Every listed bottle is alcohol-based and for external use."],
       ["Why are some names missing?", "Still Fresh, Luxe, and Still Dark exist in the house records and stay unlisted until they are safety-checked and their prices are confirmed. Zest is ₹99, Bloom is ₹99, and Still is ₹149."],
       ["Is the price inclusive?", "Prices are in INR and include applicable taxes."],
+      ["How does REMEMBERED work?", `Ten percent off the house. ${REMEMBERED_REPEAT_MESSAGE}`],
       ["How long does the perfume last?", perfumeLongevity],
       ["Do batches smell exactly the same?", perfumeBatches],
       ["How do Still and Zest change on skin?", `${stillOnSkin} ${zestOnSkin}`],

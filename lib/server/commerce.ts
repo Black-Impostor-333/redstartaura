@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { isListed } from "@/lib/pricing";
 import { applyDiscount, withHouseOffers } from "@/lib/pricing";
+import { REMEMBERED_CODE, hasPaidRemembered, rememberedStillDiscount, type RememberedBuyer } from "@/lib/remembered";
 import { isIndianMobile, normalizeEmail, normalizePhone, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, PINCODE_UNSERVICEABLE_MESSAGE } from "@/lib/india";
 import { makeOrderId } from "@/lib/format";
 import { ShopError } from "@/lib/server/errors";
@@ -25,7 +26,13 @@ import type {
 
 const PACKAGING = ["pkg-bottle-10", "pkg-cap-10", "pkg-carton-10", "pkg-tissue"];
 
-function quoteFrom(state: AppState, items: { productId: string; sizeId: string; qty: number }[], code: string | undefined, shippingInr: number) {
+function quoteFrom(
+  state: AppState,
+  items: { productId: string; sizeId: string; qty: number }[],
+  code: string | undefined,
+  shippingInr: number,
+  buyer?: RememberedBuyer,
+) {
   const lines: OrderItem[] = [];
   for (const item of items) {
     const product = state.products.find((entry) => entry.id === item.productId);
@@ -48,14 +55,20 @@ function quoteFrom(state: AppState, items: { productId: string; sizeId: string; 
   const subtotal = lines.reduce((sum, line) => sum + line.unitPriceInr * line.qty, 0);
   const discount = applyDiscount(subtotal, state.discounts, code);
   if (discount.error) throw new ShopError(discount.error);
+  let discountInr = discount.discount;
+  if ((discount.code || "").toUpperCase() === REMEMBERED_CODE && buyer && hasPaidRemembered(state.orders, buyer)) {
+    const repeat = rememberedStillDiscount(lines);
+    if (repeat.error) throw new ShopError(repeat.error);
+    discountInr = repeat.discount;
+  }
   const shipping = Math.max(0, Math.round(shippingInr));
   return {
     lines,
     subtotal,
-    discount: discount.discount,
+    discount: discountInr,
     discountCode: discount.code,
     shipping,
-    total: subtotal - discount.discount + shipping,
+    total: subtotal - discountInr + shipping,
   };
 }
 
@@ -218,11 +231,12 @@ export async function createCheckout(input: {
   userId?: string;
 }) {
   const state = await readState();
+  const buyer = { userId: input.userId, email: input.address.email, phone: input.address.phone };
   const units = input.items.reduce((sum, item) => sum + item.qty, 0);
-  const probe = quoteFrom(state, input.items, input.discountCode, 0);
+  const probe = quoteFrom(state, input.items, input.discountCode, 0, buyer);
   const service = await checkServiceability(input.address.pincode, units, probe.subtotal - probe.discount);
   if (!service.serviceable) throw new ShopError(service.message || "We cannot ship to this pincode yet.");
-  const priced = quoteFrom(state, input.items, input.discountCode, service.shippingInr);
+  const priced = quoteFrom(state, input.items, input.discountCode, service.shippingInr, buyer);
   const reusable = [...state.checkouts].reverse().find((session) => pendingCheckoutMatches(session, input, priced));
   if (reusable && (paymentsMode() !== "razorpay" || paymentLinkOpen(reusable))) {
     return checkoutPayload(reusable);
@@ -571,6 +585,7 @@ export async function verifyCheckout(input: {
       current.items.map((item) => ({ productId: item.productId, sizeId: item.sizeId, qty: item.qty })),
       current.discountCode,
       current.shipping,
+      { userId: input.userId || current.userId, email: current.address.email, phone: current.address.phone },
     );
     if (repriced.total !== current.total) throw new ShopError("The total changed. Review your bag and try again.");
     consumeStock(state, repriced.lines);

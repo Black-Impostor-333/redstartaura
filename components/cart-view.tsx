@@ -5,6 +5,7 @@ import { Button } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
 import { primarySize } from "@/lib/pricing";
+import { REMEMBERED_REPEAT_MESSAGE } from "@/lib/remembered";
 
 export function CartView() {
   const shop = useShop();
@@ -77,7 +78,7 @@ export function CartView() {
         <p className="mt-3 text-sm leading-6 text-muted">Shipping calculated at checkout.</p>
         {shop.offers.map((offer) => (
           <p key={offer.code} className="mt-3 text-sm text-muted">
-            Code {offer.code}: {offer.label}.
+            Code {offer.code}: {offer.label}.{offer.code.toUpperCase() === "REMEMBERED" ? ` ${REMEMBERED_REPEAT_MESSAGE}` : ""}
           </p>
         ))}
         <Link href="/checkout" className="mt-6 flex min-h-11 items-center justify-center bg-navy px-5 text-[11px] uppercase tracking-[0.22em] text-ice">

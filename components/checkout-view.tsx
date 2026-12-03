@@ -9,6 +9,7 @@ import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
 import { INDIAN_STATES, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN } from "@/lib/india";
 import { applyDiscount } from "@/lib/pricing";
+import { REMEMBERED_CODE, REMEMBERED_REPEAT_MESSAGE, rememberedStillDiscount } from "@/lib/remembered";
 import type { CartLine, Order, Serviceability } from "@/lib/types";
 
 type Fields = Record<string, string>;
@@ -36,6 +37,7 @@ export function CheckoutView() {
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Fields>({});
   const [paying, setPaying] = useState(false);
+  const [rememberedUsed, setRememberedUsed] = useState(false);
 
   useEffect(() => {
     if (mode !== "now") return;
@@ -77,9 +79,13 @@ export function CheckoutView() {
     shop.offers.map((offer) => ({ ...offer, active: true })),
     code,
   );
-  const discount = discountQuote.discount;
+  const rememberedRepeat = code.trim().toUpperCase() === REMEMBERED_CODE && rememberedUsed;
+  const stillQuote = rememberedRepeat
+    ? rememberedStillDiscount(rows.map((row) => ({ productId: row.product.id, slug: row.product.slug, qty: row.line.qty, unitPriceInr: row.size.priceInr })))
+    : null;
+  const discount = stillQuote ? stillQuote.discount : discountQuote.discount;
   const codeIsKnown = shop.offers.some((offer) => offer.code.toUpperCase() === code.trim().toUpperCase());
-  const discountError = code.trim() && codeIsKnown ? discountQuote.error : undefined;
+  const discountError = stillQuote?.error || (code.trim() && codeIsKnown ? discountQuote.error : undefined);
   const delivery: Serviceability | null =
     form.pincode.length === 6 && !PINCODE_PATTERN.test(form.pincode)
       ? {
@@ -92,6 +98,28 @@ export function CheckoutView() {
           message: PINCODE_FORMAT_MESSAGE,
         }
       : service;
+
+  useEffect(() => {
+    if (code.trim().toUpperCase() !== REMEMBERED_CODE) {
+      setRememberedUsed(false);
+      return;
+    }
+    let cancelled = false;
+    void shop
+      .authFetch("/api/discounts/remembered", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: form.email, phone: form.phone }),
+      })
+      .then(async (response) => {
+        const data = (await response.json()) as { used?: boolean };
+        if (!cancelled && response.ok) setRememberedUsed(Boolean(data.used));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [code, form.email, form.phone, shop]);
 
   useEffect(() => {
     if (form.pincode.length !== 6 || units < 1) return;
@@ -271,6 +299,7 @@ export function CheckoutView() {
             {shop.offers.map((offer) => (
               <li key={offer.code}>
                 {offer.code} — {offer.label}
+                {offer.code.toUpperCase() === REMEMBERED_CODE ? ` ${REMEMBERED_REPEAT_MESSAGE}` : ""}
               </li>
             ))}
           </ul>
@@ -308,7 +337,7 @@ export function CheckoutView() {
         </p>
         {discount > 0 ? (
           <p className="mt-2 flex justify-between text-sm text-muted">
-            <span>Discount{discountQuote.code ? ` ${discountQuote.code}` : ""}</span>
+            <span>{stillQuote?.label || `Discount${discountQuote.code ? ` ${discountQuote.code}` : ""}`}</span>
             <span className="tabular-nums">−{formatInr(discount)}</span>
           </p>
         ) : null}
