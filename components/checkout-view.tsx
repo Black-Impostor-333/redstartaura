@@ -286,7 +286,7 @@ export function CheckoutView() {
     );
   }
 
-  const shipping = delivery?.serviceable ? delivery.shippingInr : null;
+  const shipping = delivery?.serviceable ? Math.max(0, Math.round(delivery.shippingInr || 0)) : null;
   const total = shipping === null ? null : subtotal - discount + shipping;
 
   return (

@@ -135,23 +135,48 @@ type QuoteBundle = {
   options?: ShippingOption[];
 };
 
+function pricedOptions(quote: QuoteBundle): ShippingOption[] {
+  if (quote.options?.length) return quote.options.filter((option) => option.shippingInr > 0);
+  const rate = Math.max(0, Math.ceil(Number.isFinite(quote.rate) ? quote.rate : 0));
+  if (rate <= 0) return [];
+  return [
+    {
+      mode: (quote.shippingMode || "Surface") as ShippingPlan,
+      label: quote.shippingMode === "Express" ? "Express" : "Surface",
+      shippingInr: rate,
+      etaDays: quote.etaDays,
+      message: quote.etaDays ? `${quote.courier} · about ${quote.etaDays} days` : quote.courier,
+    },
+  ];
+}
+
+/** Pick Express/Surface and use that plan's invoice charge as the shipping line. */
+export function pickShippingOption(options: ShippingOption[] | undefined, preferredMode?: ShippingPlan, fallbackMode?: ShippingPlan) {
+  const priced = (options || []).filter((option) => option.shippingInr > 0);
+  return (
+    (preferredMode && priced.find((option) => option.mode === preferredMode)) ||
+    (fallbackMode && priced.find((option) => option.mode === fallbackMode)) ||
+    priced.find((option) => option.mode === "Express") ||
+    priced[0] ||
+    null
+  );
+}
+
 function quoteResult(pincode: string, quote: QuoteBundle, mock: boolean, preferredMode?: ShippingPlan): Serviceability {
-  const options = quote.options?.length
-    ? quote.options
-    : [
-        {
-          mode: (quote.shippingMode || "Surface") as ShippingPlan,
-          label: quote.shippingMode === "Express" ? "Express" : "Surface",
-          shippingInr: Math.max(0, Math.ceil(Number.isFinite(quote.rate) ? quote.rate : 0)),
-          etaDays: quote.etaDays,
-          message: quote.etaDays ? `${quote.courier} · about ${quote.etaDays} days` : quote.courier,
-        },
-      ];
-  const selected =
-    (preferredMode && options.find((option) => option.mode === preferredMode)) ||
-    options.find((option) => option.mode === quote.shippingMode) ||
-    options.find((option) => option.mode === "Express") ||
-    options[0];
+  const options = pricedOptions(quote);
+  const selected = pickShippingOption(options, preferredMode, quote.shippingMode);
+  if (!selected) {
+    return {
+      serviceable: false,
+      pincode,
+      shippingInr: 0,
+      etaDays: 0,
+      courier: "",
+      mock,
+      message: "Delhivery did not return a shipping rate for this pincode.",
+      options: [],
+    };
+  }
   return {
     serviceable: true,
     pincode,
@@ -265,8 +290,22 @@ export async function createCheckout(input: {
   const probe = quoteFrom(state, input.items, input.discountCode, 0, buyer);
   const service = await checkServiceability(input.address.pincode, units, probe.subtotal - probe.discount, input.shippingMode);
   if (!service.serviceable) throw new ShopError(service.message || "We cannot ship to this pincode yet.");
-  const priced = quoteFrom(state, input.items, input.discountCode, service.shippingInr, buyer);
-  const reusable = [...state.checkouts].reverse().find((session) => pendingCheckoutMatches(session, input, priced, service.shippingMode));
+  const requested = input.shippingMode;
+  const chosen = requested
+    ? pickShippingOption(service.options, requested)
+    : pickShippingOption(service.options, service.shippingMode, service.shippingMode);
+  if (!chosen || chosen.shippingInr <= 0 || (requested && chosen.mode !== requested)) {
+    throw new ShopError(
+      requested === "Express"
+        ? "Delhivery Express is not priced for this pincode yet. Choose Surface or another address."
+        : requested === "Surface"
+          ? "Delhivery Surface is not priced for this pincode yet. Choose Express or another address."
+          : "Delhivery did not return a shipping rate for this pincode.",
+    );
+  }
+  // Add the chosen plan's invoice charge (Express or Surface) into shipping and the payable total.
+  const priced = quoteFrom(state, input.items, input.discountCode, chosen.shippingInr, buyer);
+  const reusable = [...state.checkouts].reverse().find((session) => pendingCheckoutMatches(session, input, priced, chosen.mode));
   if (reusable && (paymentsMode() !== "razorpay" || paymentLinkOpen(reusable))) {
     return checkoutPayload(reusable);
   }
@@ -291,7 +330,7 @@ export async function createCheckout(input: {
         discount: priced.discount,
         discountCode: priced.discountCode,
         shipping: priced.shipping,
-        shippingMode: service.shippingMode,
+        shippingMode: chosen.mode,
         total: priced.total,
         paymentStatus: "pending",
         paymentMethod: "razorpay",
@@ -310,10 +349,10 @@ export async function createCheckout(input: {
       discount: priced.discount,
       discountCode: priced.discountCode,
       shipping: priced.shipping,
-      shippingMode: service.shippingMode,
+      shippingMode: chosen.mode,
       total: priced.total,
-      courier: service.courier,
-      etaDays: service.etaDays,
+      courier: chosen.message.split(" · ")[0] || service.courier,
+      etaDays: chosen.etaDays,
       shippingMock: service.mock,
       status: "pending",
       orderId: order?.id,

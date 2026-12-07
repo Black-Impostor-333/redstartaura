@@ -81,10 +81,26 @@ async function delhivery(path: string, init?: RequestInit) {
   return body;
 }
 
+function asNumber(value: unknown) {
+  if (typeof value === "number") return value;
+  if (typeof value === "string" && value.trim()) return Number(value);
+  return NaN;
+}
+
 function readAmount(body: unknown) {
-  const row = Array.isArray(body) ? body[0] : body;
-  const amount = row && typeof row === "object" ? (row as { total_amount?: unknown }).total_amount : undefined;
-  return typeof amount === "number" ? amount : typeof amount === "string" ? Number(amount) : NaN;
+  const rows = Array.isArray(body) ? body : body ? [body] : [];
+  for (const row of rows) {
+    if (!row || typeof row !== "object") continue;
+    const record = row as Record<string, unknown>;
+    const total = asNumber(record.total_amount ?? record.totalAmount ?? record.charged_total_amount);
+    if (Number.isFinite(total) && total > 0) return total;
+    const gross = asNumber(record.gross_amount ?? record.grossAmount);
+    const tax = asNumber(record.tax_amount ?? record.taxAmount);
+    if (Number.isFinite(gross) && gross > 0) {
+      return Number.isFinite(tax) && tax > 0 ? gross + tax : gross;
+    }
+  }
+  return NaN;
 }
 
 function readTatDays(body: unknown, fallback: number) {
@@ -92,8 +108,7 @@ function readTatDays(body: unknown, fallback: number) {
     if (!value || typeof value !== "object") return null;
     const record = value as Record<string, unknown>;
     for (const key of ["tat", "expected_tat", "TAT", "days"]) {
-      const raw = record[key];
-      const numeric = typeof raw === "number" ? raw : typeof raw === "string" ? Number(raw) : NaN;
+      const numeric = asNumber(record[key]);
       if (Number.isFinite(numeric) && numeric > 0) return Math.max(1, Math.round(numeric));
     }
     for (const nested of [record.data, record.result, record.response]) {
@@ -105,35 +120,44 @@ function readTatDays(body: unknown, fallback: number) {
   return visit(body) ?? fallback;
 }
 
+/** Same invoice-charge call Surface already used, with md=E for Express or md=S for Surface. */
+async function fetchInvoiceCharge(md: "E" | "S", pincode: string, grams: number) {
+  const params = new URLSearchParams({
+    md,
+    ss: "Delivered",
+    d_pin: pincode,
+    o_pin: delhiveryPickupPincode(),
+    cgm: String(grams),
+    pt: "Pre-paid",
+  });
+  const priced = await delhivery(`/api/kinko/v1/invoice/charges/.json?${params.toString()}`);
+  const numeric = readAmount(priced);
+  if (!Number.isFinite(numeric) || numeric <= 0) {
+    throw new ShopError(`Delhivery did not return a ${md === "E" ? "Express" : "Surface"} shipping rate.`, 502);
+  }
+  return Math.ceil(numeric);
+}
+
+async function fetchExpectedTat(mot: "E" | "S", pincode: string, fallbackEta: number) {
+  try {
+    const tatParams = new URLSearchParams({
+      origin_pin: delhiveryPickupPincode(),
+      destination_pin: pincode,
+      mot,
+      pdt: "Pre-paid",
+    });
+    const tat = await delhivery(`/api/dc/expected_tat?${tatParams.toString()}`);
+    return readTatDays(tat, fallbackEta);
+  } catch {
+    return fallbackEta;
+  }
+}
+
 async function quotePlan(mode: ShippingPlan, md: "E" | "S", mot: "E" | "S", pincode: string, grams: number, fallbackEta: number): Promise<ShippingOption | null> {
   try {
-    const params = new URLSearchParams({
-      md,
-      ss: "Delivered",
-      d_pin: pincode,
-      o_pin: delhiveryPickupPincode(),
-      cgm: String(grams),
-      pt: "Pre-paid",
-    });
-    const priced = await delhivery(`/api/kinko/v1/invoice/charges/.json?${params.toString()}`);
-    const numeric = readAmount(priced);
-    if (!Number.isFinite(numeric)) return null;
-
-    let etaDays = fallbackEta;
-    try {
-      const tatParams = new URLSearchParams({
-        origin_pin: delhiveryPickupPincode(),
-        destination_pin: pincode,
-        mot,
-        pdt: "Pre-paid",
-      });
-      const tat = await delhivery(`/api/dc/expected_tat?${tatParams.toString()}`);
-      etaDays = readTatDays(tat, fallbackEta);
-    } catch {
-      etaDays = fallbackEta;
-    }
-
-    const rate = Math.max(0, Math.ceil(numeric));
+    // Rate first (mirrors Surface); TAT is optional and must not drop a priced plan.
+    const rate = await fetchInvoiceCharge(md, pincode, grams);
+    const etaDays = await fetchExpectedTat(mot, pincode, fallbackEta);
     const label = mode === "Express" ? "Express" : "Surface";
     return {
       mode,
@@ -142,7 +166,8 @@ async function quotePlan(mode: ShippingPlan, md: "E" | "S", mot: "E" | "S", pinc
       etaDays,
       message: `Delhivery ${label} · about ${etaDays} day${etaDays === 1 ? "" : "s"}`,
     };
-  } catch {
+  } catch (error) {
+    console.error(`[delhivery] ${mode} rate quote failed`, error instanceof Error ? error.message : error);
     return null;
   }
 }
@@ -155,13 +180,13 @@ export async function liveServiceability(pincode: string, units: number) {
   }
 
   const grams = chargeableGrams(units);
-  const options = (
-    await Promise.all(PLANS.map((plan) => quotePlan(plan.mode, plan.md, plan.mot, pincode, grams, plan.fallbackEta)))
-  ).filter((option): option is ShippingOption => Boolean(option));
+  // Quote Express and Surface independently with the same charge API; keep whichever returns a real rate.
+  const quoted = await Promise.all(PLANS.map((plan) => quotePlan(plan.mode, plan.md, plan.mot, pincode, grams, plan.fallbackEta)));
+  const options = quoted.filter((option): option is ShippingOption => Boolean(option && option.shippingInr > 0));
 
   if (!options.length) throw new ShopError("Delhivery did not return a shipping rate.", 502);
 
-  // Prefer Express when Delhivery quotes it so checkout defaults to the faster lane.
+  // Prefer Express when Delhivery prices it so checkout defaults to the faster lane and its charge.
   const preferred = options.find((option) => option.mode === "Express") ?? options[0];
   return {
     rate: preferred.shippingInr,
