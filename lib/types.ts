@@ -128,6 +128,7 @@ export type Order = {
   discount: number;
   discountCode?: string;
   shipping: number;
+  shippingMode?: ShippingPlan;
   total: number;
   paymentStatus: "pending" | "paid" | "failed";
   paymentMethod: "razorpay" | "preview";
@@ -154,6 +155,7 @@ export type CheckoutSession = {
   discount: number;
   discountCode?: string;
   shipping: number;
+  shippingMode?: ShippingPlan;
   total: number;
   courier: string;
   etaDays: number;
@@ -199,6 +201,16 @@ export type CartLine = {
   qty: number;
 };
 
+export type ShippingPlan = "Express" | "Surface";
+
+export type ShippingOption = {
+  mode: ShippingPlan;
+  label: string;
+  shippingInr: number;
+  etaDays: number;
+  message: string;
+};
+
 export type Serviceability = {
   serviceable: boolean;
   pincode: string;
@@ -207,6 +219,8 @@ export type Serviceability = {
   courier: string;
   mock: boolean;
   message: string;
+  shippingMode?: ShippingPlan;
+  options?: ShippingOption[];
 };
 
 export type PublicCatalog = {

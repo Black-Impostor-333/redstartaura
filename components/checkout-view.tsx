@@ -10,7 +10,7 @@ import { formatInr } from "@/lib/format";
 import { INDIAN_STATES, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, isIndianMobile, normalizePhone } from "@/lib/india";
 import { applyDiscount } from "@/lib/pricing";
 import { REMEMBERED_CODE, REMEMBERED_REPEAT_MESSAGE, rememberedStillDiscount } from "@/lib/remembered";
-import type { CartLine, Order, Serviceability } from "@/lib/types";
+import type { CartLine, Order, Serviceability, ShippingPlan } from "@/lib/types";
 
 type Fields = Record<string, string>;
 
@@ -34,6 +34,7 @@ export function CheckoutView() {
   const [form, setForm] = useState(empty);
   const [code, setCode] = useState("");
   const [service, setService] = useState<Serviceability | null>(null);
+  const [shippingPlan, setShippingPlan] = useState<ShippingPlan>("Express");
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Fields>({});
   const [paying, setPaying] = useState(false);
@@ -94,7 +95,7 @@ export function CheckoutView() {
     form.line1.trim().length >= 4 &&
     form.city.trim().length >= 2 &&
     form.state.trim().length >= 2;
-  const delivery: Serviceability | null =
+  const deliveryBase: Serviceability | null =
     form.pincode.length === 6 && !PINCODE_PATTERN.test(form.pincode)
       ? {
           serviceable: false,
@@ -106,6 +107,20 @@ export function CheckoutView() {
           message: PINCODE_FORMAT_MESSAGE,
         }
       : service;
+  const selectedOption =
+    deliveryBase?.options?.find((option) => option.mode === shippingPlan) ||
+    deliveryBase?.options?.find((option) => option.mode === deliveryBase.shippingMode) ||
+    deliveryBase?.options?.[0];
+  const delivery: Serviceability | null = deliveryBase?.serviceable
+    ? {
+        ...deliveryBase,
+        shippingInr: selectedOption?.shippingInr ?? deliveryBase.shippingInr,
+        etaDays: selectedOption?.etaDays ?? deliveryBase.etaDays,
+        courier: selectedOption?.message.split(" · ")[0] || deliveryBase.courier,
+        message: selectedOption?.message || deliveryBase.message,
+        shippingMode: selectedOption?.mode || deliveryBase.shippingMode,
+      }
+    : deliveryBase;
 
   useEffect(() => {
     const ids = ["fullName", "phone", "email", "line1", "line2", "city", "state", "pincode"] as const;
@@ -182,6 +197,9 @@ export function CheckoutView() {
         return;
       }
       setService(data);
+      if (data.shippingMode) setShippingPlan(data.shippingMode);
+      else if (data.options?.some((option) => option.mode === "Express")) setShippingPlan("Express");
+      else if (data.options?.[0]?.mode) setShippingPlan(data.options[0].mode);
     })();
     return () => {
       cancelled = true;
@@ -209,6 +227,7 @@ export function CheckoutView() {
           items: rows.map((row) => ({ productId: row.line.productId, sizeId: row.line.sizeId, qty: row.line.qty })),
           address: { ...form, country: "IN" },
           discountCode: code,
+          shippingMode: delivery.shippingMode || shippingPlan,
         }),
       });
       const checkout = await created.json();
@@ -326,11 +345,36 @@ export function CheckoutView() {
         </div>
         <p className={delivery && !delivery.serviceable ? "text-sm text-red-800" : "text-sm text-muted"} aria-live="polite" role={delivery && !delivery.serviceable ? "alert" : undefined}>
           {delivery?.serviceable
-            ? `${delivery.message}. Shipping ${formatInr(delivery.shippingInr)}.`
+            ? "Choose a delivery speed. Express is the faster Delhivery lane when it is available for your pincode."
             : delivery
               ? delivery.message
               : "Enter your pincode to calculate shipping."}
         </p>
+        {delivery?.serviceable && delivery.options && delivery.options.length > 0 ? (
+          <fieldset className="space-y-2">
+            <legend className="text-[11px] uppercase tracking-[0.18em] text-muted">Delivery</legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {delivery.options.map((option) => {
+                const selected = (delivery.shippingMode || shippingPlan) === option.mode;
+                return (
+                  <button
+                    key={option.mode}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setShippingPlan(option.mode)}
+                    className={`min-h-11 border px-4 py-3 text-left text-sm ${selected ? "border-navy bg-navy text-ice" : "border-line bg-white"}`}
+                  >
+                    <span className="block font-medium">{option.label}</span>
+                    <span className={`mt-1 block text-xs ${selected ? "text-ice/80" : "text-muted"}`}>
+                      about {option.etaDays} day{option.etaDays === 1 ? "" : "s"} · {formatInr(option.shippingInr)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        ) : null}
         <Field label="Discount code" htmlFor="code" error={fields.discountCode || discountError}>
           <Input id="code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder={shop.offers[0]?.code || "Code"} />
         </Field>
@@ -382,9 +426,12 @@ export function CheckoutView() {
           </p>
         ) : null}
         <p className="mt-2 flex justify-between text-sm text-muted">
-          <span>Shipping</span>
+          <span>Shipping{delivery?.shippingMode ? ` · ${delivery.shippingMode}` : ""}</span>
           <span className="tabular-nums">{shipping === null ? "—" : formatInr(shipping)}</span>
         </p>
+        {delivery?.serviceable && delivery.etaDays ? (
+          <p className="mt-1 text-xs text-muted">About {delivery.etaDays} day{delivery.etaDays === 1 ? "" : "s"} after dispatch</p>
+        ) : null}
         <p className="mt-3 flex justify-between font-serif text-2xl">
           <span>Total to pay</span>
           <span className="tabular-nums">{total === null ? "—" : formatInr(total)}</span>

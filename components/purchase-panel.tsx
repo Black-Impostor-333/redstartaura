@@ -132,9 +132,28 @@ export function PurchasePanel({ product }: { product: Product }) {
             </Button>
           </div>
         </Field>
-        <p id="pin-result" className="mt-3 text-sm text-muted" aria-live="polite">
-          {service ? (service.serviceable ? `${service.message}${service.shippingInr ? ` · ${formatInr(service.shippingInr)}` : ""}` : service.message) : "Ships across India once the pincode is serviceable."}
-        </p>
+        <div id="pin-result" className="mt-3 space-y-1 text-sm text-muted" aria-live="polite">
+          {service ? (
+            service.serviceable ? (
+              service.options && service.options.length > 0 ? (
+                service.options.map((option) => (
+                  <p key={option.mode}>
+                    {option.message} · {formatInr(option.shippingInr)}
+                  </p>
+                ))
+              ) : (
+                <p>
+                  {service.message}
+                  {service.shippingInr ? ` · ${formatInr(service.shippingInr)}` : ""}
+                </p>
+              )
+            ) : (
+              <p>{service.message}</p>
+            )
+          ) : (
+            <p>Ships across India once the pincode is serviceable. Express and Surface rates show at checkout.</p>
+          )}
+        </div>
       </form>
     </div>
   );
