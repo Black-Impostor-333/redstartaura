@@ -103,3 +103,15 @@ select,
 textarea {
   accent-color: #0b1424;
 }
+
+@keyframes aura-autofill {
+  from {
+  }
+  to {
+  }
+}
+
+input:-webkit-autofill {
+  animation-name: aura-autofill;
+  animation-duration: 1ms;
+}

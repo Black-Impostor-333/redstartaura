@@ -10,8 +10,12 @@ function recipients() {
     .filter(Boolean);
 }
 
+function gmailReady() {
+  return Boolean(process.env.GMAIL_SMTP_USER && process.env.GMAIL_SMTP_APP_PASSWORD);
+}
+
 function mailConfigured() {
-  return Boolean(process.env.GMAIL_SMTP_USER && process.env.GMAIL_SMTP_APP_PASSWORD && recipients().length);
+  return gmailReady() && recipients().length > 0;
 }
 
 function escapeHtml(value: string) {
@@ -97,7 +101,31 @@ ${admin ? `<p><a href="${escapeHtml(admin)}">Open this order in the atelier</a><
   return { text, html };
 }
 
-async function deliver(order: Order) {
+function realWaybill(order: Order) {
+  if (!order.shipment?.awb || order.shipment.mock) return "";
+  return order.shipment.awb;
+}
+
+function buyerMessage(order: Order, withTracking: boolean) {
+  const lines = order.items.map((item) => `${item.name} ${item.sizeLabel} × ${item.qty}`);
+  const waybill = withTracking ? realWaybill(order) : "";
+  const track = waybill ? delhiveryTrackingUrl(waybill) : "";
+  const text = [
+    `Order ${order.id}`,
+    ...lines,
+    `Total paid: ${rupees(order.total)}`,
+    waybill ? `Delhivery tracking ID: ${waybill}\nTrack: ${track}` : "Your parcel is being prepared. Tracking will follow once the courier assigns it.",
+  ].join("\n");
+  const html = `<div>
+<p>Order ${escapeHtml(order.id)}</p>
+<ul>${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>
+<p>Total paid: ${escapeHtml(rupees(order.total))}</p>
+${waybill ? `<p>Delhivery tracking ID: ${escapeHtml(waybill)}<br><a href="${escapeHtml(track)}">Track your parcel</a></p>` : "<p>Your parcel is being prepared. Tracking will follow once the courier assigns it.</p>"}
+</div>`;
+  return { text, html, subject: waybill ? `Your AURA order ${order.id} — tracking ${waybill}` : `Your AURA order ${order.id}` };
+}
+
+async function sendMail(message: { to: string | string[]; subject: string; text: string; html: string }) {
   const user = process.env.GMAIL_SMTP_USER || "";
   const pass = process.env.GMAIL_SMTP_APP_PASSWORD || "";
   const nodemailer = await import("nodemailer");
@@ -107,9 +135,12 @@ async function deliver(order: Order) {
     secure: true,
     auth: { user, pass },
   });
+  await transport.sendMail({ from: user, ...message });
+}
+
+async function deliver(order: Order) {
   const body = render(order);
-  await transport.sendMail({
-    from: user,
+  await sendMail({
     to: recipients(),
     subject: `New AURA order ${order.id} — ${rupees(order.total)}`,
     text: body.text,
@@ -158,5 +189,53 @@ export async function notifyOwnerOfOrder(order: Order, options?: { force?: boole
     if (claimed) await clearNotice(order.id).catch(() => undefined);
     if (options?.force) throw new ShopError("The order email could not be sent.");
     return { sent: false as const, reason: "Send failed." };
+  }
+}
+
+export async function notifyBuyerOfOrder(order: Order) {
+  if (order.paymentStatus !== "paid" || !order.email) return { sent: false as const };
+  if (!gmailReady()) {
+    console.error("Buyer order email skipped. Set GMAIL_SMTP_USER and GMAIL_SMTP_APP_PASSWORD.");
+    return { sent: false as const };
+  }
+  const waybill = realWaybill(order);
+  const latest = (await readState()).orders.find((entry) => entry.id === order.id) ?? order;
+  const needConfirmation = !latest.buyerNotifiedAt;
+  const needTracking = Boolean(waybill) && !latest.buyerTrackingAt;
+  if (!needConfirmation && !needTracking) return { sent: false as const, reason: "Already sent." };
+
+  let claimedConfirmation = false;
+  let claimedTracking = false;
+  await updateState((draft) => {
+    const current = draft.orders.find((entry) => entry.id === order.id);
+    if (!current) return;
+    const now = new Date().toISOString();
+    if (needConfirmation && !current.buyerNotifiedAt) {
+      current.buyerNotifiedAt = now;
+      claimedConfirmation = true;
+    }
+    if (needTracking && !current.buyerTrackingAt) {
+      current.buyerTrackingAt = now;
+      claimedTracking = true;
+    }
+  });
+  if (!claimedConfirmation && !claimedTracking) return { sent: false as const, reason: "Already sent." };
+
+  try {
+    const message = buyerMessage(
+      { ...latest, ...order, shipment: order.shipment ?? latest.shipment },
+      Boolean(waybill) && (claimedConfirmation || claimedTracking),
+    );
+    await sendMail({ to: order.email, subject: message.subject, text: message.text, html: message.html });
+    return { sent: true as const };
+  } catch (error) {
+    console.error("Buyer order email failed.", error instanceof Error ? error.message : "send failed");
+    await updateState((draft) => {
+      const current = draft.orders.find((entry) => entry.id === order.id);
+      if (!current) return;
+      if (claimedConfirmation) delete current.buyerNotifiedAt;
+      if (claimedTracking) delete current.buyerTrackingAt;
+    }).catch(() => undefined);
+    return { sent: false as const };
   }
 }

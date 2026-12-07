@@ -161,7 +161,7 @@ service cloud.firestore {
       return data.keys().hasOnly([
           "id", "userId", "email", "phone", "address", "items", "subtotal", "discount",
           "discountCode", "shipping", "total", "paymentStatus", "paymentMethod",
-          "razorpayOrderId", "razorpayPaymentId", "razorpayPaymentLinkId", "razorpayReferenceId", "ownerNotifiedAt",
+          "razorpayOrderId", "razorpayPaymentId", "razorpayPaymentLinkId", "razorpayReferenceId", "ownerNotifiedAt", "buyerNotifiedAt", "buyerTrackingAt",
           "fulfilmentStatus", "shipment", "timeline", "createdAt", "updatedAt"
         ])
         && data.id is string && data.id.size() >= 6 && data.id.size() <= 40

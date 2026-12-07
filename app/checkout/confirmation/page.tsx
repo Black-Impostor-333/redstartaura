@@ -111,7 +111,7 @@ function Confirmation() {
             A note is kept for {order.email}.{" "}
             {order.shipment?.awb ? (
               <>
-                Waybill {order.shipment.awb}.{" "}
+                Waybill {order.shipment.awb}. Tracking ID {order.shipment.awb}.{" "}
                 {shipmentTrackUrl(order.shipment) ? (
                   <a className="underline" href={shipmentTrackUrl(order.shipment)} target="_blank" rel="noreferrer">
                     Track with Delhivery

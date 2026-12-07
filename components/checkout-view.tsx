@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button, Field, Input, Select } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
-import { INDIAN_STATES, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN } from "@/lib/india";
+import { INDIAN_STATES, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, isIndianMobile, normalizePhone } from "@/lib/india";
 import { applyDiscount } from "@/lib/pricing";
 import { REMEMBERED_CODE, REMEMBERED_REPEAT_MESSAGE, rememberedStillDiscount } from "@/lib/remembered";
 import type { CartLine, Order, Serviceability } from "@/lib/types";
@@ -84,8 +84,16 @@ export function CheckoutView() {
     ? rememberedStillDiscount(rows.map((row) => ({ productId: row.product.id, slug: row.product.slug, qty: row.line.qty, unitPriceInr: row.size.priceInr })))
     : null;
   const discount = stillQuote ? stillQuote.discount : discountQuote.discount;
-  const codeIsKnown = shop.offers.some((offer) => offer.code.toUpperCase() === code.trim().toUpperCase());
-  const discountError = stillQuote?.error || (code.trim() && codeIsKnown ? discountQuote.error : undefined);
+  const typedCode = code.trim();
+  const codeIsKnown = shop.offers.some((offer) => offer.code.toUpperCase() === typedCode.toUpperCase());
+  const discountError = typedCode ? stillQuote?.error || (codeIsKnown ? discountQuote.error : undefined) : undefined;
+  const detailsReady =
+    form.fullName.trim().length >= 2 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) &&
+    isIndianMobile(normalizePhone(form.phone)) &&
+    form.line1.trim().length >= 4 &&
+    form.city.trim().length >= 2 &&
+    form.state.trim().length >= 2;
   const delivery: Serviceability | null =
     form.pincode.length === 6 && !PINCODE_PATTERN.test(form.pincode)
       ? {
@@ -98,6 +106,33 @@ export function CheckoutView() {
           message: PINCODE_FORMAT_MESSAGE,
         }
       : service;
+
+  useEffect(() => {
+    const ids = ["fullName", "phone", "email", "line1", "line2", "city", "state", "pincode"] as const;
+    const pull = () => {
+      const next: Record<string, string> = {};
+      for (const id of ids) {
+        const node = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+        if (!node) continue;
+        next[id] = id === "pincode" ? node.value.replace(/\D/g, "").slice(0, 6) : node.value;
+      }
+      if (next.pincode !== undefined && next.pincode.length !== 6) setService(null);
+      setForm((current) => {
+        const changed = ids.some((id) => next[id] !== undefined && next[id] !== current[id]);
+        return changed ? { ...current, ...next } : current;
+      });
+    };
+    pull();
+    const onAuto = (event: AnimationEvent) => {
+      if (event.animationName === "aura-autofill") pull();
+    };
+    document.addEventListener("animationstart", onAuto, true);
+    const timers = [50, 400, 1200].map((delay) => window.setTimeout(pull, delay));
+    return () => {
+      document.removeEventListener("animationstart", onAuto, true);
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, []);
 
   useEffect(() => {
     if (code.trim().toUpperCase() !== REMEMBERED_CODE) {
@@ -244,22 +279,22 @@ export function CheckoutView() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Full name" htmlFor="fullName" error={fields["address.fullName"]}>
-            <Input id="fullName" required autoComplete="name" value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} aria-invalid={Boolean(fields["address.fullName"])} />
+            <Input id="fullName" required autoComplete="name" value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} onInput={(event) => setForm({ ...form, fullName: event.currentTarget.value })} aria-invalid={Boolean(fields["address.fullName"])} />
           </Field>
           <Field label="Mobile" htmlFor="phone" error={fields["address.phone"]}>
-            <Input id="phone" required inputMode="tel" autoComplete="tel" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} aria-invalid={Boolean(fields["address.phone"])} />
+            <Input id="phone" required inputMode="tel" autoComplete="tel" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} onInput={(event) => setForm({ ...form, phone: event.currentTarget.value })} aria-invalid={Boolean(fields["address.phone"])} />
           </Field>
           <Field label="Email" htmlFor="email" error={fields["address.email"]}>
-            <Input id="email" required type="email" autoComplete="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className="sm:col-span-2" aria-invalid={Boolean(fields["address.email"])} />
+            <Input id="email" required type="email" autoComplete="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} onInput={(event) => setForm({ ...form, email: event.currentTarget.value })} className="sm:col-span-2" aria-invalid={Boolean(fields["address.email"])} />
           </Field>
           <Field label="Address" htmlFor="line1" error={fields["address.line1"]}>
-            <Input id="line1" required autoComplete="address-line1" value={form.line1} onChange={(event) => setForm({ ...form, line1: event.target.value })} className="sm:col-span-2" />
+            <Input id="line1" required autoComplete="address-line1" value={form.line1} onChange={(event) => setForm({ ...form, line1: event.target.value })} onInput={(event) => setForm({ ...form, line1: event.currentTarget.value })} className="sm:col-span-2" />
           </Field>
           <Field label="Address line 2" htmlFor="line2">
             <Input id="line2" autoComplete="address-line2" value={form.line2} onChange={(event) => setForm({ ...form, line2: event.target.value })} />
           </Field>
           <Field label="City" htmlFor="city" error={fields["address.city"]}>
-            <Input id="city" required autoComplete="address-level2" value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} />
+            <Input id="city" required autoComplete="address-level2" value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} onInput={(event) => setForm({ ...form, city: event.currentTarget.value })} />
           </Field>
           <Field label="State" htmlFor="state" error={fields["address.state"]}>
             <Select id="state" value={form.state} onChange={(event) => setForm({ ...form, state: event.target.value })}>
@@ -278,6 +313,11 @@ export function CheckoutView() {
               value={form.pincode}
               onChange={(event) => {
                 const pincode = event.target.value.replace(/\D/g, "").slice(0, 6);
+                setForm({ ...form, pincode });
+                if (pincode.length !== 6) setService(null);
+              }}
+              onInput={(event) => {
+                const pincode = event.currentTarget.value.replace(/\D/g, "").slice(0, 6);
                 setForm({ ...form, pincode });
                 if (pincode.length !== 6) setService(null);
               }}
@@ -309,7 +349,7 @@ export function CheckoutView() {
             {error}
           </p>
         ) : null}
-        <Button type="submit" disabled={paying || !delivery?.serviceable || Boolean(discountError)}>
+        <Button type="submit" disabled={paying || !detailsReady || !delivery?.serviceable || Boolean(discountError)}>
           {paying ? (shop.payments === "razorpay" ? "Redirecting to Razorpay…" : "Placing the order") : shop.payments === "razorpay" ? "Pay with Razorpay" : "Place preview order"}
         </Button>
         <p className="text-xs leading-5 text-muted">

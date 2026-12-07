@@ -11,7 +11,7 @@ import { isAdminEmail, isLive, paymentsMode, shippingMode } from "@/lib/server/m
 import { readState, updateState, type AppState } from "@/lib/server/persist";
 import { hashPassword, verifyPassword } from "@/lib/server/password";
 import { bookShipment, delhiveryTrackingUrl, fallbackQuote, liveServiceability, mockServiceability, mockShipment } from "@/lib/server/delhivery";
-import { notifyOwnerOfOrder } from "@/lib/server/owner-email";
+import { notifyBuyerOfOrder, notifyOwnerOfOrder } from "@/lib/server/owner-email";
 import type {
   CheckoutSession,
   CustomerRow,
@@ -506,6 +506,11 @@ async function settlePaidLink(input: { orderId?: string; referenceId?: string; p
   } catch (error) {
     console.error("Could not email the order to the owner.", error instanceof Error ? error.message : "send failed");
   }
+  try {
+    await notifyBuyerOfOrder(order);
+  } catch (error) {
+    console.error("Could not email the order to the buyer.", error instanceof Error ? error.message : "send failed");
+  }
   return order;
 }
 
@@ -860,6 +865,13 @@ export async function updateFulfilment(id: string, status: FulfilmentStatus, boo
     const index = draft.orders.findIndex((entry) => entry.id === id);
     if (index >= 0) draft.orders[index] = next;
   });
+  if (next.shipment?.awb && !next.shipment.mock) {
+    try {
+      await notifyBuyerOfOrder(next);
+    } catch (error) {
+      console.error("Could not email tracking to the buyer.", error instanceof Error ? error.message : "send failed");
+    }
+  }
   return next;
 }
 

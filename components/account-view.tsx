@@ -270,7 +270,7 @@ export function AccountView() {
                 <p className="font-medium">{order.id}</p>
                 <p className="text-sm text-muted">
                   {formatWhen(order.createdAt)} · {order.fulfilmentStatus}
-                  {order.shipment?.awb ? ` · Waybill ${order.shipment.awb}` : ""}
+                  {order.shipment?.awb ? ` · Waybill ${order.shipment.awb} · Tracking ID ${order.shipment.awb}` : ""}
                   {shipmentTrackUrl(order.shipment) ? (
                     <>
                       {" "}
