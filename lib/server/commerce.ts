@@ -1,7 +1,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from "crypto";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
-import { isListed } from "@/lib/pricing";
+import { isListed, isShopVisible } from "@/lib/pricing";
 import { applyDiscount, withHouseOffers } from "@/lib/pricing";
 import { REMEMBERED_CODE, hasPaidRemembered, rememberedStillDiscount, type RememberedBuyer } from "@/lib/remembered";
 import { isIndianMobile, normalizeEmail, normalizePhone, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, PINCODE_UNSERVICEABLE_MESSAGE } from "@/lib/india";
@@ -22,6 +22,8 @@ import type {
   Serviceability,
   SessionUser,
   ShipmentInfo,
+  ShippingOption,
+  ShippingPlan,
 } from "@/lib/types";
 
 const PACKAGING = ["pkg-bottle-10", "pkg-cap-10", "pkg-carton-10", "pkg-tissue"];
@@ -72,10 +74,15 @@ function quoteFrom(
   };
 }
 
+function toPublicProduct(product: Product) {
+  const { ingredients: _ingredients, ...publicProduct } = product;
+  return publicProduct;
+}
+
 export async function publicCatalog() {
   const state = await readState();
   return {
-    products: state.products.filter(isListed),
+    products: state.products.filter(isShopVisible).map(toPublicProduct),
     content: state.content,
     offers: withHouseOffers(state.discounts)
       .filter((discount) => discount.active)
@@ -92,22 +99,23 @@ export async function publicCatalog() {
   };
 }
 
-export async function checkServiceability(pincode: string, units: number, _merchandise: number) {
+export async function checkServiceability(pincode: string, units: number, _merchandise: number, preferredMode?: ShippingPlan) {
   if (!PINCODE_PATTERN.test(pincode)) throw new ShopError(PINCODE_FORMAT_MESSAGE);
   const safeUnits = Math.max(1, Math.min(20, units || 1));
   try {
     if (shippingMode() === "delhivery") {
       try {
         const quote = await liveServiceability(pincode, safeUnits);
-        return quoteResult(pincode, quote.rate, false);
+        return quoteResult(pincode, quote, false, preferredMode);
       } catch (error) {
         if (error instanceof ShopError && error.status === 400) throw error;
-        if (Number.isFinite(fallbackQuote().rate)) return quoteResult(pincode, fallbackQuote().rate, true);
+        const fallback = fallbackQuote();
+        if (Number.isFinite(fallback.rate)) return quoteResult(pincode, fallback, true, preferredMode);
         throw error;
       }
     }
     const preview = mockServiceability(pincode);
-    return quoteResult(pincode, preview.rate, true, preview.courier, preview.etaDays);
+    return quoteResult(pincode, preview, true, preferredMode);
   } catch (error) {
     if (error instanceof ShopError && error.status === 400) {
       return {
@@ -124,16 +132,66 @@ export async function checkServiceability(pincode: string, units: number, _merch
   }
 }
 
-function quoteResult(pincode: string, rate: number, mock: boolean, courier = "Delhivery", etaDays = 5): Serviceability {
-  const shippingInr = Math.max(0, Math.ceil(Number.isFinite(rate) ? rate : 0));
+type QuoteBundle = {
+  rate: number;
+  etaDays: number;
+  courier: string;
+  shippingMode?: ShippingPlan;
+  options?: ShippingOption[];
+};
+
+function pricedOptions(quote: QuoteBundle): ShippingOption[] {
+  if (quote.options?.length) return quote.options.filter((option) => option.shippingInr > 0);
+  const rate = Math.max(0, Math.ceil(Number.isFinite(quote.rate) ? quote.rate : 0));
+  if (rate <= 0) return [];
+  return [
+    {
+      mode: (quote.shippingMode || "Surface") as ShippingPlan,
+      label: quote.shippingMode === "Express" ? "Express" : "Surface",
+      shippingInr: rate,
+      etaDays: quote.etaDays,
+      message: quote.etaDays ? `${quote.courier} · about ${quote.etaDays} days` : quote.courier,
+    },
+  ];
+}
+
+/** Pick Express/Surface and use that plan's invoice charge as the shipping line. */
+export function pickShippingOption(options: ShippingOption[] | undefined, preferredMode?: ShippingPlan, fallbackMode?: ShippingPlan) {
+  const priced = (options || []).filter((option) => option.shippingInr > 0);
+  return (
+    (preferredMode && priced.find((option) => option.mode === preferredMode)) ||
+    (fallbackMode && priced.find((option) => option.mode === fallbackMode)) ||
+    priced.find((option) => option.mode === "Express") ||
+    priced[0] ||
+    null
+  );
+}
+
+function quoteResult(pincode: string, quote: QuoteBundle, mock: boolean, preferredMode?: ShippingPlan): Serviceability {
+  const options = pricedOptions(quote);
+  const selected = pickShippingOption(options, preferredMode, quote.shippingMode);
+  if (!selected) {
+    return {
+      serviceable: false,
+      pincode,
+      shippingInr: 0,
+      etaDays: 0,
+      courier: "",
+      mock,
+      message: "Delhivery did not return a shipping rate for this pincode.",
+      options: [],
+    };
+  }
   return {
     serviceable: true,
     pincode,
-    shippingInr,
-    etaDays,
-    courier,
+    shippingInr: selected.shippingInr,
+    etaDays: selected.etaDays,
+    courier: selected.message.split(" · ")[0] || quote.courier,
     mock,
-    message: etaDays ? `${courier} · about ${etaDays} days` : courier,
+    message: selected.message,
+    shippingMode: selected.mode,
+    options,
   };
 }
 
@@ -228,16 +286,31 @@ export async function createCheckout(input: {
   items: { productId: string; sizeId: string; qty: number }[];
   address: CheckoutSession["address"];
   discountCode?: string;
+  shippingMode?: ShippingPlan;
   userId?: string;
 }) {
   const state = await readState();
   const buyer = { userId: input.userId, email: input.address.email, phone: input.address.phone };
   const units = input.items.reduce((sum, item) => sum + item.qty, 0);
   const probe = quoteFrom(state, input.items, input.discountCode, 0, buyer);
-  const service = await checkServiceability(input.address.pincode, units, probe.subtotal - probe.discount);
+  const service = await checkServiceability(input.address.pincode, units, probe.subtotal - probe.discount, input.shippingMode);
   if (!service.serviceable) throw new ShopError(service.message || "We cannot ship to this pincode yet.");
-  const priced = quoteFrom(state, input.items, input.discountCode, service.shippingInr, buyer);
-  const reusable = [...state.checkouts].reverse().find((session) => pendingCheckoutMatches(session, input, priced));
+  const requested = input.shippingMode;
+  const chosen = requested
+    ? pickShippingOption(service.options, requested)
+    : pickShippingOption(service.options, service.shippingMode, service.shippingMode);
+  if (!chosen || chosen.shippingInr <= 0 || (requested && chosen.mode !== requested)) {
+    throw new ShopError(
+      requested === "Express"
+        ? "Delhivery Express is not priced for this pincode yet. Choose Surface or another address."
+        : requested === "Surface"
+          ? "Delhivery Surface is not priced for this pincode yet. Choose Express or another address."
+          : "Delhivery did not return a shipping rate for this pincode.",
+    );
+  }
+  // Add the chosen plan's invoice charge (Express or Surface) into shipping and the payable total.
+  const priced = quoteFrom(state, input.items, input.discountCode, chosen.shippingInr, buyer);
+  const reusable = [...state.checkouts].reverse().find((session) => pendingCheckoutMatches(session, input, priced, chosen.mode));
   if (reusable && (paymentsMode() !== "razorpay" || paymentLinkOpen(reusable))) {
     return checkoutPayload(reusable);
   }
@@ -262,6 +335,7 @@ export async function createCheckout(input: {
         discount: priced.discount,
         discountCode: priced.discountCode,
         shipping: priced.shipping,
+        shippingMode: chosen.mode,
         total: priced.total,
         paymentStatus: "pending",
         paymentMethod: "razorpay",
@@ -280,9 +354,10 @@ export async function createCheckout(input: {
       discount: priced.discount,
       discountCode: priced.discountCode,
       shipping: priced.shipping,
+      shippingMode: chosen.mode,
       total: priced.total,
-      courier: service.courier,
-      etaDays: service.etaDays,
+      courier: chosen.message.split(" · ")[0] || service.courier,
+      etaDays: chosen.etaDays,
       shippingMock: service.mock,
       status: "pending",
       orderId: order?.id,
@@ -355,12 +430,14 @@ function pendingCheckoutMatches(
   session: CheckoutSession,
   input: { userId?: string; address: CheckoutSession["address"] },
   priced: { lines: CheckoutSession["items"]; total: number; discountCode?: string },
+  shippingMode?: ShippingPlan,
 ) {
   if (session.status !== "pending") return false;
   const age = Date.now() - Date.parse(session.createdAt);
   if (!Number.isFinite(age) || age < 0 || age > 30 * 60 * 1000) return false;
   if ((session.userId || "") !== (input.userId || "")) return false;
   if (session.total !== priced.total || (session.discountCode || "") !== (priced.discountCode || "")) return false;
+  if ((session.shippingMode || "Surface") !== (shippingMode || "Surface")) return false;
   if (addressKey(session.address) !== addressKey(input.address)) return false;
   const key = (items: { productId: string; sizeId: string; qty: number }[]) =>
     items.map((item) => `${item.productId}:${item.sizeId}:${item.qty}`).sort().join("|");
@@ -376,6 +453,7 @@ function checkoutPayload(session: CheckoutSession) {
       discount: session.discount,
       discountCode: session.discountCode,
       shipping: session.shipping,
+      shippingMode: session.shippingMode,
       total: session.total,
       courier: session.courier,
       etaDays: session.etaDays,
@@ -606,6 +684,7 @@ export async function verifyCheckout(input: {
       discount: repriced.discount,
       discountCode: repriced.discountCode,
       shipping: repriced.shipping,
+      shippingMode: current.shippingMode,
       total: repriced.total,
       paymentStatus: "paid",
       paymentMethod: livePay ? "razorpay" : "preview",
@@ -683,7 +762,7 @@ function advance(order: Order, status: FulfilmentStatus) {
 }
 
 export async function refreshTracking(order: Order) {
-  if (!order.shipment?.awb || order.shipment.mock || order.shipment.courier !== "Delhivery") return order;
+  if (!order.shipment?.awb || order.shipment.mock || !order.shipment.courier?.startsWith("Delhivery")) return order;
   if (!order.shipment.trackingUrl) order.shipment.trackingUrl = delhiveryTrackingUrl(order.shipment.awb);
   return order;
 }

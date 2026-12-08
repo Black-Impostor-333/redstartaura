@@ -38,6 +38,7 @@ export const checkoutSchema = z.object({
   items: z.array(cartItemSchema).min(1, "Your bag is empty").max(12),
   address: addressSchema,
   discountCode: z.string().trim().max(40).optional().default(""),
+  shippingMode: z.enum(["Express", "Surface"]).optional(),
 });
 
 export const contactSchema = z.object({
@@ -115,6 +116,7 @@ export const productSchema = z.object({
   sizes: z.array(sizeSchema).min(1).max(4),
   active: z.boolean(),
   safetyChecked: z.boolean(),
+  comingSoon: z.boolean().optional().default(false),
   image: z
     .string()
     .trim()

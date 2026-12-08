@@ -16,6 +16,7 @@ export async function POST(request: Request) {
       items: input.items,
       address: input.address,
       discountCode: input.discountCode,
+      shippingMode: input.shippingMode,
       userId: user?.id,
     });
     if (user) {

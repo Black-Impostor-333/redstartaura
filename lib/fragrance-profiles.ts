@@ -63,6 +63,32 @@ export const fragranceProfiles: readonly FragranceProfile[] = [
     personality: "Your personality: Confident, distinctive and sophisticated.",
     spray: "One spray is enough to last about a day and reveal its exotic character.",
   },
+  {
+    slug: "aura-mystique",
+    index: "04. AURA MYSTIQUE",
+    notes: "MYSTERIOUS · EXOTIC · INTRIGUING · REFINED",
+    tagline: "AN ENIGMA IN EVERY NOTE.",
+    paragraphs: [
+      "An intriguing fragrance that explores the deeper, more mysterious side of exotic perfumery. MYSTIQUE is exotic and mysterious from the very beginning — the moment it is sprayed — distinctive, captivating, and already deep.",
+      "It is composed for someone who finds beauty in the unexplored. Where Exomyst becomes exotic and mysterious with time, Mystique holds that character from the first spray.",
+    ],
+    love: "You'll love MYSTIQUE if you enjoy: Mysterious, exotic, intriguing and refined fragrances that announce themselves immediately.",
+    personality: "Your personality: Mysterious, exotic, intriguing and refined.",
+    spray: "One spray of Mystique is enough to mesmerise anyone.",
+  },
+  {
+    slug: "aura-exomyst",
+    index: "05. AURA EXOMYST",
+    notes: "MYSTERIOUS · WOODY · ELEGANT · SOPHISTICATED",
+    tagline: "MYSTERY IN EVERY NOTE.",
+    paragraphs: [
+      "An evocative fragrance that brings together warmth, depth and quiet sophistication. EXOMYST changes on skin with the passage of time — it becomes exotic and mysterious as the hours unfold, creating an atmosphere that feels timeless and intriguing.",
+      "It is for those who leave an impression without saying a word. Mystique is exotic and mysterious from the first spray; Exomyst arrives there as it settles, asking how that smell is coming.",
+    ],
+    love: "You'll love EXOMYST if you enjoy: Mysterious, woody, elegant fragrances that deepen and intrigue over time.",
+    personality: "Your personality: Mysterious, woody, elegant and sophisticated.",
+    spray: "One spray of Exomyst is enough to get you thinking: how is that smell coming?",
+  },
 ];
 
 export function fragranceProfile(slug: string) {

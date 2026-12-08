@@ -1,7 +1,7 @@
 export function shipmentTrackUrl(shipment?: { awb?: string; trackingUrl?: string; mock?: boolean; courier?: string }) {
   if (!shipment?.awb) return undefined;
   if (shipment.trackingUrl) return shipment.trackingUrl;
-  if (!shipment.mock && shipment.courier === "Delhivery") return `https://www.delhivery.com/track/package/${encodeURIComponent(shipment.awb)}`;
+  if (!shipment.mock && shipment.courier?.startsWith("Delhivery")) return `https://www.delhivery.com/track/package/${encodeURIComponent(shipment.awb)}`;
   return undefined;
 }
 

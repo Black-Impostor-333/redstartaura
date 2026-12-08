@@ -1,4 +1,4 @@
-import type { DiscountCode, Product } from "@/lib/types";
+import type { DiscountCode, Product, PublicProduct } from "@/lib/types";
 
 export const PREVIEW_SHIPPING_INR = 49;
 
@@ -22,15 +22,23 @@ export function withHouseOffers(discounts: DiscountCode[]): DiscountCode[] {
   return found ? next : [...next, { ...ATELIER_OFFER }];
 }
 
-export function isListed(product: Product) {
-  return product.active && product.safetyChecked;
+export function isListed(product: Pick<Product, "active" | "safetyChecked" | "comingSoon"> | PublicProduct) {
+  return product.active && product.safetyChecked && !product.comingSoon;
 }
 
-export function activeSizes(product: Product) {
+export function isComingSoon(product: Pick<Product, "comingSoon" | "active" | "safetyChecked"> | PublicProduct) {
+  return Boolean(product.comingSoon) && !isListed(product);
+}
+
+export function isShopVisible(product: Pick<Product, "comingSoon" | "active" | "safetyChecked"> | PublicProduct) {
+  return isListed(product) || isComingSoon(product);
+}
+
+export function activeSizes(product: Pick<Product, "sizes"> | PublicProduct) {
   return product.sizes.filter((size) => size.active);
 }
 
-export function primarySize(product: Product) {
+export function primarySize(product: Pick<Product, "sizes"> | PublicProduct) {
   return activeSizes(product)[0] ?? product.sizes[0];
 }
 
@@ -68,4 +76,7 @@ export const FAMILY_ORDER = [
   "Clean",
   "Dark",
   "Amber",
+  "Cool",
+  "Night",
+  "Mysterious",
 ];

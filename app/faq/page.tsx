@@ -12,8 +12,8 @@ const groups = [
     title: "Shipping",
     items: [
       ["Where do you ship?", "Across India. Enter your pincode at checkout, or on the fragrance page, and we check serviceability. When Delhivery is connected, that check and the waybill are live. Until then, a preview courier stands in."],
-      ["How long does it take?", "Most parcels arrive in three to seven working days after dispatch. The estimate on your pincode is a guide, not a promise from the courier."],
-      ["What does shipping cost?", "Shipping is calculated at checkout from your pincode. The charge is the courier quote, and that amount is added to the total before you pay."],
+      ["How long does it take?", "Checkout offers Delhivery Express and Surface when both are available for your pincode. Express is usually about two to three working days; Surface is usually about three to five. The estimate is a guide, not a promise from the courier."],
+      ["What does shipping cost?", "Shipping is calculated at checkout from your pincode for each delivery speed. The charge for the plan you choose is added to the total before you pay."],
       ["How do I track?", "Use the order id with the email or phone from checkout. The page shows the status, the airway bill, and the courier once a shipment exists."],
     ],
   },
@@ -28,8 +28,8 @@ const groups = [
     title: "The fragrances",
     items: [
       ["What size is this?", "10 ml eau de parfum. The catalogue can hold other sizes later. Only sizes marked active are for sale."],
-      ["Are the notes the ingredient list?", "No. Notes describe the scent. The carton carries the full ingredient list. Every listed bottle is alcohol-based and for external use."],
-      ["Why are some names missing?", "Still Fresh, Luxe, and Still Dark exist in the house records and stay unlisted until they are safety-checked and their prices are confirmed. Zest is ₹99, Bloom is ₹99, and Still is ₹149."],
+      ["Are the notes the ingredient list?", "No. Notes describe the scent. The carton carries the full ingredient list; we do not publish formula copy on the product pages. Every listed bottle is alcohol-based and for external use."],
+      ["Why are some names missing?", "Midnight, Zest Cool, Zester, and Still Exocool are coming soon — visible in the shop, not buyable yet. Still Fresh, Luxe, and Still Dark stay unlisted until they are safety-checked and priced. Bloom is ₹99, Zest is ₹119, Still is ₹169, and Mystique and Exomyst are ₹179."],
       ["Is the price inclusive?", "Prices are in INR and include applicable taxes."],
       ["How does REMEMBERED work?", `Ten percent off the house. ${REMEMBERED_REPEAT_MESSAGE}`],
       ["How long does the perfume last?", perfumeLongevity],

@@ -30,12 +30,18 @@ export type Product = {
   sizes: BottleSize[];
   active: boolean;
   safetyChecked: boolean;
+  /** Visible in the shop as Coming Soon; never buyable until listed. */
+  comingSoon: boolean;
   image: string;
   imageAlt: string;
   accent: string;
+  /** Admin-only formula copy. Stripped from the public catalog and product pages. */
   ingredients: string;
   safety: string;
 };
+
+/** Listed shop product without private formula/ingredient copy. */
+export type PublicProduct = Omit<Product, "ingredients">;
 
 export type InventoryItem = {
   id: string;
@@ -128,6 +134,7 @@ export type Order = {
   discount: number;
   discountCode?: string;
   shipping: number;
+  shippingMode?: ShippingPlan;
   total: number;
   paymentStatus: "pending" | "paid" | "failed";
   paymentMethod: "razorpay" | "preview";
@@ -154,6 +161,7 @@ export type CheckoutSession = {
   discount: number;
   discountCode?: string;
   shipping: number;
+  shippingMode?: ShippingPlan;
   total: number;
   courier: string;
   etaDays: number;
@@ -199,6 +207,16 @@ export type CartLine = {
   qty: number;
 };
 
+export type ShippingPlan = "Express" | "Surface";
+
+export type ShippingOption = {
+  mode: ShippingPlan;
+  label: string;
+  shippingInr: number;
+  etaDays: number;
+  message: string;
+};
+
 export type Serviceability = {
   serviceable: boolean;
   pincode: string;
@@ -207,10 +225,12 @@ export type Serviceability = {
   courier: string;
   mock: boolean;
   message: string;
+  shippingMode?: ShippingPlan;
+  options?: ShippingOption[];
 };
 
 export type PublicCatalog = {
-  products: Product[];
+  products: PublicProduct[];
   content: HomeContent;
   offers: { code: string; label: string; type: "percent" | "flat"; value: number; minSubtotal: number }[];
   preview: boolean;

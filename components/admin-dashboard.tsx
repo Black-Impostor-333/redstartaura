@@ -167,6 +167,7 @@ export function AdminDashboard() {
       ],
       active: false,
       safetyChecked: false,
+      comingSoon: true,
       image: "/products/aura-still.jpg",
       imageAlt: "Placeholder bottle for a new AURA fragrance.",
       accent: "#0B1424",
@@ -236,7 +237,9 @@ export function AdminDashboard() {
               {data.products.map((product) => (
                 <button key={product.id} type="button" onClick={() => edit(product)} className="border border-line px-3 py-2 text-left text-sm">
                   {product.name}
-                  <span className="mt-1 block text-xs text-muted">{product.active && product.safetyChecked ? "Listed" : "Unlisted"}</span>
+                  <span className="mt-1 block text-xs text-muted">
+                    {product.active && product.safetyChecked && !product.comingSoon ? "Listed" : product.comingSoon ? "Coming soon" : "Unlisted"}
+                  </span>
                 </button>
               ))}
               <Button
@@ -458,6 +461,13 @@ function FragranceForm({
           </Field>
         ))}
       </div>
+      <Field label="Ingredients" htmlFor="ingredients" hint="Admin only. Not shown on public product pages or the shop catalog.">
+        <Textarea
+          id="ingredients"
+          value={draft.ingredients}
+          onChange={(event) => onDraft({ ...draft, ingredients: event.target.value })}
+        />
+      </Field>
       <div className="flex flex-wrap gap-6 text-sm">
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={draft.active} onChange={(event) => onDraft({ ...draft, active: event.target.checked })} /> Listed
@@ -465,8 +475,11 @@ function FragranceForm({
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={draft.safetyChecked} onChange={(event) => onDraft({ ...draft, safetyChecked: event.target.checked })} /> Safety-checked
         </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={draft.comingSoon} onChange={(event) => onDraft({ ...draft, comingSoon: event.target.checked })} /> Coming soon
+        </label>
       </div>
-      <p className="text-xs text-muted">The shop shows a fragrance only when both are on.</p>
+      <p className="text-xs text-muted">Buyable when Listed and Safety-checked are on and Coming soon is off. Coming soon teases the bottle without Add to bag.</p>
       <Field label="Image URL" htmlFor="image">
         <Input id="image" value={draft.image} onChange={(event) => onDraft({ ...draft, image: event.target.value })} />
       </Field>
