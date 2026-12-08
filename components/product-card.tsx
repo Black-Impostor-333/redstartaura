@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ProductImage } from "@/components/product-image";
 import { formatInr } from "@/lib/format";
 import { primarySize } from "@/lib/pricing";
-import type { Product } from "@/lib/types";
+import type { PublicProduct } from "@/lib/types";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product }: { product: PublicProduct }) {
   const size = primarySize(product);
   return (
     <article>

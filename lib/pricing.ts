@@ -1,4 +1,4 @@
-import type { DiscountCode, Product } from "@/lib/types";
+import type { DiscountCode, Product, PublicProduct } from "@/lib/types";
 
 export const PREVIEW_SHIPPING_INR = 49;
 
@@ -22,15 +22,15 @@ export function withHouseOffers(discounts: DiscountCode[]): DiscountCode[] {
   return found ? next : [...next, { ...ATELIER_OFFER }];
 }
 
-export function isListed(product: Product) {
+export function isListed(product: Pick<Product, "active" | "safetyChecked"> | PublicProduct) {
   return product.active && product.safetyChecked;
 }
 
-export function activeSizes(product: Product) {
+export function activeSizes(product: Pick<Product, "sizes"> | PublicProduct) {
   return product.sizes.filter((size) => size.active);
 }
 
-export function primarySize(product: Product) {
+export function primarySize(product: Pick<Product, "sizes"> | PublicProduct) {
   return activeSizes(product)[0] ?? product.sizes[0];
 }
 

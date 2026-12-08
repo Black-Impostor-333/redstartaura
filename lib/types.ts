@@ -33,9 +33,13 @@ export type Product = {
   image: string;
   imageAlt: string;
   accent: string;
+  /** Admin-only formula copy. Stripped from the public catalog and product pages. */
   ingredients: string;
   safety: string;
 };
+
+/** Listed shop product without private formula/ingredient copy. */
+export type PublicProduct = Omit<Product, "ingredients">;
 
 export type InventoryItem = {
   id: string;
@@ -210,7 +214,7 @@ export type Serviceability = {
 };
 
 export type PublicCatalog = {
-  products: Product[];
+  products: PublicProduct[];
   content: HomeContent;
   offers: { code: string; label: string; type: "percent" | "flat"; value: number; minSubtotal: number }[];
   preview: boolean;

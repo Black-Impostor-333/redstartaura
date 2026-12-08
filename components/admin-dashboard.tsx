@@ -458,6 +458,13 @@ function FragranceForm({
           </Field>
         ))}
       </div>
+      <Field label="Ingredients" htmlFor="ingredients" hint="Admin only. Not shown on public product pages or the shop catalog.">
+        <Textarea
+          id="ingredients"
+          value={draft.ingredients}
+          onChange={(event) => onDraft({ ...draft, ingredients: event.target.value })}
+        />
+      </Field>
       <div className="flex flex-wrap gap-6 text-sm">
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={draft.active} onChange={(event) => onDraft({ ...draft, active: event.target.checked })} /> Listed

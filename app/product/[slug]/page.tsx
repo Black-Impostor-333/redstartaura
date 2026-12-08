@@ -79,9 +79,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </p>
           </details>
           <details className="border-t border-line py-4">
-            <summary className="cursor-pointer text-[11px] uppercase tracking-[0.18em]">Ingredients and safety</summary>
-            <p className="mt-3 text-sm leading-6 text-muted">{product.ingredients}</p>
+            <summary className="cursor-pointer text-[11px] uppercase tracking-[0.18em]">Safety</summary>
             <p className="mt-3 text-sm leading-6 text-muted">{product.safety}</p>
+            <p className="mt-3 text-sm leading-6 text-muted">The full ingredient list is printed on the carton. Formula details are not published on the site.</p>
           </details>
           <details className="border-t border-line py-4">
             <summary className="cursor-pointer text-[11px] uppercase tracking-[0.18em]">Shipping</summary>
