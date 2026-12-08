@@ -55,13 +55,25 @@ function normalizeProduct(product: Product): Product {
   return { ...product, comingSoon: Boolean(product.comingSoon) };
 }
 
+/** Seed ids whose listing copy/price should refresh from the catalogue seed. */
+const SEED_SYNC_IDS = new Set(["aura-zest-mystique", "aura-exomyst"]);
+
 /** Keep existing catalogue rows, and add any new seed fragrances that are missing. */
 function mergeProducts(stored: Product[] | undefined): Product[] {
   const seed = cloneSeed().products;
   if (!Array.isArray(stored) || !stored.length) return seed.map(normalizeProduct);
   const byId = new Map(stored.map((product) => [product.id, normalizeProduct(product)]));
+  // Older tease id for Mystique — replace with Zest Mystique.
+  if (byId.has("aura-mystique") && !byId.has("aura-zest-mystique")) {
+    byId.delete("aura-mystique");
+  } else if (byId.has("aura-mystique") && byId.has("aura-zest-mystique")) {
+    byId.delete("aura-mystique");
+  }
   for (const product of seedProducts) {
-    if (!byId.has(product.id)) byId.set(product.id, normalizeProduct(product));
+    const next = normalizeProduct(product);
+    if (!byId.has(product.id) || SEED_SYNC_IDS.has(product.id)) {
+      byId.set(product.id, next);
+    }
   }
   return [...byId.values()].sort((left, right) => left.position - right.position);
 }
@@ -190,20 +202,35 @@ async function liveRead(): Promise<AppState> {
     db.collection("users").get(),
   ]);
   const seed = cloneSeed();
-  const productRows = mergeProducts(products.docs.map((doc) => doc.data() as Product));
-  const missingSeed = seedProducts.filter((product) => !products.docs.some((doc) => doc.id === product.id || (doc.data() as Product).id === product.id));
-  if (missingSeed.length) {
-    void Promise.all(
-      missingSeed.map((product) =>
+  const storedProducts = products.docs.map((doc) => doc.data() as Product);
+  const productRows = mergeProducts(storedProducts);
+  const storedIds = new Set(products.docs.map((doc) => doc.id));
+  for (const doc of products.docs) {
+    const data = doc.data() as Product;
+    if (data.id) storedIds.add(data.id);
+  }
+  const toWrite = seedProducts.filter((product) => !storedIds.has(product.id) || SEED_SYNC_IDS.has(product.id));
+  if (toWrite.length || storedIds.has("aura-mystique")) {
+    void Promise.all([
+      ...toWrite.map((product) =>
         db
           .collection("products")
           .doc(product.id)
           .set(strip(normalizeProduct(product)) as { [key: string]: unknown })
           .catch((error) => {
-            console.error(`Could not seed missing product ${product.id}.`, error);
+            console.error(`Could not seed product ${product.id}.`, error);
           }),
       ),
-    );
+      storedIds.has("aura-mystique")
+        ? db
+            .collection("products")
+            .doc("aura-mystique")
+            .delete()
+            .catch((error) => {
+              console.error("Could not remove legacy Mystique tease.", error);
+            })
+        : Promise.resolve(),
+    ]);
   }
   const storedDiscounts = discounts.docs.map((doc) => doc.data() as DiscountCode);
   const houseDiscounts = withHouseOffers(storedDiscounts);

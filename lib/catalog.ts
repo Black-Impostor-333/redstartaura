@@ -9,8 +9,11 @@ import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/ty
  * - AURA BLOOM ₹99
  * - AURA STILL ₹149
  *
+ * Confirmed and listed:
+ * - AURA ZEST MYSTIQUE ₹129
+ *
  * Coming soon (visible, not buyable):
- * - AURA MIDNIGHT, AURA MYSTIQUE, AURA ZEST COOL, AURA ZESTER, AURA STILL EXOCOOL
+ * - AURA MIDNIGHT, AURA ZEST COOL, AURA ZESTER, AURA STILL EXOCOOL, AURA EXOMYST
  *
  * Unlisted until Reyansh enables them from the admin, after a safety check:
  * - AURA STILL FRESH, AURA LUXE, AURA STILL DARK
@@ -235,29 +238,29 @@ export const seedProducts: Product[] = [
     safety: SAFETY_COPY,
   },
   {
-    id: "aura-mystique",
-    slug: "aura-mystique",
+    id: "aura-zest-mystique",
+    slug: "aura-zest-mystique",
     position: 7,
-    name: "AURA MYSTIQUE",
-    epithet: "MYSTIQUE",
-    tagline: "Hard to name, easy to remember.",
+    name: "AURA ZEST MYSTIQUE",
+    epithet: "ZEST MYSTIQUE",
+    tagline: "An enigma in every note.",
     description:
-      "A soft floral veiled in spice and woods. Mystique is elegant without being obvious — the bottle people ask about, once it arrives.",
-    story: "Coming soon. Kept as a tease until the safety check and price are confirmed.",
-    families: ["Floral", "Exotic", "Elegant"],
+      "An intriguing fragrance that explores the deeper, more mysterious side of exotic perfumery. Distinctive and captivating, Zest Mystique leaves behind an impression of elegance, depth and understated allure.",
+    story: "For those who find beauty in the unexplored. Mysterious, exotic, intriguing, and refined.",
+    families: ["Exotic", "Elegant", "Mysterious"],
     notes: {
-      top: ["Pink pepper", "Bergamot"],
-      heart: ["Jasmine", "Rose", "Cardamom"],
-      base: ["Sandalwood", "Vanilla", "Musk"],
+      top: ["Bergamot", "Pink pepper"],
+      heart: ["Jasmine", "Exotic florals", "Spice"],
+      base: ["Sandalwood", "Amber", "Soft musk"],
     },
-    sizes: [size("AURA-MYSTIQUE-10", 150, 0, true, placeholderNote)],
-    active: false,
-    safetyChecked: false,
-    comingSoon: true,
+    sizes: [size("AURA-ZEST-MYSTIQUE-10", 129, 28, false, confirmed)],
+    active: true,
+    safetyChecked: true,
+    comingSoon: false,
     image: "/products/aura-bloom.jpg",
-    imageAlt: "AURA MYSTIQUE, a coming-soon floral eau de parfum tease.",
-    accent: "#8B6B7A",
-    ingredients: ingredients("jasmine, rose, cardamom, and sandalwood"),
+    imageAlt: "AURA ZEST MYSTIQUE, an exotic eau de parfum with depth and understated allure.",
+    accent: "#7A5C6E",
+    ingredients: ingredients("bergamot, exotic florals, spice, sandalwood, and amber"),
     safety: SAFETY_COPY,
   },
   {
@@ -336,6 +339,32 @@ export const seedProducts: Product[] = [
     imageAlt: "AURA STILL EXOCOOL, a coming-soon cool exotic eau de parfum tease.",
     accent: "#5C7A7A",
     ingredients: ingredients("cardamom, mint, jasmine, and sandalwood"),
+    safety: SAFETY_COPY,
+  },
+  {
+    id: "aura-exomyst",
+    slug: "aura-exomyst",
+    position: 11,
+    name: "AURA EXOMYST",
+    epithet: "EXOMYST",
+    tagline: "Mystery in every note.",
+    description:
+      "An evocative fragrance that brings together an aura of warmth, depth and quiet sophistication. Exomyst unfolds with an intriguing character, creating an atmosphere that feels timeless, distinctive and effortlessly elegant.",
+    story: "Coming soon. For those who leave an impression without saying a word. Price to be confirmed.",
+    families: ["Mysterious", "Woody", "Elegant", "Sophisticated"],
+    notes: {
+      top: ["Bergamot", "Warm spice"],
+      heart: ["Incense", "Exotic woods"],
+      base: ["Amber", "Sandalwood", "Musk"],
+    },
+    sizes: [size("AURA-EXOMYST-10", 150, 0, true, placeholderNote)],
+    active: false,
+    safetyChecked: false,
+    comingSoon: true,
+    image: "/products/aura-still-dark.jpg",
+    imageAlt: "AURA EXOMYST, a coming-soon mysterious woody eau de parfum tease.",
+    accent: "#5A4A3C",
+    ingredients: ingredients("warm spice, incense, amber, and sandalwood"),
     safety: SAFETY_COPY,
   },
 ];
