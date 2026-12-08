@@ -116,6 +116,7 @@ export const productSchema = z.object({
   sizes: z.array(sizeSchema).min(1).max(4),
   active: z.boolean(),
   safetyChecked: z.boolean(),
+  comingSoon: z.boolean().optional().default(false),
   image: z
     .string()
     .trim()

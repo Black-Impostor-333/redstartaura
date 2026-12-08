@@ -33,7 +33,9 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && request.auth.token.email is string
         && request.auth.token.email.lower() in [
-          "admin@aura.test"
+          "admin@aura.test",
+          "reyansh4975@gurukultheschool.com",
+          "reyansh4542@gmail.com"
         ];
     }
 

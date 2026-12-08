@@ -1,7 +1,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from "crypto";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
-import { isListed } from "@/lib/pricing";
+import { isListed, isShopVisible } from "@/lib/pricing";
 import { applyDiscount, withHouseOffers } from "@/lib/pricing";
 import { REMEMBERED_CODE, hasPaidRemembered, rememberedStillDiscount, type RememberedBuyer } from "@/lib/remembered";
 import { isIndianMobile, normalizeEmail, normalizePhone, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, PINCODE_UNSERVICEABLE_MESSAGE } from "@/lib/india";
@@ -82,7 +82,7 @@ function toPublicProduct(product: Product) {
 export async function publicCatalog() {
   const state = await readState();
   return {
-    products: state.products.filter(isListed).map(toPublicProduct),
+    products: state.products.filter(isShopVisible).map(toPublicProduct),
     content: state.content,
     offers: withHouseOffers(state.discounts)
       .filter((discount) => discount.active)

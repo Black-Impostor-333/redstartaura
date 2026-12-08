@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, stat, writeFile } from "fs/promises";
 import path from "path";
-import { cloneSeed } from "@/lib/catalog";
+import { cloneSeed, seedProducts } from "@/lib/catalog";
 import { withHouseOffers } from "@/lib/pricing";
 import { isLive, previewPassword } from "@/lib/server/mode";
 import { hashPassword } from "@/lib/server/password";
@@ -51,11 +51,34 @@ function freshState(): AppState {
   return { ...seed, orders: [], checkouts: [], messages: [], users: [] };
 }
 
+function normalizeProduct(product: Product): Product {
+  return { ...product, comingSoon: Boolean(product.comingSoon) };
+}
+
+/** Seed ids whose listing copy/price should refresh from the catalogue seed. */
+const SEED_SYNC_IDS = new Set(["aura-zest", "aura-bloom", "aura-still", "aura-mystique", "aura-exomyst"]);
+
+/** Keep existing catalogue rows, and add any new seed fragrances that are missing. */
+function mergeProducts(stored: Product[] | undefined): Product[] {
+  const seed = cloneSeed().products;
+  if (!Array.isArray(stored) || !stored.length) return seed.map(normalizeProduct);
+  const byId = new Map(stored.map((product) => [product.id, normalizeProduct(product)]));
+  // Drop the short-lived Zest Mystique id — the bottle is Mystique, not a fresh Zest lane.
+  byId.delete("aura-zest-mystique");
+  for (const product of seedProducts) {
+    const next = normalizeProduct(product);
+    if (!byId.has(product.id) || SEED_SYNC_IDS.has(product.id)) {
+      byId.set(product.id, next);
+    }
+  }
+  return [...byId.values()].sort((left, right) => left.position - right.position);
+}
+
 function hydrate(parsed: Partial<AppState> | null): AppState {
   const seed = cloneSeed();
   if (!parsed) return freshState();
   return {
-    products: Array.isArray(parsed.products) ? parsed.products : seed.products,
+    products: mergeProducts(parsed.products as Product[] | undefined),
     inventory: Array.isArray(parsed.inventory) ? parsed.inventory : seed.inventory,
     discounts: withHouseOffers(Array.isArray(parsed.discounts) ? parsed.discounts : seed.discounts),
     content: { ...seed.content, ...(parsed.content ?? {}) },
@@ -175,7 +198,36 @@ async function liveRead(): Promise<AppState> {
     db.collection("users").get(),
   ]);
   const seed = cloneSeed();
-  const productRows = products.docs.map((doc) => doc.data() as Product).sort((a, b) => a.position - b.position);
+  const storedProducts = products.docs.map((doc) => doc.data() as Product);
+  const productRows = mergeProducts(storedProducts);
+  const storedIds = new Set(products.docs.map((doc) => doc.id));
+  for (const doc of products.docs) {
+    const data = doc.data() as Product;
+    if (data.id) storedIds.add(data.id);
+  }
+  const toWrite = seedProducts.filter((product) => !storedIds.has(product.id) || SEED_SYNC_IDS.has(product.id));
+  if (toWrite.length || storedIds.has("aura-zest-mystique")) {
+    void Promise.all([
+      ...toWrite.map((product) =>
+        db
+          .collection("products")
+          .doc(product.id)
+          .set(strip(normalizeProduct(product)) as { [key: string]: unknown })
+          .catch((error) => {
+            console.error(`Could not seed product ${product.id}.`, error);
+          }),
+      ),
+      storedIds.has("aura-zest-mystique")
+        ? db
+            .collection("products")
+            .doc("aura-zest-mystique")
+            .delete()
+            .catch((error) => {
+              console.error("Could not remove Zest Mystique rename leftover.", error);
+            })
+        : Promise.resolve(),
+    ]);
+  }
   const storedDiscounts = discounts.docs.map((doc) => doc.data() as DiscountCode);
   const houseDiscounts = withHouseOffers(storedDiscounts);
   const storedAtelier = storedDiscounts.find((discount) => discount.code.trim().toUpperCase() === "ATELIER");
@@ -198,7 +250,7 @@ async function liveRead(): Promise<AppState> {
       });
   }
   return {
-    products: productRows.length ? productRows : seed.products,
+    products: productRows.length ? productRows : seed.products.map(normalizeProduct),
     inventory: inventory.docs.map((doc) => doc.data() as InventoryItem),
     discounts: houseDiscounts,
     content: { ...seed.content, ...(content.data() as Partial<HomeContent> | undefined) },

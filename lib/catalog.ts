@@ -5,14 +5,20 @@ import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/ty
  * Seed catalogue for AURA.
  *
  * Confirmed 10 ml prices, listed in the shop:
- * - AURA ZEST ₹99
  * - AURA BLOOM ₹99
- * - AURA STILL ₹149
+ * - AURA ZEST ₹119
+ * - AURA STILL ₹169
+ * - AURA MYSTIQUE ₹179
+ * - AURA EXOMYST ₹179
+ *
+ * Coming soon (visible, not buyable):
+ * - AURA MIDNIGHT, AURA ZEST COOL, AURA ZESTER, AURA STILL EXOCOOL
  *
  * Unlisted until Reyansh enables them from the admin, after a safety check:
  * - AURA STILL FRESH, AURA LUXE, AURA STILL DARK
  * Their ₹150 prices are placeholders and are marked priceIsPlaceholder.
- * The shop only shows products where active and safetyChecked are both true.
+ * The shop shows listed products and coming-soon teases. Buyable only when active,
+ * safetyChecked, and not comingSoon.
  */
 
 export const SAFETY_COPY =
@@ -63,9 +69,10 @@ export const seedProducts: Product[] = [
       heart: ["Basil", "Green tea", "Neroli"],
       base: ["White musk", "Cedar"],
     },
-    sizes: [size("AURA-ZEST-10", 99, 42, false, confirmed)],
+    sizes: [size("AURA-ZEST-10", 119, 42, false, confirmed)],
     active: true,
     safetyChecked: true,
+    comingSoon: false,
     image: "/products/aura-zest.jpg",
     imageAlt: "AURA ZEST, a pale gold eau de parfum photographed with bergamot, lemon, and basil.",
     accent: "#C6A15A",
@@ -91,6 +98,7 @@ export const seedProducts: Product[] = [
     sizes: [size("AURA-BLOOM-10", 99, 36, false, confirmed)],
     active: true,
     safetyChecked: true,
+    comingSoon: false,
     image: "/products/aura-bloom.jpg",
     imageAlt: "AURA BLOOM, a blush eau de parfum photographed with a pale rose and jasmine.",
     accent: "#C98B93",
@@ -114,9 +122,10 @@ export const seedProducts: Product[] = [
       heart: ["Jasmine", "Orange blossom"],
       base: ["Sandalwood", "Cedar", "Amber"],
     },
-    sizes: [size("AURA-STILL-10", 149, 30, false, confirmed)],
+    sizes: [size("AURA-STILL-10", 169, 30, false, confirmed)],
     active: true,
     safetyChecked: true,
+    comingSoon: false,
     image: "/products/aura-still.jpg",
     imageAlt: "AURA STILL, an amber eau de parfum with a gold cap, white jasmine, and sandalwood on midnight navy.",
     accent: "#A68B4B",
@@ -142,6 +151,7 @@ export const seedProducts: Product[] = [
     sizes: [size("AURA-STILL-FRESH-10", 150, 0, true, placeholderNote)],
     active: false,
     safetyChecked: false,
+    comingSoon: false,
     image: "/products/aura-still-fresh.jpg",
     imageAlt: "AURA STILL FRESH, a pale green eau de parfum with jasmine and leaves.",
     accent: "#7E8F78",
@@ -167,6 +177,7 @@ export const seedProducts: Product[] = [
     sizes: [size("AURA-LUXE-10", 150, 0, true, placeholderNote)],
     active: false,
     safetyChecked: false,
+    comingSoon: false,
     image: "/products/aura-luxe.jpg",
     imageAlt: "AURA LUXE, a clear eau de parfum with a silver cap on a pearl background.",
     accent: "#B7BCC4",
@@ -192,10 +203,168 @@ export const seedProducts: Product[] = [
     sizes: [size("AURA-STILL-DARK-10", 150, 0, true, placeholderNote)],
     active: false,
     safetyChecked: false,
+    comingSoon: false,
     image: "/products/aura-still-dark.jpg",
     imageAlt: "AURA STILL DARK, a dark amber eau de parfum against a near-black background.",
     accent: "#6E5A3C",
     ingredients: ingredients("black pepper, incense, amber, and cedar"),
+    safety: SAFETY_COPY,
+  },
+  {
+    id: "aura-midnight",
+    slug: "aura-midnight",
+    position: 6,
+    name: "AURA MIDNIGHT",
+    epithet: "MIDNIGHT",
+    tagline: "After the lights go down.",
+    description:
+      "A night bottle: cool spice, dark woods, and a soft amber that stays close to the skin. Midnight is composed for late hours — quiet, deep, and not yet in the shop.",
+    story: "Coming soon. The house is finishing the blend before it can be listed.",
+    families: ["Night", "Woody", "Amber"],
+    notes: {
+      top: ["Black pepper", "Bergamot"],
+      heart: ["Incense", "Night florals"],
+      base: ["Amber", "Cedar", "Soft musk"],
+    },
+    sizes: [size("AURA-MIDNIGHT-10", 150, 0, true, placeholderNote)],
+    active: false,
+    safetyChecked: false,
+    comingSoon: true,
+    image: "/products/aura-still-dark.jpg",
+    imageAlt: "AURA MIDNIGHT, a coming-soon eau de parfum tease against a deep background.",
+    accent: "#1B2433",
+    ingredients: ingredients("black pepper, incense, amber, and cedar"),
+    safety: SAFETY_COPY,
+  },
+  {
+    id: "aura-mystique",
+    slug: "aura-mystique",
+    position: 7,
+    name: "AURA MYSTIQUE",
+    epithet: "MYSTIQUE",
+    tagline: "An enigma in every note.",
+    description:
+      "An intriguing fragrance that explores the deeper, more mysterious side of exotic perfumery. Mystique is exotic and mysterious from the very first spray — distinctive, captivating, and already deep before the hours pass. One spray is enough to mesmerise anyone.",
+    story: "For those who find beauty in the unexplored. Mysterious, exotic, intriguing, and refined from the opening — not a scent that waits to become itself.",
+    families: ["Exotic", "Elegant", "Mysterious"],
+    notes: {
+      top: ["Pink pepper", "Warm spice"],
+      heart: ["Jasmine", "Exotic florals", "Incense"],
+      base: ["Sandalwood", "Amber", "Soft musk"],
+    },
+    sizes: [size("AURA-MYSTIQUE-10", 179, 28, false, confirmed)],
+    active: true,
+    safetyChecked: true,
+    comingSoon: false,
+    image: "/products/aura-bloom.jpg",
+    imageAlt: "AURA MYSTIQUE, an exotic eau de parfum with depth and understated allure.",
+    accent: "#7A5C6E",
+    ingredients: ingredients("warm spice, exotic florals, incense, sandalwood, and amber"),
+    safety: SAFETY_COPY,
+  },
+  {
+    id: "aura-zest-cool",
+    slug: "aura-zest-cool",
+    position: 8,
+    name: "AURA ZEST COOL",
+    epithet: "ZEST COOL",
+    tagline: "Citrus, chilled.",
+    description:
+      "Zest turned cooler: lemon zest and mint over green tea and a pale musk. Fresh for warm days, held until the house is ready to list it.",
+    story: "Coming soon. A cooler lane of the Zest idea.",
+    families: ["Fresh", "Citrus", "Cool"],
+    notes: {
+      top: ["Lemon zest", "Mint", "Bergamot"],
+      heart: ["Green tea", "Basil"],
+      base: ["White musk", "Driftwood"],
+    },
+    sizes: [size("AURA-ZEST-COOL-10", 150, 0, true, placeholderNote)],
+    active: false,
+    safetyChecked: false,
+    comingSoon: true,
+    image: "/products/aura-zest.jpg",
+    imageAlt: "AURA ZEST COOL, a coming-soon cool citrus eau de parfum tease.",
+    accent: "#6A8F9C",
+    ingredients: ingredients("lemon zest, mint, green tea, and musk"),
+    safety: SAFETY_COPY,
+  },
+  {
+    id: "aura-zester",
+    slug: "aura-zester",
+    position: 9,
+    name: "AURA ZESTER",
+    epithet: "ZESTER",
+    tagline: "Sharper cut.",
+    description:
+      "A brighter, punchier citrus than Zest — mandarin and grapefruit up front, aromatic herbs in the middle, clean woods underneath. Coming soon to the shop.",
+    story: "Coming soon. For people who want the citrus louder.",
+    families: ["Citrus", "Aromatic", "Fresh"],
+    notes: {
+      top: ["Grapefruit", "Mandarin", "Lemon"],
+      heart: ["Neroli", "Basil"],
+      base: ["Cedar", "White musk"],
+    },
+    sizes: [size("AURA-ZESTER-10", 150, 0, true, placeholderNote)],
+    active: false,
+    safetyChecked: false,
+    comingSoon: true,
+    image: "/products/aura-zest.jpg",
+    imageAlt: "AURA ZESTER, a coming-soon sharp citrus eau de parfum tease.",
+    accent: "#D4A84B",
+    ingredients: ingredients("grapefruit, mandarin, neroli, and cedar"),
+    safety: SAFETY_COPY,
+  },
+  {
+    id: "aura-still-exocool",
+    slug: "aura-still-exocool",
+    position: 10,
+    name: "AURA STILL EXOCOOL",
+    epithet: "STILL EXOCOOL",
+    tagline: "Exotic, cooled.",
+    description:
+      "Still’s woody-floral signature opened with a cooler breeze — cardamom, jasmine, and sandalwood with a mint-cool finish. Teased now; listed when ready.",
+    story: "Coming soon. A cooler reading of the house signature.",
+    families: ["Exotic", "Woody", "Cool"],
+    notes: {
+      top: ["Cardamom", "Mint", "Bergamot"],
+      heart: ["Jasmine", "Orange blossom"],
+      base: ["Sandalwood", "Cedar", "Cool musk"],
+    },
+    sizes: [size("AURA-STILL-EXOCOOL-10", 150, 0, true, placeholderNote)],
+    active: false,
+    safetyChecked: false,
+    comingSoon: true,
+    image: "/products/aura-still.jpg",
+    imageAlt: "AURA STILL EXOCOOL, a coming-soon cool exotic eau de parfum tease.",
+    accent: "#5C7A7A",
+    ingredients: ingredients("cardamom, mint, jasmine, and sandalwood"),
+    safety: SAFETY_COPY,
+  },
+  {
+    id: "aura-exomyst",
+    slug: "aura-exomyst",
+    position: 11,
+    name: "AURA EXOMYST",
+    epithet: "EXOMYST",
+    tagline: "Mystery in every note.",
+    description:
+      "An evocative fragrance that brings together warmth, depth and quiet sophistication. EXOMYST changes on skin with time — it becomes exotic and mysterious as the hours pass, creating an atmosphere that feels timeless and intriguing. One spray is enough to get you thinking: how is that smell coming?",
+    story:
+      "Fragrance personality: Mysterious · Woody · Elegant · Sophisticated. For those who leave an impression without saying a word. Unlike Mystique, which is exotic and mysterious from the first spray, Exomyst unfolds into that character with the passage of time.",
+    families: ["Mysterious", "Woody", "Elegant", "Sophisticated"],
+    notes: {
+      top: ["Bergamot", "Warm spice"],
+      heart: ["Incense", "Exotic woods"],
+      base: ["Amber", "Sandalwood", "Musk"],
+    },
+    sizes: [size("AURA-EXOMYST-10", 179, 24, false, confirmed)],
+    active: true,
+    safetyChecked: true,
+    comingSoon: false,
+    image: "/products/aura-still-dark.jpg",
+    imageAlt: "AURA EXOMYST, a mysterious woody eau de parfum with warmth and quiet sophistication.",
+    accent: "#5A4A3C",
+    ingredients: ingredients("warm spice, incense, amber, and sandalwood"),
     safety: SAFETY_COPY,
   },
 ];

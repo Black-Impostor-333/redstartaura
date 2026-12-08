@@ -1,5 +1,8 @@
 export function adminEmails() {
-  const raw = process.env.ADMIN_EMAILS || process.env.NEXT_PUBLIC_ADMIN_EMAILS || "admin@aura.test";
+  const raw =
+    process.env.ADMIN_EMAILS ||
+    process.env.NEXT_PUBLIC_ADMIN_EMAILS ||
+    "admin@aura.test,reyansh4975@gurukultheschool.com,reyansh4542@gmail.com";
   return raw
     .split(",")
     .map((entry) => entry.trim().toLowerCase())

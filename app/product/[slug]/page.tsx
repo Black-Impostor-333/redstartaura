@@ -5,13 +5,13 @@ import { PerfumeCare } from "@/components/perfume-care";
 import { ProductImage } from "@/components/product-image";
 import { PurchasePanel } from "@/components/purchase-panel";
 import { publicCatalog } from "@/lib/server/commerce";
-import { isListed, primarySize } from "@/lib/pricing";
+import { isComingSoon, isShopVisible, primarySize } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
 async function load(slug: string) {
   const { products } = await publicCatalog();
-  return products.find((product) => product.slug === slug && isListed(product)) ?? null;
+  return products.find((product) => product.slug === slug && isShopVisible(product)) ?? null;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const product = await load((await params).slug);
   if (!product) notFound();
+  const soon = isComingSoon(product);
   const size = primarySize(product);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -36,12 +37,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     image: product.image,
     brand: { "@type": "Brand", name: "AURA" },
     sku: size.sku,
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "INR",
-      price: size.priceInr,
-      availability: size.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-    },
+    ...(soon
+      ? {}
+      : {
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "INR",
+            price: size.priceInr,
+            availability: size.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          },
+        }),
   };
 
   return (
@@ -50,6 +55,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <div className="space-y-4">
         <div className="relative aspect-[3/4] bg-white">
           <ProductImage src={product.image} alt={product.imageAlt} priority sizes="(min-width: 1024px) 45vw, 100vw" />
+          {soon ? (
+            <span className="absolute left-3 top-3 bg-navy px-3 py-1 text-[10px] uppercase tracking-[0.18em] text-ice">Coming soon</span>
+          ) : null}
         </div>
         <div className="grid grid-cols-3 gap-3 border border-line bg-paper p-4 text-center">
           {(["top", "heart", "base"] as const).map((tier) => (
@@ -67,9 +75,20 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <p className="mt-6 max-w-xl text-lg leading-8">{product.description}</p>
         <p className="mt-4 max-w-xl text-sm leading-6 text-muted">{product.story}</p>
         <FragranceProfile slug={product.slug} />
-        <PerfumeCare slug={product.slug} />
+        {soon ? null : <PerfumeCare slug={product.slug} />}
         <div className="mt-8">
-          <PurchasePanel product={product} />
+          {soon ? (
+            <div className="border border-line bg-paper p-6">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Coming soon</p>
+              <p className="mt-3 font-serif text-3xl">Price coming soon</p>
+              <p className="mt-3 text-sm leading-6 text-muted">
+                {product.epithet} is ready to meet — the bottle and the price open for purchase once the house lists it.
+              </p>
+              <p className="mt-3 text-sm leading-6 text-muted">{size.label} · Eau de Parfum</p>
+            </div>
+          ) : (
+            <PurchasePanel product={product} />
+          )}
         </div>
         <div className="mt-10 space-y-3">
           <details className="border-t border-line py-4" open>

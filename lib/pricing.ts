@@ -22,8 +22,16 @@ export function withHouseOffers(discounts: DiscountCode[]): DiscountCode[] {
   return found ? next : [...next, { ...ATELIER_OFFER }];
 }
 
-export function isListed(product: Pick<Product, "active" | "safetyChecked"> | PublicProduct) {
-  return product.active && product.safetyChecked;
+export function isListed(product: Pick<Product, "active" | "safetyChecked" | "comingSoon"> | PublicProduct) {
+  return product.active && product.safetyChecked && !product.comingSoon;
+}
+
+export function isComingSoon(product: Pick<Product, "comingSoon" | "active" | "safetyChecked"> | PublicProduct) {
+  return Boolean(product.comingSoon) && !isListed(product);
+}
+
+export function isShopVisible(product: Pick<Product, "comingSoon" | "active" | "safetyChecked"> | PublicProduct) {
+  return isListed(product) || isComingSoon(product);
 }
 
 export function activeSizes(product: Pick<Product, "sizes"> | PublicProduct) {
@@ -68,4 +76,7 @@ export const FAMILY_ORDER = [
   "Clean",
   "Dark",
   "Amber",
+  "Cool",
+  "Night",
+  "Mysterious",
 ];
