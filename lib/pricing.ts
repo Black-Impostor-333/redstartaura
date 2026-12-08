@@ -23,7 +23,15 @@ export function withHouseOffers(discounts: DiscountCode[]): DiscountCode[] {
 }
 
 export function isListed(product: Product) {
-  return product.active && product.safetyChecked;
+  return product.active && product.safetyChecked && !product.comingSoon;
+}
+
+export function isComingSoon(product: Product) {
+  return Boolean(product.comingSoon) && !isListed(product);
+}
+
+export function isShopVisible(product: Product) {
+  return isListed(product) || isComingSoon(product);
 }
 
 export function activeSizes(product: Product) {
@@ -68,4 +76,6 @@ export const FAMILY_ORDER = [
   "Clean",
   "Dark",
   "Amber",
+  "Cool",
+  "Night",
 ];

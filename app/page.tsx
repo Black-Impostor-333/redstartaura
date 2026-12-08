@@ -3,13 +3,14 @@ import Link from "next/link";
 import { DiscoverAura } from "@/components/discover-aura";
 import { ProductCard } from "@/components/product-card";
 import { publicCatalog } from "@/lib/server/commerce";
-import { isListed } from "@/lib/pricing";
+import { isComingSoon, isListed } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const { content, products } = await publicCatalog();
   const listed = products.filter(isListed);
+  const soon = products.filter(isComingSoon);
   return (
     <>
       <section className="bg-navy text-ice">
@@ -49,6 +50,17 @@ export default async function HomePage() {
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
+        {soon.length ? (
+          <div className="mt-20">
+            <p className="eyebrow text-muted">Next from the house</p>
+            <h2 className="mt-3 font-serif text-4xl">Coming soon</h2>
+            <div className="mt-10 grid gap-12 sm:grid-cols-2 lg:grid-cols-3">
+              {soon.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </div>
+        ) : null}
       </section>
       <DiscoverAura />
       <section className="border-y border-line bg-paper">

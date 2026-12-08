@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, stat, writeFile } from "fs/promises";
 import path from "path";
-import { cloneSeed } from "@/lib/catalog";
+import { cloneSeed, seedProducts } from "@/lib/catalog";
 import { withHouseOffers } from "@/lib/pricing";
 import { isLive, previewPassword } from "@/lib/server/mode";
 import { hashPassword } from "@/lib/server/password";
@@ -51,11 +51,26 @@ function freshState(): AppState {
   return { ...seed, orders: [], checkouts: [], messages: [], users: [] };
 }
 
+function normalizeProduct(product: Product): Product {
+  return { ...product, comingSoon: Boolean(product.comingSoon) };
+}
+
+/** Keep existing catalogue rows, and add any new seed fragrances that are missing. */
+function mergeProducts(stored: Product[] | undefined): Product[] {
+  const seed = cloneSeed().products;
+  if (!Array.isArray(stored) || !stored.length) return seed.map(normalizeProduct);
+  const byId = new Map(stored.map((product) => [product.id, normalizeProduct(product)]));
+  for (const product of seedProducts) {
+    if (!byId.has(product.id)) byId.set(product.id, normalizeProduct(product));
+  }
+  return [...byId.values()].sort((left, right) => left.position - right.position);
+}
+
 function hydrate(parsed: Partial<AppState> | null): AppState {
   const seed = cloneSeed();
   if (!parsed) return freshState();
   return {
-    products: Array.isArray(parsed.products) ? parsed.products : seed.products,
+    products: mergeProducts(parsed.products as Product[] | undefined),
     inventory: Array.isArray(parsed.inventory) ? parsed.inventory : seed.inventory,
     discounts: withHouseOffers(Array.isArray(parsed.discounts) ? parsed.discounts : seed.discounts),
     content: { ...seed.content, ...(parsed.content ?? {}) },
@@ -175,7 +190,21 @@ async function liveRead(): Promise<AppState> {
     db.collection("users").get(),
   ]);
   const seed = cloneSeed();
-  const productRows = products.docs.map((doc) => doc.data() as Product).sort((a, b) => a.position - b.position);
+  const productRows = mergeProducts(products.docs.map((doc) => doc.data() as Product));
+  const missingSeed = seedProducts.filter((product) => !products.docs.some((doc) => doc.id === product.id || (doc.data() as Product).id === product.id));
+  if (missingSeed.length) {
+    void Promise.all(
+      missingSeed.map((product) =>
+        db
+          .collection("products")
+          .doc(product.id)
+          .set(strip(normalizeProduct(product)) as { [key: string]: unknown })
+          .catch((error) => {
+            console.error(`Could not seed missing product ${product.id}.`, error);
+          }),
+      ),
+    );
+  }
   const storedDiscounts = discounts.docs.map((doc) => doc.data() as DiscountCode);
   const houseDiscounts = withHouseOffers(storedDiscounts);
   const storedAtelier = storedDiscounts.find((discount) => discount.code.trim().toUpperCase() === "ATELIER");
@@ -198,7 +227,7 @@ async function liveRead(): Promise<AppState> {
       });
   }
   return {
-    products: productRows.length ? productRows : seed.products,
+    products: productRows.length ? productRows : seed.products.map(normalizeProduct),
     inventory: inventory.docs.map((doc) => doc.data() as InventoryItem),
     discounts: houseDiscounts,
     content: { ...seed.content, ...(content.data() as Partial<HomeContent> | undefined) },

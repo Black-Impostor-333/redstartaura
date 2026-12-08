@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
 import { publicCatalog } from "@/lib/server/commerce";
-import { FAMILY_ORDER, isListed } from "@/lib/pricing";
+import { FAMILY_ORDER, isComingSoon, isListed } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -14,6 +14,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const { family } = await searchParams;
   const { products } = await publicCatalog();
   const listed = products.filter(isListed);
+  const soon = products.filter(isComingSoon);
   const families = FAMILY_ORDER.filter((name) => listed.some((product) => product.families.includes(name)));
   const current = family && families.includes(family) ? family : "";
   const visible = current ? listed.filter((product) => product.families.includes(current)) : listed;
@@ -22,7 +23,9 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
       <p className="eyebrow text-muted">Eau de parfum</p>
       <h1 className="mt-3 font-serif text-6xl">The collection</h1>
-      <p className="mt-4 max-w-xl text-muted">Three fragrances are in the shop. The rest of the house stays unlisted until it is ready.</p>
+      <p className="mt-4 max-w-xl text-muted">
+        Three fragrances are in the shop. Midnight, Mystique, Zest Cool, Zester, and Still Exocool are coming soon.
+      </p>
       <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3" aria-label="Scent families">
         <Link href="/shop" className={`text-[11px] uppercase tracking-[0.18em] ${current ? "text-muted" : "border-b border-navy pb-1"}`} aria-current={current ? undefined : "page"}>
           All
@@ -47,6 +50,17 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       ) : (
         <p className="mt-16 text-muted">Nothing in that family is listed right now.</p>
       )}
+      {!current && soon.length ? (
+        <section className="mt-20">
+          <p className="eyebrow text-muted">Next from the house</p>
+          <h2 className="mt-3 font-serif text-4xl">Coming soon</h2>
+          <div className="mt-10 grid gap-12 sm:grid-cols-2 lg:grid-cols-3">
+            {soon.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

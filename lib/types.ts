@@ -30,6 +30,8 @@ export type Product = {
   sizes: BottleSize[];
   active: boolean;
   safetyChecked: boolean;
+  /** Visible in the shop as Coming Soon; never buyable until listed. */
+  comingSoon: boolean;
   image: string;
   imageAlt: string;
   accent: string;
