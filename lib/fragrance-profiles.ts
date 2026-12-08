@@ -76,6 +76,19 @@ export const fragranceProfiles: readonly FragranceProfile[] = [
     personality: "Your personality: Mysterious, exotic, intriguing and refined.",
     spray: "One spray is enough to leave an understated trail of elegance and depth.",
   },
+  {
+    slug: "aura-exomyst",
+    index: "05. AURA EXOMYST",
+    notes: "MYSTERIOUS · WOODY · ELEGANT · SOPHISTICATED",
+    tagline: "MYSTERY IN EVERY NOTE.",
+    paragraphs: [
+      "An evocative fragrance that brings together an aura of warmth, depth and quiet sophistication. EXOMYST unfolds with an intriguing character, creating an atmosphere that feels timeless, distinctive and effortlessly elegant.",
+      "It is for those who leave an impression without saying a word — warmth and intrigue held close, not shouted.",
+    ],
+    love: "You'll love EXOMYST if you enjoy: Mysterious, woody, elegant and sophisticated fragrances with quiet depth.",
+    personality: "Your personality: Mysterious, woody, elegant and sophisticated.",
+    spray: "One spray is enough to leave a quiet, lasting impression.",
+  },
 ];
 
 export function fragranceProfile(slug: string) {

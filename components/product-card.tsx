@@ -18,10 +18,10 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
         <div className="mt-5 flex items-baseline justify-between gap-4">
           <h3 className="font-serif text-3xl tracking-tight">{product.epithet}</h3>
-          <p className="text-sm tabular-nums">{soon ? "Coming soon" : formatInr(size.priceInr)}</p>
+          <p className="text-sm tabular-nums">{soon ? "Price coming soon" : formatInr(size.priceInr)}</p>
         </div>
         <p className="mt-2 text-[11px] uppercase tracking-[0.18em] text-muted">{product.families.join(" · ")}</p>
-        <p className="mt-2 text-sm text-muted">{soon ? "Teased for the house" : `${size.label} · Eau de Parfum`}</p>
+        <p className="mt-2 text-sm text-muted">{soon ? product.tagline : `${size.label} · Eau de Parfum`}</p>
       </Link>
     </article>
   );

@@ -74,16 +74,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <p className="mt-4 font-serif text-2xl italic text-muted">{product.tagline}</p>
         <p className="mt-6 max-w-xl text-lg leading-8">{product.description}</p>
         <p className="mt-4 max-w-xl text-sm leading-6 text-muted">{product.story}</p>
-        {soon ? null : <FragranceProfile slug={product.slug} />}
+        <FragranceProfile slug={product.slug} />
         {soon ? null : <PerfumeCare slug={product.slug} />}
         <div className="mt-8">
           {soon ? (
             <div className="border border-line bg-paper p-6">
               <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Coming soon</p>
-              <p className="mt-3 font-serif text-3xl">Not in the shop yet.</p>
+              <p className="mt-3 font-serif text-3xl">Price coming soon</p>
               <p className="mt-3 text-sm leading-6 text-muted">
-                {product.epithet} is teased for the house. Add to bag and buy open once it is safety-checked and listed.
+                {product.epithet} is ready to meet — the bottle and the price open for purchase once the house lists it.
               </p>
+              <p className="mt-3 text-sm leading-6 text-muted">{size.label} · Eau de Parfum</p>
             </div>
           ) : (
             <PurchasePanel product={product} />
