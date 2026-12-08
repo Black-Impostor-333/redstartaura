@@ -5,15 +5,14 @@ import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/ty
  * Seed catalogue for AURA.
  *
  * Confirmed 10 ml prices, listed in the shop:
- * - AURA ZEST ₹99
  * - AURA BLOOM ₹99
- * - AURA STILL ₹149
- *
- * Confirmed and listed:
- * - AURA MYSTIQUE ₹129
+ * - AURA ZEST ₹119
+ * - AURA STILL ₹169
+ * - AURA MYSTIQUE ₹179
+ * - AURA EXOMYST ₹179
  *
  * Coming soon (visible, not buyable):
- * - AURA MIDNIGHT, AURA ZEST COOL, AURA ZESTER, AURA STILL EXOCOOL, AURA EXOMYST
+ * - AURA MIDNIGHT, AURA ZEST COOL, AURA ZESTER, AURA STILL EXOCOOL
  *
  * Unlisted until Reyansh enables them from the admin, after a safety check:
  * - AURA STILL FRESH, AURA LUXE, AURA STILL DARK
@@ -70,7 +69,7 @@ export const seedProducts: Product[] = [
       heart: ["Basil", "Green tea", "Neroli"],
       base: ["White musk", "Cedar"],
     },
-    sizes: [size("AURA-ZEST-10", 99, 42, false, confirmed)],
+    sizes: [size("AURA-ZEST-10", 119, 42, false, confirmed)],
     active: true,
     safetyChecked: true,
     comingSoon: false,
@@ -123,7 +122,7 @@ export const seedProducts: Product[] = [
       heart: ["Jasmine", "Orange blossom"],
       base: ["Sandalwood", "Cedar", "Amber"],
     },
-    sizes: [size("AURA-STILL-10", 149, 30, false, confirmed)],
+    sizes: [size("AURA-STILL-10", 169, 30, false, confirmed)],
     active: true,
     safetyChecked: true,
     comingSoon: false,
@@ -253,7 +252,7 @@ export const seedProducts: Product[] = [
       heart: ["Jasmine", "Exotic florals", "Incense"],
       base: ["Sandalwood", "Amber", "Soft musk"],
     },
-    sizes: [size("AURA-MYSTIQUE-10", 129, 28, false, confirmed)],
+    sizes: [size("AURA-MYSTIQUE-10", 179, 28, false, confirmed)],
     active: true,
     safetyChecked: true,
     comingSoon: false,
@@ -351,19 +350,19 @@ export const seedProducts: Product[] = [
     description:
       "An evocative fragrance that brings together warmth, depth and quiet sophistication. EXOMYST changes on skin with time — it becomes exotic and mysterious as the hours pass, creating an atmosphere that feels timeless and intriguing. One spray is enough to get you thinking: how is that smell coming?",
     story:
-      "Fragrance personality: Mysterious · Woody · Elegant · Sophisticated. For those who leave an impression without saying a word. Unlike Mystique, which is exotic and mysterious from the first spray, Exomyst unfolds into that character with the passage of time. Price coming soon.",
+      "Fragrance personality: Mysterious · Woody · Elegant · Sophisticated. For those who leave an impression without saying a word. Unlike Mystique, which is exotic and mysterious from the first spray, Exomyst unfolds into that character with the passage of time.",
     families: ["Mysterious", "Woody", "Elegant", "Sophisticated"],
     notes: {
       top: ["Bergamot", "Warm spice"],
       heart: ["Incense", "Exotic woods"],
       base: ["Amber", "Sandalwood", "Musk"],
     },
-    sizes: [size("AURA-EXOMYST-10", 150, 0, true, "Price coming soon. Not confirmed yet.")],
-    active: false,
-    safetyChecked: false,
-    comingSoon: true,
+    sizes: [size("AURA-EXOMYST-10", 179, 24, false, confirmed)],
+    active: true,
+    safetyChecked: true,
+    comingSoon: false,
     image: "/products/aura-still-dark.jpg",
-    imageAlt: "AURA EXOMYST, a mysterious woody eau de parfum — price coming soon.",
+    imageAlt: "AURA EXOMYST, a mysterious woody eau de parfum with warmth and quiet sophistication.",
     accent: "#5A4A3C",
     ingredients: ingredients("warm spice, incense, amber, and sandalwood"),
     safety: SAFETY_COPY,
