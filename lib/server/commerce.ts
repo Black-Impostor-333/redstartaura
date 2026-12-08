@@ -74,10 +74,15 @@ function quoteFrom(
   };
 }
 
+function toPublicProduct(product: Product) {
+  const { ingredients: _ingredients, ...publicProduct } = product;
+  return publicProduct;
+}
+
 export async function publicCatalog() {
   const state = await readState();
   return {
-    products: state.products.filter(isListed),
+    products: state.products.filter(isListed).map(toPublicProduct),
     content: state.content,
     offers: withHouseOffers(state.discounts)
       .filter((discount) => discount.active)

@@ -7,9 +7,9 @@ import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
 import { PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN } from "@/lib/india";
 import { activeSizes } from "@/lib/pricing";
-import type { Product, Serviceability } from "@/lib/types";
+import type { PublicProduct, Serviceability } from "@/lib/types";
 
-export function PurchasePanel({ product }: { product: Product }) {
+export function PurchasePanel({ product }: { product: PublicProduct }) {
   const sizes = activeSizes(product);
   const shop = useShop();
   const router = useRouter();
