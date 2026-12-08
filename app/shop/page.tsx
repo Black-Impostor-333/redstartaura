@@ -24,7 +24,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <p className="eyebrow text-muted">Eau de parfum</p>
       <h1 className="mt-3 font-serif text-6xl">The collection</h1>
       <p className="mt-4 max-w-xl text-muted">
-        Zest, Bloom, Still, and Zest Mystique are in the shop. Midnight, Zest Cool, Zester, Still Exocool, and Exomyst are coming soon.
+        Zest, Bloom, Still, and Mystique are in the shop. Midnight, Zest Cool, Zester, Still Exocool, and Exomyst are coming soon.
       </p>
       <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3" aria-label="Scent families">
         <Link href="/shop" className={`text-[11px] uppercase tracking-[0.18em] ${current ? "text-muted" : "border-b border-navy pb-1"}`} aria-current={current ? undefined : "page"}>

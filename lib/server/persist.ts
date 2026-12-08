@@ -56,19 +56,15 @@ function normalizeProduct(product: Product): Product {
 }
 
 /** Seed ids whose listing copy/price should refresh from the catalogue seed. */
-const SEED_SYNC_IDS = new Set(["aura-zest-mystique", "aura-exomyst"]);
+const SEED_SYNC_IDS = new Set(["aura-mystique", "aura-exomyst"]);
 
 /** Keep existing catalogue rows, and add any new seed fragrances that are missing. */
 function mergeProducts(stored: Product[] | undefined): Product[] {
   const seed = cloneSeed().products;
   if (!Array.isArray(stored) || !stored.length) return seed.map(normalizeProduct);
   const byId = new Map(stored.map((product) => [product.id, normalizeProduct(product)]));
-  // Older tease id for Mystique — replace with Zest Mystique.
-  if (byId.has("aura-mystique") && !byId.has("aura-zest-mystique")) {
-    byId.delete("aura-mystique");
-  } else if (byId.has("aura-mystique") && byId.has("aura-zest-mystique")) {
-    byId.delete("aura-mystique");
-  }
+  // Drop the short-lived Zest Mystique id — the bottle is Mystique, not a fresh Zest lane.
+  byId.delete("aura-zest-mystique");
   for (const product of seedProducts) {
     const next = normalizeProduct(product);
     if (!byId.has(product.id) || SEED_SYNC_IDS.has(product.id)) {
@@ -210,7 +206,7 @@ async function liveRead(): Promise<AppState> {
     if (data.id) storedIds.add(data.id);
   }
   const toWrite = seedProducts.filter((product) => !storedIds.has(product.id) || SEED_SYNC_IDS.has(product.id));
-  if (toWrite.length || storedIds.has("aura-mystique")) {
+  if (toWrite.length || storedIds.has("aura-zest-mystique")) {
     void Promise.all([
       ...toWrite.map((product) =>
         db
@@ -221,13 +217,13 @@ async function liveRead(): Promise<AppState> {
             console.error(`Could not seed product ${product.id}.`, error);
           }),
       ),
-      storedIds.has("aura-mystique")
+      storedIds.has("aura-zest-mystique")
         ? db
             .collection("products")
-            .doc("aura-mystique")
+            .doc("aura-zest-mystique")
             .delete()
             .catch((error) => {
-              console.error("Could not remove legacy Mystique tease.", error);
+              console.error("Could not remove Zest Mystique rename leftover.", error);
             })
         : Promise.resolve(),
     ]);

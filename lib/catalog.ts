@@ -10,7 +10,7 @@ import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/ty
  * - AURA STILL ₹149
  *
  * Confirmed and listed:
- * - AURA ZEST MYSTIQUE ₹129
+ * - AURA MYSTIQUE ₹129
  *
  * Coming soon (visible, not buyable):
  * - AURA MIDNIGHT, AURA ZEST COOL, AURA ZESTER, AURA STILL EXOCOOL, AURA EXOMYST
@@ -238,29 +238,29 @@ export const seedProducts: Product[] = [
     safety: SAFETY_COPY,
   },
   {
-    id: "aura-zest-mystique",
-    slug: "aura-zest-mystique",
+    id: "aura-mystique",
+    slug: "aura-mystique",
     position: 7,
-    name: "AURA ZEST MYSTIQUE",
-    epithet: "ZEST MYSTIQUE",
+    name: "AURA MYSTIQUE",
+    epithet: "MYSTIQUE",
     tagline: "An enigma in every note.",
     description:
-      "An intriguing fragrance that explores the deeper, more mysterious side of exotic perfumery. Distinctive and captivating, Zest Mystique leaves behind an impression of elegance, depth and understated allure.",
-    story: "For those who find beauty in the unexplored. Mysterious, exotic, intriguing, and refined.",
+      "An intriguing fragrance that explores the deeper, more mysterious side of exotic perfumery. Distinctive and captivating, Mystique leaves behind an impression of elegance, depth and understated allure.",
+    story: "For those who find beauty in the unexplored. Mysterious, exotic, intriguing, and refined — not a fresh citrus lane.",
     families: ["Exotic", "Elegant", "Mysterious"],
     notes: {
-      top: ["Bergamot", "Pink pepper"],
-      heart: ["Jasmine", "Exotic florals", "Spice"],
+      top: ["Pink pepper", "Warm spice"],
+      heart: ["Jasmine", "Exotic florals", "Incense"],
       base: ["Sandalwood", "Amber", "Soft musk"],
     },
-    sizes: [size("AURA-ZEST-MYSTIQUE-10", 129, 28, false, confirmed)],
+    sizes: [size("AURA-MYSTIQUE-10", 129, 28, false, confirmed)],
     active: true,
     safetyChecked: true,
     comingSoon: false,
     image: "/products/aura-bloom.jpg",
-    imageAlt: "AURA ZEST MYSTIQUE, an exotic eau de parfum with depth and understated allure.",
+    imageAlt: "AURA MYSTIQUE, an exotic eau de parfum with depth and understated allure.",
     accent: "#7A5C6E",
-    ingredients: ingredients("bergamot, exotic florals, spice, sandalwood, and amber"),
+    ingredients: ingredients("warm spice, exotic florals, incense, sandalwood, and amber"),
     safety: SAFETY_COPY,
   },
   {
