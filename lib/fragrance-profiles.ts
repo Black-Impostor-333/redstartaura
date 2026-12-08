@@ -69,12 +69,12 @@ export const fragranceProfiles: readonly FragranceProfile[] = [
     notes: "MYSTERIOUS · EXOTIC · INTRIGUING · REFINED",
     tagline: "AN ENIGMA IN EVERY NOTE.",
     paragraphs: [
-      "An intriguing fragrance that explores the deeper, more mysterious side of exotic perfumery. Distinctive and captivating, MYSTIQUE leaves behind an impression of elegance, depth and understated allure.",
-      "It is composed for someone who finds beauty in the unexplored — quiet intrigue rather than a fresh opening.",
+      "An intriguing fragrance that explores the deeper, more mysterious side of exotic perfumery. MYSTIQUE is exotic and mysterious from the very beginning — the moment it is sprayed — distinctive, captivating, and already deep.",
+      "It is composed for someone who finds beauty in the unexplored. Where Exomyst becomes exotic and mysterious with time, Mystique holds that character from the first spray.",
     ],
-    love: "You'll love MYSTIQUE if you enjoy: Mysterious, exotic, intriguing and refined fragrances with depth.",
+    love: "You'll love MYSTIQUE if you enjoy: Mysterious, exotic, intriguing and refined fragrances that announce themselves immediately.",
     personality: "Your personality: Mysterious, exotic, intriguing and refined.",
-    spray: "One spray is enough to leave an understated trail of elegance and depth.",
+    spray: "One spray of Mystique is enough to mesmerise anyone.",
   },
   {
     slug: "aura-exomyst",
@@ -82,12 +82,12 @@ export const fragranceProfiles: readonly FragranceProfile[] = [
     notes: "MYSTERIOUS · WOODY · ELEGANT · SOPHISTICATED",
     tagline: "MYSTERY IN EVERY NOTE.",
     paragraphs: [
-      "An evocative fragrance that brings together an aura of warmth, depth and quiet sophistication. EXOMYST unfolds with an intriguing character, creating an atmosphere that feels timeless, distinctive and effortlessly elegant.",
-      "It is for those who leave an impression without saying a word — warmth and intrigue held close, not shouted.",
+      "An evocative fragrance that brings together warmth, depth and quiet sophistication. EXOMYST changes on skin with the passage of time — it becomes exotic and mysterious as the hours unfold, creating an atmosphere that feels timeless and intriguing.",
+      "It is for those who leave an impression without saying a word. Mystique is exotic and mysterious from the first spray; Exomyst arrives there as it settles, asking how that smell is coming.",
     ],
-    love: "You'll love EXOMYST if you enjoy: Mysterious, woody, elegant and sophisticated fragrances with quiet depth.",
+    love: "You'll love EXOMYST if you enjoy: Mysterious, woody, elegant fragrances that deepen and intrigue over time.",
     personality: "Your personality: Mysterious, woody, elegant and sophisticated.",
-    spray: "One spray is enough to leave a quiet, lasting impression.",
+    spray: "One spray of Exomyst is enough to get you thinking: how is that smell coming?",
   },
 ];
 

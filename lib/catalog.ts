@@ -245,8 +245,8 @@ export const seedProducts: Product[] = [
     epithet: "MYSTIQUE",
     tagline: "An enigma in every note.",
     description:
-      "An intriguing fragrance that explores the deeper, more mysterious side of exotic perfumery. Distinctive and captivating, Mystique leaves behind an impression of elegance, depth and understated allure.",
-    story: "For those who find beauty in the unexplored. Mysterious, exotic, intriguing, and refined — not a fresh citrus lane.",
+      "An intriguing fragrance that explores the deeper, more mysterious side of exotic perfumery. Mystique is exotic and mysterious from the very first spray — distinctive, captivating, and already deep before the hours pass. One spray is enough to mesmerise anyone.",
+    story: "For those who find beauty in the unexplored. Mysterious, exotic, intriguing, and refined from the opening — not a scent that waits to become itself.",
     families: ["Exotic", "Elegant", "Mysterious"],
     notes: {
       top: ["Pink pepper", "Warm spice"],
@@ -349,9 +349,9 @@ export const seedProducts: Product[] = [
     epithet: "EXOMYST",
     tagline: "Mystery in every note.",
     description:
-      "An evocative fragrance that brings together an aura of warmth, depth and quiet sophistication. EXOMYST unfolds with an intriguing character, creating an atmosphere that feels timeless, distinctive and effortlessly elegant.",
+      "An evocative fragrance that brings together warmth, depth and quiet sophistication. EXOMYST changes on skin with time — it becomes exotic and mysterious as the hours pass, creating an atmosphere that feels timeless and intriguing. One spray is enough to get you thinking: how is that smell coming?",
     story:
-      "Fragrance personality: Mysterious · Woody · Elegant · Sophisticated. For those who leave an impression without saying a word. Price coming soon.",
+      "Fragrance personality: Mysterious · Woody · Elegant · Sophisticated. For those who leave an impression without saying a word. Unlike Mystique, which is exotic and mysterious from the first spray, Exomyst unfolds into that character with the passage of time. Price coming soon.",
     families: ["Mysterious", "Woody", "Elegant", "Sophisticated"],
     notes: {
       top: ["Bergamot", "Warm spice"],
