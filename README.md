@@ -2,15 +2,17 @@
 
 AURA is a single-house fragrance shop. Ten millilitre eaux de parfum, priced in rupees, made to be remembered.
 
-The shop lists three fragrances:
+The shop lists these fragrances:
 
 | Fragrance | 10 ml | Status |
 | --- | --- | --- |
-| AURA ZEST | ₹99 | Confirmed, listed |
 | AURA BLOOM | ₹99 | Confirmed, listed |
-| AURA STILL | ₹149 | Confirmed, listed |
+| AURA ZEST | ₹119 | Confirmed, listed |
+| AURA STILL | ₹169 | Confirmed, listed |
+| AURA MYSTIQUE | ₹179 | Confirmed, listed |
+| AURA EXOMYST | ₹179 | Confirmed, listed |
 
-AURA STILL FRESH, AURA LUXE, and AURA STILL DARK are in the catalogue at a **placeholder** of ₹150 and stay unlisted. Turn one on from the atelier only after its price is confirmed and it is safety-checked. The shop shows a fragrance only when both **Listed** and **Safety-checked** are on.
+Midnight, Zest Cool, Zester, and Still Exocool can appear as Coming Soon. AURA STILL FRESH, AURA LUXE, and AURA STILL DARK stay unlisted at a **placeholder** of ₹150 until priced and safety-checked. Buyable bottles need **Listed** and **Safety-checked** on, with **Coming soon** off.
 
 ## Run it
 
