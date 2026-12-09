@@ -257,7 +257,7 @@ export const seedProducts: Product[] = [
     safetyChecked: true,
     comingSoon: false,
     image: "/products/aura-mystique.jpg",
-    imageAlt: "AURA MYSTIQUE, a violet eau de parfum photographed with a purple rose and jasmine.",
+    imageAlt: "AURA MYSTIQUE, a violet eau de parfum on a lilac background with purple florals and amethyst.",
     accent: "#6B4F8A",
     ingredients: ingredients("warm spice, exotic florals, incense, sandalwood, and amber"),
     safety: SAFETY_COPY,
