@@ -11,6 +11,7 @@ The shop lists these fragrances:
 | AURA STILL | ₹169 | Confirmed, listed |
 | AURA MYSTIQUE | ₹179 | Confirmed, listed |
 | AURA EXOMYST | ₹179 | Confirmed, listed |
+| AURA OCEAN MIST | ₹199 | Confirmed, listed |
 
 Midnight, Zest Cool, Zester, and Still Exocool can appear as Coming Soon. AURA STILL FRESH, AURA LUXE, and AURA STILL DARK stay unlisted at a **placeholder** of ₹150 until priced and safety-checked. Buyable bottles need **Listed** and **Safety-checked** on, with **Coming soon** off.
 

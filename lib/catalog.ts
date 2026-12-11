@@ -10,6 +10,7 @@ import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/ty
  * - AURA STILL ₹169
  * - AURA MYSTIQUE ₹179
  * - AURA EXOMYST ₹179
+ * - AURA OCEAN MIST ₹199
  *
  * Coming soon (visible, not buyable):
  * - AURA MIDNIGHT, AURA ZEST COOL, AURA ZESTER, AURA STILL EXOCOOL
@@ -365,6 +366,33 @@ export const seedProducts: Product[] = [
     imageAlt: "AURA EXOMYST, a mysterious woody eau de parfum with warmth and quiet sophistication.",
     accent: "#5A4A3C",
     ingredients: ingredients("warm spice, incense, amber, and sandalwood"),
+    safety: SAFETY_COPY,
+  },
+  {
+    id: "aura-ocean-mist",
+    slug: "aura-ocean-mist",
+    position: 12,
+    name: "AURA OCEAN MIST",
+    epithet: "OCEAN MIST",
+    tagline: "The essence of the endless blue.",
+    description:
+      "Inspired by the refreshing atmosphere of the open sea. Ocean Mist captures a cool ocean breeze, clean blue waters, and the peaceful luxury of a seaside escape — freshness at the centre, with a soft floral heart and a warm, subtly sweet finish. Unlike a strongly citrusy or heavily floral perfume, its sweetness complements the aquatic character rather than competing with it.",
+    story:
+      "Aquatic Luxury Collection. Fragrance personality: Aquatic · Fresh · Cool · Elegant · Sweet · Luxurious · Sophisticated. The feeling of standing beside a beautiful blue ocean, with cool sea air, a peaceful atmosphere, and a touch of understated luxury. Where freshness meets the endless blue.",
+    families: ["Aquatic", "Fresh", "Cool", "Elegant", "Luxurious"],
+    notes: {
+      top: ["Sea breeze", "Cool aquatic accord", "Bergamot mist"],
+      heart: ["White florals", "Sea jasmine", "Soft marine bloom"],
+      base: ["Warm musk", "Driftwood", "Subtle amber sweet"],
+    },
+    sizes: [size("AURA-OCEAN-MIST-10", 199, 26, false, confirmed)],
+    active: true,
+    safetyChecked: true,
+    comingSoon: false,
+    image: "/products/aura-ocean-mist.jpg",
+    imageAlt: "AURA OCEAN MIST, an aquatic blue eau de parfum with sea glass, white florals, and soft mist.",
+    accent: "#3A6B8C",
+    ingredients: ingredients("aquatic accords, sea jasmine, white florals, musk, and driftwood"),
     safety: SAFETY_COPY,
   },
 ];
