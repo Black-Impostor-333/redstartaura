@@ -56,7 +56,14 @@ function normalizeProduct(product: Product): Product {
 }
 
 /** Seed ids whose listing copy/price should refresh from the catalogue seed. */
-const SEED_SYNC_IDS = new Set(["aura-zest", "aura-bloom", "aura-still", "aura-mystique", "aura-exomyst"]);
+const SEED_SYNC_IDS = new Set([
+  "aura-zest",
+  "aura-bloom",
+  "aura-still",
+  "aura-mystique",
+  "aura-exomyst",
+  "aura-ocean-mist",
+]);
 
 /** Keep existing catalogue rows, and add any new seed fragrances that are missing. */
 function mergeProducts(stored: Product[] | undefined): Product[] {

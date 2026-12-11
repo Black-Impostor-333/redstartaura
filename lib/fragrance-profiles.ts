@@ -89,6 +89,19 @@ export const fragranceProfiles: readonly FragranceProfile[] = [
     personality: "Your personality: Mysterious, woody, elegant and sophisticated.",
     spray: "One spray of Exomyst is enough to get you thinking: how is that smell coming?",
   },
+  {
+    slug: "aura-ocean-mist",
+    index: "06. AURA OCEAN MIST",
+    notes: "AQUATIC · FRESH · COOL · ELEGANT · LUXURIOUS",
+    tagline: "THE ESSENCE OF THE ENDLESS BLUE.",
+    paragraphs: [
+      "Inspired by the refreshing atmosphere of the open sea. OCEAN MIST opens with a cool aquatic impression that evokes the sea breeze, moves into a delicate floral heart that adds softness and elegance, and finishes warm, subtly sweet and sophisticated.",
+      "Unlike a strongly citrusy or heavily floral perfume, it keeps ocean-inspired freshness at the centre of its identity. Its sweetness complements the freshness rather than competing with it — the feeling of standing beside a beautiful blue ocean, with cool sea air and understated luxury.",
+    ],
+    love: "You'll love OCEAN MIST if you enjoy: Aquatic freshness, cool sea-breeze fragrances, soft florals and peaceful luxury by the water.",
+    personality: "Your personality: Aquatic, fresh, cool, elegant, sweet, luxurious and sophisticated.",
+    spray: "One spray of Ocean Mist is enough to bring the endless blue close to the skin.",
+  },
 ];
 
 export function fragranceProfile(slug: string) {

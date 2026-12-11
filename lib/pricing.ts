@@ -79,4 +79,6 @@ export const FAMILY_ORDER = [
   "Cool",
   "Night",
   "Mysterious",
+  "Aquatic",
+  "Luxurious",
 ];
