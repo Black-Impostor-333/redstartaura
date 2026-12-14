@@ -94,6 +94,8 @@ export type OrderItem = {
   qty: number;
   unitPriceInr: number;
   priceIsPlaceholder: boolean;
+  /** Square sleek-finish 10 ml packaging upgrade (+₹29). */
+  premiumBottle?: boolean;
 };
 
 export type TimelineEvent = {
@@ -205,6 +207,8 @@ export type CartLine = {
   productId: string;
   sizeId: string;
   qty: number;
+  /** Square sleek-finish 10 ml packaging upgrade (+₹29). */
+  premiumBottle?: boolean;
 };
 
 export type ShippingPlan = "Express" | "Surface";

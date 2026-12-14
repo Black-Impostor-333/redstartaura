@@ -10,6 +10,7 @@ import { formatInr } from "@/lib/format";
 import { INDIAN_STATES, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, isIndianMobile, normalizePhone } from "@/lib/india";
 import { applyDiscount } from "@/lib/pricing";
 import { REMEMBERED_CODE, REMEMBERED_REPEAT_MESSAGE, rememberedStillDiscount } from "@/lib/remembered";
+import { cartLineKey, lineUnitPrice } from "@/lib/premium-bottle";
 import type { CartLine, Order, Serviceability, ShippingPlan } from "@/lib/types";
 
 type Fields = Record<string, string>;
@@ -73,7 +74,7 @@ export function CheckoutView() {
       .filter((row): row is NonNullable<typeof row> => Boolean(row));
   }, [lines, shop.products]);
 
-  const subtotal = rows.reduce((sum, row) => sum + row.size.priceInr * row.line.qty, 0);
+  const subtotal = rows.reduce((sum, row) => sum + lineUnitPrice(row.size.priceInr, row.line.premiumBottle) * row.line.qty, 0);
   const units = rows.reduce((sum, row) => sum + row.line.qty, 0);
   const discountQuote = applyDiscount(
     subtotal,
@@ -82,7 +83,14 @@ export function CheckoutView() {
   );
   const rememberedRepeat = code.trim().toUpperCase() === REMEMBERED_CODE && rememberedUsed;
   const stillQuote = rememberedRepeat
-    ? rememberedStillDiscount(rows.map((row) => ({ productId: row.product.id, slug: row.product.slug, qty: row.line.qty, unitPriceInr: row.size.priceInr })))
+    ? rememberedStillDiscount(
+        rows.map((row) => ({
+          productId: row.product.id,
+          slug: row.product.slug,
+          qty: row.line.qty,
+          unitPriceInr: lineUnitPrice(row.size.priceInr, row.line.premiumBottle),
+        })),
+      )
     : null;
   const discount = stillQuote ? stillQuote.discount : discountQuote.discount;
   const typedCode = code.trim();
@@ -224,7 +232,12 @@ export function CheckoutView() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: rows.map((row) => ({ productId: row.line.productId, sizeId: row.line.sizeId, qty: row.line.qty })),
+          items: rows.map((row) => ({
+            productId: row.line.productId,
+            sizeId: row.line.sizeId,
+            qty: row.line.qty,
+            premiumBottle: Boolean(row.line.premiumBottle),
+          })),
           address: { ...form, country: "IN" },
           discountCode: code,
           shippingMode: delivery.shippingMode || shippingPlan,
@@ -406,14 +419,18 @@ export function CheckoutView() {
       <aside className="h-fit border border-line bg-paper p-6">
         <h2 className="font-serif text-3xl">Order</h2>
         <ul className="mt-4 space-y-3 text-sm">
-          {rows.map(({ line, product, size }) => (
-            <li key={`${line.productId}-${line.sizeId}`} className="flex justify-between gap-4">
-              <span>
-                {product.name} · {size.label} × {line.qty}
-              </span>
-              <span className="tabular-nums">{formatInr(size.priceInr * line.qty)}</span>
-            </li>
-          ))}
+          {rows.map(({ line, product, size }) => {
+            const unit = lineUnitPrice(size.priceInr, line.premiumBottle);
+            return (
+              <li key={cartLineKey(line)} className="flex justify-between gap-4">
+                <span>
+                  {product.name} · {size.label}
+                  {line.premiumBottle ? " · Premium bottle" : ""} × {line.qty}
+                </span>
+                <span className="tabular-nums">{formatInr(unit * line.qty)}</span>
+              </li>
+            );
+          })}
         </ul>
         <p className="mt-4 flex justify-between border-t border-line pt-4 text-sm">
           <span>Subtotal</span>

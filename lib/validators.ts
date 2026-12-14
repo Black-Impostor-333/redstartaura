@@ -32,6 +32,7 @@ export const cartItemSchema = z.object({
   productId: z.string().trim().min(1).max(80),
   sizeId: z.string().trim().min(1).max(40),
   qty: z.number().int().min(1, "Quantity must be at least 1").max(5, "Five bottles is the limit per size"),
+  premiumBottle: z.boolean().optional().default(false),
 });
 
 export const checkoutSchema = z.object({

@@ -6,6 +6,7 @@ import { applyDiscount, withHouseOffers } from "@/lib/pricing";
 import { REMEMBERED_CODE, hasPaidRemembered, rememberedStillDiscount, type RememberedBuyer } from "@/lib/remembered";
 import { isIndianMobile, normalizeEmail, normalizePhone, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, PINCODE_UNSERVICEABLE_MESSAGE } from "@/lib/india";
 import { makeOrderId } from "@/lib/format";
+import { cartLineKey, lineUnitPrice, sizeLabelWithPremium } from "@/lib/premium-bottle";
 import { ShopError } from "@/lib/server/errors";
 import { isAdminEmail, isLive, paymentsMode, shippingMode } from "@/lib/server/mode";
 import { readState, updateState, type AppState } from "@/lib/server/persist";
@@ -28,9 +29,11 @@ import type {
 
 const PACKAGING = ["pkg-bottle-10", "pkg-cap-10", "pkg-carton-10", "pkg-tissue"];
 
+type QuoteItem = { productId: string; sizeId: string; qty: number; premiumBottle?: boolean };
+
 function quoteFrom(
   state: AppState,
-  items: { productId: string; sizeId: string; qty: number }[],
+  items: QuoteItem[],
   code: string | undefined,
   shippingInr: number,
   buyer?: RememberedBuyer,
@@ -42,16 +45,18 @@ function quoteFrom(
     const size = product.sizes.find((entry) => entry.id === item.sizeId && entry.active);
     if (!size) throw new ShopError(`${product.name} is not available in that size.`);
     if (item.qty > size.stock) throw new ShopError(`${product.name} has ${size.stock} left.`);
+    const premiumBottle = Boolean(item.premiumBottle);
     lines.push({
       productId: product.id,
       slug: product.slug,
       name: product.name,
       sizeId: size.id,
-      sizeLabel: size.label,
+      sizeLabel: sizeLabelWithPremium(size.label, premiumBottle),
       sku: size.sku,
       qty: item.qty,
-      unitPriceInr: size.priceInr,
+      unitPriceInr: lineUnitPrice(size.priceInr, premiumBottle),
       priceIsPlaceholder: size.priceIsPlaceholder,
+      premiumBottle: premiumBottle || undefined,
     });
   }
   const subtotal = lines.reduce((sum, line) => sum + line.unitPriceInr * line.qty, 0);
@@ -283,7 +288,7 @@ function signaturesMatch(expected: string, given: string) {
 }
 
 export async function createCheckout(input: {
-  items: { productId: string; sizeId: string; qty: number }[];
+  items: QuoteItem[];
   address: CheckoutSession["address"];
   discountCode?: string;
   shippingMode?: ShippingPlan;
@@ -439,8 +444,11 @@ function pendingCheckoutMatches(
   if (session.total !== priced.total || (session.discountCode || "") !== (priced.discountCode || "")) return false;
   if ((session.shippingMode || "Surface") !== (shippingMode || "Surface")) return false;
   if (addressKey(session.address) !== addressKey(input.address)) return false;
-  const key = (items: { productId: string; sizeId: string; qty: number }[]) =>
-    items.map((item) => `${item.productId}:${item.sizeId}:${item.qty}`).sort().join("|");
+  const key = (items: { productId: string; sizeId: string; qty: number; premiumBottle?: boolean }[]) =>
+    items
+      .map((item) => `${cartLineKey(item)}:${item.qty}`)
+      .sort()
+      .join("|");
   return key(session.items) === key(priced.lines);
 }
 
@@ -665,7 +673,12 @@ export async function verifyCheckout(input: {
     if (!current || current.status === "paid") return;
     const repriced = quoteFrom(
       state,
-      current.items.map((item) => ({ productId: item.productId, sizeId: item.sizeId, qty: item.qty })),
+      current.items.map((item) => ({
+        productId: item.productId,
+        sizeId: item.sizeId,
+        qty: item.qty,
+        premiumBottle: item.premiumBottle,
+      })),
       current.discountCode,
       current.shipping,
       { userId: input.userId || current.userId, email: current.address.email, phone: current.address.phone },

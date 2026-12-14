@@ -58,7 +58,14 @@ function Confirmation() {
           if (data.paid && data.order) {
             setOrder(data.order);
             sessionStorage.setItem("aura.lastOrder", JSON.stringify(data.order));
-            clearPurchased.current(data.order.items.map((item) => ({ productId: item.productId, sizeId: item.sizeId, qty: item.qty })));
+            clearPurchased.current(
+              data.order.items.map((item) => ({
+                productId: item.productId,
+                sizeId: item.sizeId,
+                qty: item.qty,
+                premiumBottle: item.premiumBottle,
+              })),
+            );
             return;
           }
           setProblem(unpaidCopy(data.status || status));

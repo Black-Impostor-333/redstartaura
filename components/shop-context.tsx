@@ -3,9 +3,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { friendlyAuthError, firebaseAuthCode } from "@/lib/auth-errors";
+import { cartLineKey } from "@/lib/premium-bottle";
 import type { CartLine, PublicCatalog, SessionUser } from "@/lib/types";
 
-const CART_KEY = "aura.cart.v1";
+const CART_KEY = "aura.cart.v2";
 
 type ShopValue = PublicCatalog & {
   authReady: boolean;
@@ -20,8 +21,8 @@ type ShopValue = PublicCatalog & {
   signOut: () => Promise<void>;
   authFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
   addToCart: (line: CartLine, name: string) => void;
-  setQty: (productId: string, sizeId: string, qty: number) => void;
-  removeLine: (productId: string, sizeId: string) => void;
+  setQty: (line: Pick<CartLine, "productId" | "sizeId" | "premiumBottle">, qty: number) => void;
+  removeLine: (line: Pick<CartLine, "productId" | "sizeId" | "premiumBottle">) => void;
   clearPurchased: (lines: CartLine[]) => void;
 };
 
@@ -29,9 +30,17 @@ const ShopContext = createContext<ShopValue | null>(null);
 
 function readCart(): CartLine[] {
   try {
-    const parsed = JSON.parse(localStorage.getItem(CART_KEY) || "[]") as CartLine[];
+    const raw = localStorage.getItem(CART_KEY) || localStorage.getItem("aura.cart.v1") || "[]";
+    const parsed = JSON.parse(raw) as CartLine[];
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((line) => line && typeof line.productId === "string" && typeof line.sizeId === "string" && line.qty > 0 && line.qty <= 5);
+    return parsed
+      .filter((line) => line && typeof line.productId === "string" && typeof line.sizeId === "string" && line.qty > 0 && line.qty <= 5)
+      .map((line) => ({
+        productId: line.productId,
+        sizeId: line.sizeId,
+        qty: line.qty,
+        premiumBottle: Boolean(line.premiumBottle) || undefined,
+      }));
   } catch {
     return [];
   }
@@ -217,23 +226,24 @@ export function Providers({ initial, children }: { initial: PublicCatalog; child
         setAuthReady(true);
       },
       addToCart(line, name) {
+        const incoming = { ...line, premiumBottle: Boolean(line.premiumBottle) || undefined };
         setCart((current) => {
-          const index = current.findIndex((item) => item.productId === line.productId && item.sizeId === line.sizeId);
-          if (index < 0) return [...current, line];
+          const index = current.findIndex((item) => cartLineKey(item) === cartLineKey(incoming));
+          if (index < 0) return [...current, incoming];
           const next = [...current];
-          next[index] = { ...next[index], qty: Math.min(5, next[index].qty + line.qty) };
+          next[index] = { ...next[index], qty: Math.min(5, next[index].qty + incoming.qty) };
           return next;
         });
         toast.success("Added to the bag", { description: name });
       },
-      setQty(productId, sizeId, qty) {
-        setCart((current) => current.map((line) => (line.productId === productId && line.sizeId === sizeId ? { ...line, qty } : line)));
+      setQty(target, qty) {
+        setCart((current) => current.map((line) => (cartLineKey(line) === cartLineKey(target) ? { ...line, qty } : line)));
       },
-      removeLine(productId, sizeId) {
-        setCart((current) => current.filter((line) => !(line.productId === productId && line.sizeId === sizeId)));
+      removeLine(target) {
+        setCart((current) => current.filter((line) => cartLineKey(line) !== cartLineKey(target)));
       },
       clearPurchased(lines) {
-        setCart((current) => current.filter((line) => !lines.some((bought) => bought.productId === line.productId && bought.sizeId === line.sizeId)));
+        setCart((current) => current.filter((line) => !lines.some((bought) => cartLineKey(bought) === cartLineKey(line))));
       },
     }),
     [adoptSession, authError, authFetch, authReady, cart, initial, profileReady, refreshUser, retryAuth, user],

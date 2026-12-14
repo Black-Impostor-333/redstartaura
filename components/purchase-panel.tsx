@@ -7,6 +7,7 @@ import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
 import { PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN } from "@/lib/india";
 import { activeSizes } from "@/lib/pricing";
+import { PREMIUM_BOTTLE_DETAIL, PREMIUM_BOTTLE_INR, PREMIUM_BOTTLE_LABEL, lineUnitPrice } from "@/lib/premium-bottle";
 import type { PublicProduct, Serviceability } from "@/lib/types";
 
 export function PurchasePanel({ product }: { product: PublicProduct }) {
@@ -15,10 +16,12 @@ export function PurchasePanel({ product }: { product: PublicProduct }) {
   const router = useRouter();
   const [sizeId, setSizeId] = useState(sizes[0]?.id ?? "");
   const [qty, setQty] = useState(1);
+  const [premiumBottle, setPremiumBottle] = useState(false);
   const [pincode, setPincode] = useState("");
   const [service, setService] = useState<Serviceability | null>(null);
   const [checking, setChecking] = useState(false);
   const size = useMemo(() => sizes.find((entry) => entry.id === sizeId) ?? sizes[0], [sizeId, sizes]);
+  const unitPrice = size ? lineUnitPrice(size.priceInr, premiumBottle) : 0;
 
   if (!size) return <p>This bottle is not available.</p>;
   const soldOut = size.stock < 1;
@@ -41,7 +44,7 @@ export function PurchasePanel({ product }: { product: PublicProduct }) {
     const response = await fetch("/api/shipping/serviceability", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pincode, units: qty, merchandise: size.priceInr * qty }),
+      body: JSON.stringify({ pincode, units: qty, merchandise: unitPrice * qty }),
     });
     const data = (await response.json()) as Serviceability & { error?: string };
     setChecking(false);
@@ -52,8 +55,12 @@ export function PurchasePanel({ product }: { product: PublicProduct }) {
     setService(data);
   }
 
+  function cartLine() {
+    return { productId: product.id, sizeId: size.id, qty, premiumBottle: premiumBottle || undefined };
+  }
+
   function buyNow() {
-    sessionStorage.setItem("aura.buynow", JSON.stringify([{ productId: product.id, sizeId: size.id, qty }]));
+    sessionStorage.setItem("aura.buynow", JSON.stringify([cartLine()]));
     router.push("/checkout?mode=now");
   }
 
@@ -61,7 +68,12 @@ export function PurchasePanel({ product }: { product: PublicProduct }) {
     <div className="space-y-6">
       <div>
         <p className="text-sm text-muted">{size.label} · Eau de Parfum</p>
-        <p className="mt-2 font-serif text-4xl tabular-nums">{formatInr(size.priceInr)}</p>
+        <p className="mt-2 font-serif text-4xl tabular-nums">{formatInr(unitPrice)}</p>
+        {premiumBottle ? (
+          <p className="mt-2 text-sm text-muted">
+            Includes {formatInr(PREMIUM_BOTTLE_INR)} for the {PREMIUM_BOTTLE_LABEL.toLowerCase()}.
+          </p>
+        ) : null}
         {size.priceIsPlaceholder ? <p className="mt-2 text-sm text-gold">This price is a placeholder until it is confirmed.</p> : null}
         <p className="mt-2 text-sm text-muted">{soldOut ? "Currently unavailable" : `${size.stock} in the atelier`}</p>
       </div>
@@ -81,6 +93,21 @@ export function PurchasePanel({ product }: { product: PublicProduct }) {
           ))}
         </div>
       ) : null}
+      <label className="flex cursor-pointer items-start gap-3 border border-line bg-paper px-4 py-3">
+        <input
+          type="checkbox"
+          className="mt-1 h-4 w-4 accent-navy"
+          checked={premiumBottle}
+          disabled={soldOut}
+          onChange={(event) => setPremiumBottle(event.target.checked)}
+        />
+        <span>
+          <span className="block text-[11px] uppercase tracking-[0.18em]">{PREMIUM_BOTTLE_LABEL}</span>
+          <span className="mt-1 block text-sm text-muted">
+            {PREMIUM_BOTTLE_DETAIL}. Adds {formatInr(PREMIUM_BOTTLE_INR)}.
+          </span>
+        </span>
+      </label>
       <div className="flex items-center gap-3">
         <label htmlFor="qty" className="text-[11px] uppercase tracking-[0.18em] text-muted">
           Qty
@@ -97,11 +124,7 @@ export function PurchasePanel({ product }: { product: PublicProduct }) {
         />
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button
-          className="flex-1"
-          disabled={soldOut}
-          onClick={() => shop.addToCart({ productId: product.id, sizeId: size.id, qty }, product.name)}
-        >
+        <Button className="flex-1" disabled={soldOut} onClick={() => shop.addToCart(cartLine(), product.name)}>
           Add to bag
         </Button>
         <Button variant="line" className="flex-1" disabled={soldOut} onClick={buyNow}>
