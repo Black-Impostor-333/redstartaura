@@ -26,12 +26,12 @@ export const discoverClosing = ["Find your fragrance. Make your presence unforge
 export const fragranceProfiles: readonly FragranceProfile[] = [
   {
     slug: "aura-zest",
-    index: "01. AURA ZEST",
+    index: "01. AURA ZEST, CLASSIC EDITION",
     notes: "FRESH · CITRUS · AROMATIC",
     tagline: "ENERGISE YOUR PRESENCE.",
     paragraphs: [
       "Imagine the refreshing feeling of stepping into a beautiful garden on a bright morning. ZEST opens with lively, lemony freshness, followed by soothing aromatic lavender and a smooth, warm sandalwood finish.",
-      "It smells crisp, refreshing, energetic and effortlessly clean. Perfect for someone who loves fresh fragrances that make them feel awake, confident and refreshed.",
+      "It smells crisp, refreshing, energetic and effortlessly clean. Perfect for someone who loves fresh fragrances that make them feel awake, confident and refreshed. This is the Classic Edition — the Enhanced Edition is coming soon.",
     ],
     love: "You'll love ZEST if you enjoy: Fresh citrus, clean aromatic scents and refreshing everyday fragrances.",
     personality: "Your personality: Energetic, vibrant and refreshing.",
@@ -101,6 +101,71 @@ export const fragranceProfiles: readonly FragranceProfile[] = [
     love: "You'll love OCEAN MIST if you enjoy: Aquatic freshness, cool sea-breeze fragrances, soft florals and peaceful luxury by the water.",
     personality: "Your personality: Aquatic, fresh, cool, elegant, sweet, luxurious and sophisticated.",
     spray: "One spray of Ocean Mist is enough to bring the endless blue close to the skin.",
+  },
+  {
+    slug: "aura-zest-ice",
+    index: "07. AURA ZEST ICE",
+    notes: "COOL · MINTY · AROMATIC",
+    tagline: "FEEL THE FRESHNESS.",
+    paragraphs: [
+      "A cooler take on ZEST that brings to mind crisp, refreshing air with a clean herbal feel. Icy freshness and green aromatics open the way to a smooth woody finish.",
+      "It is for someone who wants Zest chilled — minty, aromatic, and composed for open air.",
+    ],
+    love: "You'll love ZEST ICE if you enjoy: Cool minty freshness, green aromatics and crisp everyday fragrances.",
+    personality: "Your personality: Cool, minty and aromatic.",
+    spray: "One spray of Zest Ice is enough to feel the freshness.",
+  },
+  {
+    slug: "aura-ylang-mystique",
+    index: "08. AURA YLANG MYSTIQUE",
+    notes: "EXOTIC · FLORAL · CREAMY",
+    tagline: "AN EXOTIC EXPRESSION OF ELEGANCE.",
+    paragraphs: [
+      "A richer, more expressive floral fragrance with Ylang Ylang as its signature. Rich florals meet creamy sweetness and elegant warmth.",
+      "It is for someone who wants Mystique spoken through ylang — exotic, floral and creamy.",
+    ],
+    love: "You'll love YLANG MYSTIQUE if you enjoy: Ylang ylang, rich florals, creamy sweetness and elegant warmth.",
+    personality: "Your personality: Exotic, floral and creamy.",
+    spray: "One spray of Ylang Mystique is enough for an exotic expression of elegance.",
+  },
+  {
+    slug: "aura-herbal-noir",
+    index: "09. AURA HERBAL NOIR",
+    notes: "HERBAL · WOODY · REFINED",
+    tagline: "THE ART OF QUIET SOPHISTICATION.",
+    paragraphs: [
+      "A sophisticated aromatic fragrance built on green herbal freshness and a deeper woody character. Green, aromatic, warm and understated.",
+      "It is for someone who prefers quiet sophistication over loud projection.",
+    ],
+    love: "You'll love HERBAL NOIR if you enjoy: Green herbal freshness, woody depth and refined aromatic fragrances.",
+    personality: "Your personality: Herbal, woody and refined.",
+    spray: "One spray of Herbal Noir is enough for the art of quiet sophistication.",
+  },
+  {
+    slug: "aura-zest-enhanced",
+    index: "10. AURA ZEST, ENHANCED EDITION",
+    notes: "FRESH · CITRUS · HERBAL · COOL",
+    tagline: "FRESHNESS, REDEFINED.",
+    paragraphs: [
+      "A bright, refreshing fragrance with a greener, more aromatic personality. Its crisp character comes with a cooler herbal touch and a smooth woody finish.",
+      "The original ZEST stays on as the Classic Edition. This Enhanced Edition redefines the freshness without replacing what came before.",
+    ],
+    love: "You'll love ZEST Enhanced if you enjoy: Greener citrus, cooler herbs and a smooth woody finish.",
+    personality: "Your personality: Fresh, citrus, herbal and cool.",
+    spray: "One spray of Zest Enhanced is enough for freshness, redefined.",
+  },
+  {
+    slug: "aura-ocean-mist-enhanced",
+    index: "11. AURA OCEAN MIST, ENHANCED EDITION",
+    notes: "AQUATIC · AIRY · COOL · LUXURIOUS",
+    tagline: "THE ESSENCE OF THE ENDLESS BLUE.",
+    paragraphs: [
+      "A refreshing aquatic fragrance inspired by the open sea. Cool marine freshness meets an elegant floral heart and a softly sweet, warm finish.",
+      "It feels breezy, clean and quietly luxurious — an Enhanced Edition beside the Ocean Mist already in the shop.",
+    ],
+    love: "You'll love OCEAN MIST Enhanced if you enjoy: Cool marine freshness, airy florals and quietly luxurious aquatic scents.",
+    personality: "Your personality: Aquatic, airy, cool and luxurious.",
+    spray: "One spray of Ocean Mist Enhanced is enough for the essence of the endless blue.",
   },
 ];
 

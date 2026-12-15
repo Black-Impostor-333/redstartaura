@@ -6,7 +6,7 @@ import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/ty
  *
  * Confirmed 10 ml prices, listed in the shop:
  * - AURA BLOOM ₹99
- * - AURA ZEST ₹119
+ * - AURA ZEST, Classic Edition ₹119
  * - AURA STILL ₹169
  * - AURA MYSTIQUE ₹179
  * - AURA EXOMYST ₹179
@@ -14,6 +14,8 @@ import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/ty
  *
  * Coming soon (visible, not buyable):
  * - AURA MIDNIGHT, AURA ZEST COOL, AURA ZESTER, AURA STILL EXOCOOL
+ * - AURA ZEST ICE, AURA YLANG MYSTIQUE, AURA HERBAL NOIR
+ * - AURA ZEST Enhanced Edition, AURA OCEAN MIST Enhanced Edition
  *
  * Unlisted until Reyansh enables them from the admin, after a safety check:
  * - AURA STILL FRESH, AURA LUXE, AURA STILL DARK
@@ -57,13 +59,13 @@ export const seedProducts: Product[] = [
     id: "aura-zest",
     slug: "aura-zest",
     position: 0,
-    name: "AURA ZEST",
-    epithet: "ZEST",
+    name: "AURA ZEST, Classic Edition",
+    epithet: "ZEST · CLASSIC",
     tagline: "Bright, cut clean.",
     description:
       "A sharp citrus worn close to the skin. Bergamot and lemon zest open it, basil and green tea keep it from turning sweet, and a pale musk leaves the impression of pressed linen.",
     story:
-      "Zest is the daytime bottle. Fresh without being loud, and small enough to live in a jacket pocket.",
+      "The Classic Edition of Zest — the daytime bottle. Fresh without being loud, and small enough to live in a jacket pocket. The Enhanced Edition is coming soon.",
     families: ["Fresh", "Citrus", "Aromatic"],
     notes: {
       top: ["Bergamot", "Lemon zest", "Mandarin"],
@@ -378,7 +380,7 @@ export const seedProducts: Product[] = [
     description:
       "Inspired by the refreshing atmosphere of the open sea. Ocean Mist captures a cool ocean breeze, clean blue waters, and the peaceful luxury of a seaside escape — freshness at the centre, with a soft floral heart and a warm, subtly sweet finish. Unlike a strongly citrusy or heavily floral perfume, its sweetness complements the aquatic character rather than competing with it.",
     story:
-      "Aquatic Luxury Collection. Fragrance personality: Aquatic · Fresh · Cool · Elegant · Sweet · Luxurious · Sophisticated. The feeling of standing beside a beautiful blue ocean, with cool sea air, a peaceful atmosphere, and a touch of understated luxury. Where freshness meets the endless blue.",
+      "Aquatic Luxury Collection. Fragrance personality: Aquatic · Fresh · Cool · Elegant · Sweet · Luxurious · Sophisticated. The feeling of standing beside a beautiful blue ocean, with cool sea air, a peaceful atmosphere, and a touch of understated luxury. Where freshness meets the endless blue. An Enhanced Edition with its own description is coming soon.",
     families: ["Aquatic", "Fresh", "Cool", "Elegant", "Luxurious"],
     notes: {
       top: ["Sea breeze", "Cool aquatic accord", "Bergamot mist"],
@@ -393,6 +395,136 @@ export const seedProducts: Product[] = [
     imageAlt: "AURA OCEAN MIST, an aquatic blue eau de parfum with sea glass, white florals, and soft mist.",
     accent: "#3A6B8C",
     ingredients: ingredients("aquatic accords, sea jasmine, white florals, musk, and driftwood"),
+    safety: SAFETY_COPY,
+  },
+  {
+    id: "aura-zest-ice",
+    slug: "aura-zest-ice",
+    position: 13,
+    name: "AURA ZEST ICE",
+    epithet: "ZEST ICE",
+    tagline: "Feel the freshness.",
+    description:
+      "A cooler take on ZEST that brings to mind crisp, refreshing air with a clean herbal feel. It has icy freshness, green aromatics and a smooth woody finish.",
+    story: "Coming soon. Cool · Minty · Aromatic. FEEL THE FRESHNESS.",
+    families: ["Cool", "Minty", "Aromatic", "Fresh"],
+    notes: {
+      top: ["Icy freshness", "Mint", "Bergamot"],
+      heart: ["Green aromatics", "Herbal cool"],
+      base: ["Smooth woods", "Clean musk"],
+    },
+    sizes: [size("AURA-ZEST-ICE-10", 150, 0, true, placeholderNote)],
+    active: false,
+    safetyChecked: false,
+    comingSoon: true,
+    image: "/products/aura-zest.jpg",
+    imageAlt: "AURA ZEST ICE, a coming-soon cool minty aromatic eau de parfum tease.",
+    accent: "#7BB3B8",
+    ingredients: ingredients("mint, green aromatics, and smooth woods"),
+    safety: SAFETY_COPY,
+  },
+  {
+    id: "aura-ylang-mystique",
+    slug: "aura-ylang-mystique",
+    position: 14,
+    name: "AURA YLANG MYSTIQUE",
+    epithet: "YLANG MYSTIQUE",
+    tagline: "An exotic expression of elegance.",
+    description:
+      "A richer, more expressive floral fragrance with Ylang Ylang as its signature. It has rich florals, creamy sweetness and elegant warmth.",
+    story: "Coming soon. Exotic · Floral · Creamy. AN EXOTIC EXPRESSION OF ELEGANCE.",
+    families: ["Exotic", "Floral", "Creamy", "Elegant"],
+    notes: {
+      top: ["Ylang ylang", "Warm florals"],
+      heart: ["Creamy sweetness", "Rich florals"],
+      base: ["Elegant warmth", "Soft musk"],
+    },
+    sizes: [size("AURA-YLANG-MYSTIQUE-10", 150, 0, true, placeholderNote)],
+    active: false,
+    safetyChecked: false,
+    comingSoon: true,
+    image: "/products/aura-mystique.jpg",
+    imageAlt: "AURA YLANG MYSTIQUE, a coming-soon exotic floral eau de parfum tease.",
+    accent: "#B07A8A",
+    ingredients: ingredients("ylang ylang, rich florals, and creamy warmth"),
+    safety: SAFETY_COPY,
+  },
+  {
+    id: "aura-herbal-noir",
+    slug: "aura-herbal-noir",
+    position: 15,
+    name: "AURA HERBAL NOIR",
+    epithet: "HERBAL NOIR",
+    tagline: "The art of quiet sophistication.",
+    description:
+      "A sophisticated aromatic fragrance built on green herbal freshness and a deeper woody character. It's green, aromatic, warm and understated.",
+    story: "Coming soon. Herbal · Woody · Refined. THE ART OF QUIET SOPHISTICATION.",
+    families: ["Herbal", "Woody", "Refined", "Aromatic"],
+    notes: {
+      top: ["Green herbal freshness", "Aromatic herbs"],
+      heart: ["Warm woods", "Soft spice"],
+      base: ["Deep woods", "Quiet musk"],
+    },
+    sizes: [size("AURA-HERBAL-NOIR-10", 150, 0, true, placeholderNote)],
+    active: false,
+    safetyChecked: false,
+    comingSoon: true,
+    image: "/products/aura-still-dark.jpg",
+    imageAlt: "AURA HERBAL NOIR, a coming-soon herbal woody eau de parfum tease.",
+    accent: "#3F4A3C",
+    ingredients: ingredients("green herbs, aromatic woods, and quiet musk"),
+    safety: SAFETY_COPY,
+  },
+  {
+    id: "aura-zest-enhanced",
+    slug: "aura-zest-enhanced",
+    position: 16,
+    name: "AURA ZEST, Enhanced Edition",
+    epithet: "ZEST · ENHANCED",
+    tagline: "Freshness, redefined.",
+    description:
+      "A bright, refreshing fragrance with a greener, more aromatic personality. Its crisp character comes with a cooler herbal touch and a smooth woody finish. The original ZEST stays on as the Classic Edition.",
+    story: "Coming soon. Fresh · Citrus · Herbal · Cool. FRESHNESS, REDEFINED. The Classic Edition remains listed.",
+    families: ["Fresh", "Citrus", "Herbal", "Cool"],
+    notes: {
+      top: ["Bright citrus", "Cool herbal"],
+      heart: ["Green aromatics", "Crisp herbs"],
+      base: ["Smooth woods", "Clean musk"],
+    },
+    sizes: [size("AURA-ZEST-ENHANCED-10", 150, 0, true, placeholderNote)],
+    active: false,
+    safetyChecked: false,
+    comingSoon: true,
+    image: "/products/aura-zest.jpg",
+    imageAlt: "AURA ZEST Enhanced Edition, a coming-soon greener aromatic citrus eau de parfum tease.",
+    accent: "#A8B86A",
+    ingredients: ingredients("bright citrus, cooler herbs, and smooth woods"),
+    safety: SAFETY_COPY,
+  },
+  {
+    id: "aura-ocean-mist-enhanced",
+    slug: "aura-ocean-mist-enhanced",
+    position: 17,
+    name: "AURA OCEAN MIST, Enhanced Edition",
+    epithet: "OCEAN MIST · ENHANCED",
+    tagline: "The essence of the endless blue.",
+    description:
+      "A refreshing aquatic fragrance inspired by the open sea. Cool marine freshness meets an elegant floral heart and a softly sweet, warm finish, so it feels breezy, clean and quietly luxurious.",
+    story: "Coming soon. Aquatic · Airy · Cool · Luxurious. THE ESSENCE OF THE ENDLESS BLUE. The listed Ocean Mist keeps its earlier description.",
+    families: ["Aquatic", "Airy", "Cool", "Luxurious"],
+    notes: {
+      top: ["Cool marine freshness", "Sea air"],
+      heart: ["Elegant florals", "Soft marine bloom"],
+      base: ["Softly sweet warmth", "Clean musk"],
+    },
+    sizes: [size("AURA-OCEAN-MIST-ENHANCED-10", 150, 0, true, placeholderNote)],
+    active: false,
+    safetyChecked: false,
+    comingSoon: true,
+    image: "/products/aura-ocean-mist.jpg",
+    imageAlt: "AURA OCEAN MIST Enhanced Edition, a coming-soon breezy aquatic eau de parfum tease.",
+    accent: "#4A7FA3",
+    ingredients: ingredients("marine freshness, elegant florals, and soft warm musk"),
     safety: SAFETY_COPY,
   },
 ];
