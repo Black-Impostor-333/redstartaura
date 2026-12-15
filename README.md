@@ -6,9 +6,9 @@ The shop lists these fragrances:
 
 | Fragrance | 10 ml | Status |
 | --- | --- | --- |
-| AURA BLOOM | ₹99 | Confirmed, listed |
+| AURA BLOOM, Classic Edition | ₹99 | Confirmed, listed |
 | AURA ZEST, Classic Edition | ₹119 | Confirmed, listed |
-| AURA STILL | ₹169 | Confirmed, listed |
+| AURA STILL, Classic Edition | ₹169 | Confirmed, listed |
 | AURA MYSTIQUE | ₹179 | Confirmed, listed |
 | AURA EXOMYST | ₹179 | Confirmed, listed |
 | AURA OCEAN MIST | ₹199 | Confirmed, listed |

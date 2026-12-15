@@ -64,6 +64,7 @@ export function applyDiscount(subtotal: number, discounts: DiscountCode[], rawCo
 }
 
 export const FAMILY_ORDER = [
+  "Classic",
   "Fresh",
   "Citrus",
   "Aromatic",

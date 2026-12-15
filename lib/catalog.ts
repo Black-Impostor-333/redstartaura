@@ -5,9 +5,9 @@ import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/ty
  * Seed catalogue for AURA.
  *
  * Confirmed 10 ml prices, listed in the shop:
- * - AURA BLOOM ₹99
+ * - AURA BLOOM, Classic Edition ₹99
  * - AURA ZEST, Classic Edition ₹119
- * - AURA STILL ₹169
+ * - AURA STILL, Classic Edition ₹169
  * - AURA MYSTIQUE ₹179
  * - AURA EXOMYST ₹179
  * - AURA OCEAN MIST ₹199
@@ -65,8 +65,8 @@ export const seedProducts: Product[] = [
     description:
       "A sharp citrus worn close to the skin. Bergamot and lemon zest open it, basil and green tea keep it from turning sweet, and a pale musk leaves the impression of pressed linen.",
     story:
-      "The Classic Edition of Zest — the daytime bottle. Fresh without being loud, and small enough to live in a jacket pocket. The Enhanced Edition is coming soon.",
-    families: ["Fresh", "Citrus", "Aromatic"],
+      "The Classic Edition of Zest — the daytime bottle. Fresh without being loud, and small enough to live in a jacket pocket. Part of the Classic range with Bloom and Still. The Enhanced Edition is coming soon.",
+    families: ["Fresh", "Citrus", "Aromatic", "Classic"],
     notes: {
       top: ["Bergamot", "Lemon zest", "Mandarin"],
       heart: ["Basil", "Green tea", "Neroli"],
@@ -86,13 +86,13 @@ export const seedProducts: Product[] = [
     id: "aura-bloom",
     slug: "aura-bloom",
     position: 1,
-    name: "AURA BLOOM",
-    epithet: "BLOOM",
+    name: "AURA BLOOM, Classic Edition",
+    epithet: "BLOOM · CLASSIC",
     tagline: "A floral, worn softly.",
     description:
       "Rose and peony, sweetened just enough, held by jasmine and a quiet sandalwood. Bloom is elegant company. It stays in the room a little longer than you do.",
-    story: "Composed for evenings that do not need to announce themselves.",
-    families: ["Sweet", "Floral", "Elegant"],
+    story: "The Classic Edition of Bloom — composed for evenings that do not need to announce themselves. Part of the Classic range with Zest and Still.",
+    families: ["Sweet", "Floral", "Elegant", "Classic"],
     notes: {
       top: ["Pear", "Pink pepper"],
       heart: ["Rose", "Peony", "Jasmine"],
@@ -112,14 +112,14 @@ export const seedProducts: Product[] = [
     id: "aura-still",
     slug: "aura-still",
     position: 2,
-    name: "AURA STILL",
-    epithet: "STILL",
+    name: "AURA STILL, Classic Edition",
+    epithet: "STILL · CLASSIC",
     tagline: "Stay unforgettable.",
     description:
       "White jasmine over cardamom, sandalwood, and a low amber. Still is the house signature: exotic, woody, and composed rather than loud. People notice it after you have left.",
     story:
-      "The navy and gold bottle is the one the house is built around. A 10 ml eau de parfum with a long, quiet trail.",
-    families: ["Exotic", "Woody", "Sophisticated"],
+      "The Classic Edition of Still — the navy and gold bottle the house is built around. A 10 ml eau de parfum with a long, quiet trail. Part of the Classic range with Zest and Bloom.",
+    families: ["Exotic", "Woody", "Sophisticated", "Classic"],
     notes: {
       top: ["Cardamom", "Bergamot", "Saffron"],
       heart: ["Jasmine", "Orange blossom"],

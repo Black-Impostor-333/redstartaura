@@ -16,7 +16,7 @@ export default function StoryPage() {
           AURA began with a practical question Reyansh kept returning to, between classes at Gurukul The School: why should a signature ask for a large bottle before you know if it belongs to you?
         </p>
         <p>
-          The house is built around 10 ml eaux de parfum. Small enough for a pocket. Concentrated enough to be noticed after you leave. Zest for the bright hours, Bloom for the soft ones, Still for the trail that stays.
+          The house is built around 10 ml eaux de parfum. Small enough for a pocket. Concentrated enough to be noticed after you leave. The Classic range — Zest for the bright hours, Bloom for the soft ones, Still for the trail that stays.
         </p>
         <p>
           AURA is a single house. There is no marketplace of other brands here. A fragrance reaches the shop only after it has been safety-checked and still feels like AURA. Still Fresh, Luxe, and Still Dark already have a place in the catalogue. They stay unlisted until they are ready.
