@@ -9,12 +9,11 @@ import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/ty
  * - AURA ZEST, Classic Edition ₹119
  * - AURA STILL, Classic Edition ₹169
  * - AURA MYSTIQUE ₹199
- * - AURA EXOMYST ₹179
+ * - AURA EXOMYST ₹199
  * - AURA OCEAN MIST ₹229
- * - AURA STILL EXOCOOL ₹199
  *
  * Coming soon (visible, not buyable):
- * - AURA MIDNIGHT, AURA ZEST COOL, AURA ZESTER
+ * - AURA MIDNIGHT, AURA ZEST COOL, AURA ZESTER, AURA STILL EXOCOOL
  * - AURA ZEST ICE, AURA YLANG MYSTIQUE, AURA HERBAL NOIR
  * - AURA ZEST Enhanced Edition, AURA OCEAN MIST Enhanced Edition
  *
@@ -326,20 +325,20 @@ export const seedProducts: Product[] = [
     epithet: "STILL EXOCOOL",
     tagline: "Exotic, cooled.",
     description:
-      "Still’s woody-floral signature opened with a cooler breeze — cardamom, jasmine, and sandalwood with a mint-cool finish.",
-    story: "A cooler reading of the house signature — exotic, woody, and cooled.",
+      "Still’s woody-floral signature opened with a cooler breeze — cardamom, jasmine, and sandalwood with a mint-cool finish. Teased now; listed when ready.",
+    story: "Coming soon. A cooler reading of the house signature.",
     families: ["Exotic", "Woody", "Cool"],
     notes: {
       top: ["Cardamom", "Mint", "Bergamot"],
       heart: ["Jasmine", "Orange blossom"],
       base: ["Sandalwood", "Cedar", "Cool musk"],
     },
-    sizes: [size("AURA-STILL-EXOCOOL-10", 199, 24, false, confirmed)],
-    active: true,
-    safetyChecked: true,
-    comingSoon: false,
+    sizes: [size("AURA-STILL-EXOCOOL-10", 150, 0, true, placeholderNote)],
+    active: false,
+    safetyChecked: false,
+    comingSoon: true,
     image: "/products/aura-still.jpg",
-    imageAlt: "AURA STILL EXOCOOL, a cool exotic eau de parfum with cardamom, jasmine, and sandalwood.",
+    imageAlt: "AURA STILL EXOCOOL, a coming-soon cool exotic eau de parfum tease.",
     accent: "#5C7A7A",
     ingredients: ingredients("cardamom, mint, jasmine, and sandalwood"),
     safety: SAFETY_COPY,
@@ -361,7 +360,7 @@ export const seedProducts: Product[] = [
       heart: ["Incense", "Exotic woods"],
       base: ["Amber", "Sandalwood", "Musk"],
     },
-    sizes: [size("AURA-EXOMYST-10", 179, 24, false, confirmed)],
+    sizes: [size("AURA-EXOMYST-10", 199, 24, false, confirmed)],
     active: true,
     safetyChecked: true,
     comingSoon: false,
