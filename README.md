@@ -9,11 +9,12 @@ The shop lists these fragrances:
 | AURA BLOOM, Classic Edition | ₹99 | Confirmed, listed |
 | AURA ZEST, Classic Edition | ₹119 | Confirmed, listed |
 | AURA STILL, Classic Edition | ₹169 | Confirmed, listed |
-| AURA MYSTIQUE | ₹179 | Confirmed, listed |
+| AURA MYSTIQUE | ₹199 | Confirmed, listed |
 | AURA EXOMYST | ₹179 | Confirmed, listed |
-| AURA OCEAN MIST | ₹199 | Confirmed, listed |
+| AURA STILL EXOCOOL | ₹199 | Confirmed, listed |
+| AURA OCEAN MIST | ₹229 | Confirmed, listed |
 
-Midnight, Zest Cool, Zester, Still Exocool, Zest Ice, Ylang Mystique, Herbal Noir, Zest Enhanced, and Ocean Mist Enhanced can appear as Coming Soon. AURA STILL FRESH, AURA LUXE, and AURA STILL DARK stay unlisted at a **placeholder** of ₹150 until priced and safety-checked. Buyable bottles need **Listed** and **Safety-checked** on, with **Coming soon** off.
+Midnight, Zest Cool, Zester, Zest Ice, Ylang Mystique, Herbal Noir, Zest Enhanced, and Ocean Mist Enhanced can appear as Coming Soon. AURA STILL FRESH, AURA LUXE, and AURA STILL DARK stay unlisted at a **placeholder** of ₹150 until priced and safety-checked. Buyable bottles need **Listed** and **Safety-checked** on, with **Coming soon** off.
 
 ## Run it
 

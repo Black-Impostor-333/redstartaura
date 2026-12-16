@@ -8,12 +8,13 @@ import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/ty
  * - AURA BLOOM, Classic Edition ₹99
  * - AURA ZEST, Classic Edition ₹119
  * - AURA STILL, Classic Edition ₹169
- * - AURA MYSTIQUE ₹179
+ * - AURA MYSTIQUE ₹199
  * - AURA EXOMYST ₹179
- * - AURA OCEAN MIST ₹199
+ * - AURA OCEAN MIST ₹229
+ * - AURA STILL EXOCOOL ₹199
  *
  * Coming soon (visible, not buyable):
- * - AURA MIDNIGHT, AURA ZEST COOL, AURA ZESTER, AURA STILL EXOCOOL
+ * - AURA MIDNIGHT, AURA ZEST COOL, AURA ZESTER
  * - AURA ZEST ICE, AURA YLANG MYSTIQUE, AURA HERBAL NOIR
  * - AURA ZEST Enhanced Edition, AURA OCEAN MIST Enhanced Edition
  *
@@ -255,7 +256,7 @@ export const seedProducts: Product[] = [
       heart: ["Jasmine", "Exotic florals", "Incense"],
       base: ["Sandalwood", "Amber", "Soft musk"],
     },
-    sizes: [size("AURA-MYSTIQUE-10", 179, 28, false, confirmed)],
+    sizes: [size("AURA-MYSTIQUE-10", 199, 28, false, confirmed)],
     active: true,
     safetyChecked: true,
     comingSoon: false,
@@ -325,20 +326,20 @@ export const seedProducts: Product[] = [
     epithet: "STILL EXOCOOL",
     tagline: "Exotic, cooled.",
     description:
-      "Still’s woody-floral signature opened with a cooler breeze — cardamom, jasmine, and sandalwood with a mint-cool finish. Teased now; listed when ready.",
-    story: "Coming soon. A cooler reading of the house signature.",
+      "Still’s woody-floral signature opened with a cooler breeze — cardamom, jasmine, and sandalwood with a mint-cool finish.",
+    story: "A cooler reading of the house signature — exotic, woody, and cooled.",
     families: ["Exotic", "Woody", "Cool"],
     notes: {
       top: ["Cardamom", "Mint", "Bergamot"],
       heart: ["Jasmine", "Orange blossom"],
       base: ["Sandalwood", "Cedar", "Cool musk"],
     },
-    sizes: [size("AURA-STILL-EXOCOOL-10", 150, 0, true, placeholderNote)],
-    active: false,
-    safetyChecked: false,
-    comingSoon: true,
+    sizes: [size("AURA-STILL-EXOCOOL-10", 199, 24, false, confirmed)],
+    active: true,
+    safetyChecked: true,
+    comingSoon: false,
     image: "/products/aura-still.jpg",
-    imageAlt: "AURA STILL EXOCOOL, a coming-soon cool exotic eau de parfum tease.",
+    imageAlt: "AURA STILL EXOCOOL, a cool exotic eau de parfum with cardamom, jasmine, and sandalwood.",
     accent: "#5C7A7A",
     ingredients: ingredients("cardamom, mint, jasmine, and sandalwood"),
     safety: SAFETY_COPY,
@@ -387,7 +388,7 @@ export const seedProducts: Product[] = [
       heart: ["White florals", "Sea jasmine", "Soft marine bloom"],
       base: ["Warm musk", "Driftwood", "Subtle amber sweet"],
     },
-    sizes: [size("AURA-OCEAN-MIST-10", 199, 26, false, confirmed)],
+    sizes: [size("AURA-OCEAN-MIST-10", 229, 26, false, confirmed)],
     active: true,
     safetyChecked: true,
     comingSoon: false,

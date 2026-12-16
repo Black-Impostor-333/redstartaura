@@ -24,8 +24,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <p className="eyebrow text-muted">Eau de parfum</p>
       <h1 className="mt-3 font-serif text-6xl">The collection</h1>
       <p className="mt-4 max-w-xl text-muted">
-        Classic range: Bloom, Zest, and Still. Also listed: Mystique, Exomyst, and Ocean Mist. Midnight, Zest Cool, Zester, Still
-        Exocool, Zest Ice, Ylang Mystique, Herbal Noir, Zest Enhanced, and Ocean Mist Enhanced are coming soon.
+        Classic range: Bloom, Zest, and Still. Also listed: Mystique, Exomyst, Still Exocool, and Ocean Mist. Midnight, Zest Cool, Zester,
+        Zest Ice, Ylang Mystique, Herbal Noir, Zest Enhanced, and Ocean Mist Enhanced are coming soon.
       </p>
       <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3" aria-label="Scent families">
         <Link href="/shop" className={`text-[11px] uppercase tracking-[0.18em] ${current ? "text-muted" : "border-b border-navy pb-1"}`} aria-current={current ? undefined : "page"}>

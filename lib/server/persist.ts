@@ -63,6 +63,7 @@ const SEED_SYNC_IDS = new Set([
   "aura-mystique",
   "aura-exomyst",
   "aura-ocean-mist",
+  "aura-still-exocool",
 ]);
 
 /** Keep existing catalogue rows, and add any new seed fragrances that are missing. */
