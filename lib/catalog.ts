@@ -12,7 +12,7 @@ import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/ty
  * - AURA EXOMYST ₹199
  * - AURA OCEAN MIST ₹229
  *
- * Evening shop prices, 7 to 10 pm India time, every day (see lib/temporary-sale.ts):
+ * Evening shop prices, 7 to 10 pm India time, through 10 January 2027 (see lib/temporary-sale.ts):
  * Zest and Bloom ₹99, Still ₹159, Mystique and Exomyst ₹179, Ocean Mist ₹199.
  *
  * Coming soon (visible, not buyable):
