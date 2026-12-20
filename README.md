@@ -13,7 +13,7 @@ The shop lists these fragrances:
 | AURA EXOMYST | ₹199 | Confirmed, listed |
 | AURA OCEAN MIST | ₹229 | Confirmed, listed |
 
-Until 10 January 2027 the shop shows sale prices and the rupee saving: Zest ₹99 (save ₹20), Still ₹159 (save ₹10), Mystique and Exomyst ₹179 (save ₹20), Ocean Mist ₹199 (save ₹30). Bloom stays ₹99. Regular prices return after that date. Select three and save ₹30, or select six and save ₹60 — those offers stay on.
+Every evening from 7 to 10 pm India time, the shop shows evening prices: Zest ₹99 (save ₹20), Still ₹159 (save ₹10), Mystique and Exomyst ₹179 (save ₹20), Ocean Mist ₹199 (save ₹30). Bloom stays ₹99. Outside those hours the regular prices apply. Select three and save ₹30, or select six and save ₹60 — those offers stay on.
 
 Midnight, Zest Cool, Zester, Still Exocool, Zest Ice, Ylang Mystique, Herbal Noir, Zest Enhanced, and Ocean Mist Enhanced can appear as Coming Soon. AURA STILL FRESH, AURA LUXE, and AURA STILL DARK stay unlisted at a **placeholder** of ₹150 until priced and safety-checked. Buyable bottles need **Listed** and **Safety-checked** on, with **Coming soon** off.
 

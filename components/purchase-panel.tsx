@@ -1,17 +1,23 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Field, Input } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
 import { PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN } from "@/lib/india";
 import { SELECT_SAVE_OFFERS, activeSizes } from "@/lib/pricing";
 import { PREMIUM_BOTTLE_DETAIL, PREMIUM_BOTTLE_INR, PREMIUM_BOTTLE_LABEL, lineUnitPrice } from "@/lib/premium-bottle";
-import { bottleSaleSaving } from "@/lib/temporary-sale";
+import { bottleSaleSaving, withTemporarySalePrices } from "@/lib/temporary-sale";
 import type { PublicProduct, Serviceability } from "@/lib/types";
 
-export function PurchasePanel({ product }: { product: PublicProduct }) {
+export function PurchasePanel({ product: listed }: { product: PublicProduct }) {
+  const [pricedAt, setPricedAt] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setPricedAt(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const product = withTemporarySalePrices(listed, pricedAt);
   const sizes = activeSizes(product);
   const shop = useShop();
   const router = useRouter();
@@ -23,7 +29,7 @@ export function PurchasePanel({ product }: { product: PublicProduct }) {
   const [checking, setChecking] = useState(false);
   const size = useMemo(() => sizes.find((entry) => entry.id === sizeId) ?? sizes[0], [sizeId, sizes]);
   const unitPrice = size ? lineUnitPrice(size.priceInr, premiumBottle) : 0;
-  const saving = bottleSaleSaving(product.id);
+  const saving = bottleSaleSaving(product.id, pricedAt);
 
   if (!size) return <p>This bottle is not available.</p>;
   const soldOut = size.stock < 1;

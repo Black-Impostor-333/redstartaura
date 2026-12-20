@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
 import { publicCatalog } from "@/lib/server/commerce";
 import { FAMILY_ORDER, SELECT_SAVE_OFFERS, isComingSoon, isListed } from "@/lib/pricing";
-import { TEMPORARY_SALE_HEADLINE, isTemporarySaleActive } from "@/lib/temporary-sale";
+import { EVENING_SALE_INVITE, TEMPORARY_SALE_HEADLINE, isTemporarySaleActive } from "@/lib/temporary-sale";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -27,7 +27,9 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <p className="mt-4 max-w-xl text-muted">
         Classic range: Bloom, Zest, and Still. Also listed: Mystique, Exomyst, and Ocean Mist. Midnight, Zest Cool, Zester, Still
         Exocool, Zest Ice, Ylang Mystique, Herbal Noir, Zest Enhanced, and Ocean Mist Enhanced are coming soon.
-        {isTemporarySaleActive() ? ` ${TEMPORARY_SALE_HEADLINE} Zest save ₹20, Still save ₹10, Mystique and Exomyst save ₹20, Ocean Mist save ₹30.` : ""}
+        {isTemporarySaleActive()
+          ? ` ${TEMPORARY_SALE_HEADLINE} Zest save ₹20, Still save ₹10, Mystique and Exomyst save ₹20, Ocean Mist save ₹30.`
+          : ` ${EVENING_SALE_INVITE}`}
       </p>
       <p className="mt-3 max-w-xl text-sm text-muted">
         {SELECT_SAVE_OFFERS.map((offer) => offer.label).join(" ")} These offers stay on. The better offer applies once.

@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { toast } from "sonner";
 import { friendlyAuthError, firebaseAuthCode } from "@/lib/auth-errors";
 import { cartLineKey } from "@/lib/premium-bottle";
+import { withTemporarySalePrices } from "@/lib/temporary-sale";
 import type { CartLine, PublicCatalog, SessionUser } from "@/lib/types";
 
 const CART_KEY = "aura.cart.v2";
@@ -74,6 +75,7 @@ export function Providers({ initial, children }: { initial: PublicCatalog; child
   const [authError, setAuthError] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartReady, setCartReady] = useState(false);
+  const [pricedAt, setPricedAt] = useState(() => Date.now());
   const settled = useRef(false);
   const signedIn = useRef(false);
   const refreshGen = useRef(0);
@@ -199,9 +201,20 @@ export function Providers({ initial, children }: { initial: PublicCatalog; child
     if (cartReady) localStorage.setItem(CART_KEY, JSON.stringify(cart));
   }, [cart, cartReady]);
 
+  useEffect(() => {
+    const timer = window.setInterval(() => setPricedAt(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const products = useMemo(
+    () => initial.products.map((product) => withTemporarySalePrices(product, pricedAt)),
+    [initial.products, pricedAt],
+  );
+
   const value = useMemo<ShopValue>(
     () => ({
       ...initial,
+      products,
       authReady,
       profileReady,
       authError,
@@ -246,7 +259,7 @@ export function Providers({ initial, children }: { initial: PublicCatalog; child
         setCart((current) => current.filter((line) => !lines.some((bought) => cartLineKey(bought) === cartLineKey(line))));
       },
     }),
-    [adoptSession, authError, authFetch, authReady, cart, initial, profileReady, refreshUser, retryAuth, user],
+    [adoptSession, authError, authFetch, authReady, cart, initial, products, profileReady, refreshUser, retryAuth, user],
   );
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
