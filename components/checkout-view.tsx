@@ -8,7 +8,7 @@ import { Button, Field, Input, Select } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
 import { INDIAN_STATES, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, isIndianMobile, normalizePhone } from "@/lib/india";
-import { applyDiscount } from "@/lib/pricing";
+import { SELECT_SAVE_OFFERS, applyDiscount, quantityOffer } from "@/lib/pricing";
 import { REMEMBERED_CODE, REMEMBERED_REPEAT_MESSAGE, rememberedStillDiscount } from "@/lib/remembered";
 import { cartLineKey, lineUnitPrice } from "@/lib/premium-bottle";
 import type { CartLine, Order, Serviceability, ShippingPlan } from "@/lib/types";
@@ -92,7 +92,9 @@ export function CheckoutView() {
         })),
       )
     : null;
-  const discount = stillQuote ? stillQuote.discount : discountQuote.discount;
+  const codeDiscount = stillQuote ? stillQuote.discount : discountQuote.discount;
+  const quantity = quantityOffer(units);
+  const discount = Math.min(subtotal, quantity.discount + codeDiscount);
   const typedCode = code.trim();
   const codeIsKnown = shop.offers.some((offer) => offer.code.toUpperCase() === typedCode.toUpperCase());
   const discountError = typedCode ? stillQuote?.error || (codeIsKnown ? discountQuote.error : undefined) : undefined;
@@ -391,16 +393,17 @@ export function CheckoutView() {
         <Field label="Discount code" htmlFor="code" error={fields.discountCode || discountError}>
           <Input id="code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder={shop.offers[0]?.code || "Code"} />
         </Field>
-        {shop.offers.length ? (
-          <ul className="text-sm text-muted">
-            {shop.offers.map((offer) => (
-              <li key={offer.code}>
-                {offer.code} — {offer.label}
-                {offer.code.toUpperCase() === REMEMBERED_CODE ? ` ${REMEMBERED_REPEAT_MESSAGE}` : ""}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <ul className="text-sm text-muted">
+          {SELECT_SAVE_OFFERS.map((offer) => (
+            <li key={offer.units}>{offer.label}</li>
+          ))}
+          {shop.offers.map((offer) => (
+            <li key={offer.code}>
+              {offer.code} — {offer.label}
+              {offer.code.toUpperCase() === REMEMBERED_CODE ? ` ${REMEMBERED_REPEAT_MESSAGE}` : ""}
+            </li>
+          ))}
+        </ul>
         {error ? (
           <p className="text-sm text-red-800" role="alert">
             {error}
@@ -436,10 +439,16 @@ export function CheckoutView() {
           <span>Subtotal</span>
           <span className="tabular-nums">{formatInr(subtotal)}</span>
         </p>
-        {discount > 0 ? (
+        {quantity.discount > 0 ? (
+          <p className="mt-2 flex justify-between text-sm text-muted">
+            <span>{quantity.label}</span>
+            <span className="tabular-nums">−{formatInr(quantity.discount)}</span>
+          </p>
+        ) : null}
+        {codeDiscount > 0 ? (
           <p className="mt-2 flex justify-between text-sm text-muted">
             <span>{stillQuote?.label || `Discount${discountQuote.code ? ` ${discountQuote.code}` : ""}`}</span>
-            <span className="tabular-nums">−{formatInr(discount)}</span>
+            <span className="tabular-nums">−{formatInr(codeDiscount)}</span>
           </p>
         ) : null}
         <p className="mt-2 flex justify-between text-sm text-muted">

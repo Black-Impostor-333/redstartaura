@@ -42,6 +42,19 @@ export function primarySize(product: Pick<Product, "sizes"> | PublicProduct) {
   return activeSizes(product)[0] ?? product.sizes[0];
 }
 
+/** Automatic house offers. The better tier applies once per order. */
+export const SELECT_SAVE_OFFERS = [
+  { units: 3, saveInr: 30, label: "Select three, save thirty." },
+  { units: 6, saveInr: 60, label: "Select six, save sixty." },
+] as const;
+
+export function quantityOffer(units: number) {
+  const count = Math.max(0, Math.floor(units));
+  const match = [...SELECT_SAVE_OFFERS].reverse().find((offer) => count >= offer.units);
+  if (!match) return { discount: 0, label: "", units: count };
+  return { discount: match.saveInr, label: match.label, units: count };
+}
+
 export function applyDiscount(subtotal: number, discounts: DiscountCode[], rawCode?: string) {
   const code = rawCode?.trim().toUpperCase() ?? "";
   if (!code) return { discount: 0, code: undefined as string | undefined, label: "" };

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
-import { primarySize } from "@/lib/pricing";
+import { SELECT_SAVE_OFFERS, primarySize, quantityOffer } from "@/lib/pricing";
 import { PREMIUM_BOTTLE_LABEL, cartLineKey, lineUnitPrice, sizeLabelWithPremium } from "@/lib/premium-bottle";
 import { REMEMBERED_REPEAT_MESSAGE } from "@/lib/remembered";
 
@@ -19,6 +19,9 @@ export function CartView() {
     })
     .filter((row): row is NonNullable<typeof row> => Boolean(row));
   const subtotal = rows.reduce((sum, row) => sum + lineUnitPrice(row.size.priceInr, row.line.premiumBottle) * row.line.qty, 0);
+  const units = rows.reduce((sum, row) => sum + row.line.qty, 0);
+  const quantity = quantityOffer(units);
+  const payable = Math.max(0, subtotal - quantity.discount);
 
   if (!rows.length) {
     return (
@@ -80,7 +83,23 @@ export function CartView() {
           <span>Subtotal</span>
           <span className="tabular-nums">{formatInr(subtotal)}</span>
         </p>
+        {quantity.discount > 0 ? (
+          <p className="mt-2 flex justify-between text-sm text-muted">
+            <span>{quantity.label}</span>
+            <span className="tabular-nums">−{formatInr(quantity.discount)}</span>
+          </p>
+        ) : null}
+        <p className="mt-2 flex justify-between text-sm">
+          <span>To pay before shipping</span>
+          <span className="tabular-nums">{formatInr(payable)}</span>
+        </p>
         <p className="mt-3 text-sm leading-6 text-muted">Shipping calculated at checkout.</p>
+        <p className="mt-4 text-[11px] uppercase tracking-[0.18em] text-muted">Offers</p>
+        {SELECT_SAVE_OFFERS.map((offer) => (
+          <p key={offer.units} className="mt-2 text-sm text-muted">
+            {offer.label}
+          </p>
+        ))}
         {shop.offers.map((offer) => (
           <p key={offer.code} className="mt-3 text-sm text-muted">
             Code {offer.code}: {offer.label}.{offer.code.toUpperCase() === "REMEMBERED" ? ` ${REMEMBERED_REPEAT_MESSAGE}` : ""}

@@ -34,6 +34,7 @@ No Firebase, Razorpay, or Delhivery keys are required. Without them the shop run
 - Checkout records a paid order and a preview airway bill. No money moves.
 - Any other email and a password of 8 or more characters creates a customer account.
 - Pincodes are checked by a preview courier. `111111`, `999999`, and `123456` are treated as unserviceable. Shipping is calculated at checkout from that quote.
+- Quantity offers apply automatically: select three bottles and save ₹30, or select six and save ₹60. The better offer applies once.
 - Codes: `REMEMBERED` (10%) and `ATELIER` (₹30 off orders of ₹249 or more).
 - REMEMBERED can be used once per customer on any order. After that, it gives 10% off every 3rd bottle of STILL.
 

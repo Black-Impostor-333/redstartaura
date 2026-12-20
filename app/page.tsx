@@ -21,6 +21,7 @@ export default async function HomePage() {
             {isTemporarySaleActive() ? (
               <p className="mt-3 text-sm text-silver">Temporary prices until 10 January 2027 on listed bottles.</p>
             ) : null}
+            <p className="mt-3 text-sm text-silver">Select three, save thirty. Select six, save sixty.</p>
             <h1 className="mt-6 max-w-xl font-serif text-5xl leading-[0.95] font-medium tracking-tight sm:text-7xl">{content.heroLine}</h1>
             <p className="mt-6 text-[12px] tracking-[0.42em] text-silver">{content.tagline}</p>
             <Link href="/shop" className="mt-10 inline-flex min-h-12 items-center bg-ice px-6 text-[11px] uppercase tracking-[0.22em] text-navy">

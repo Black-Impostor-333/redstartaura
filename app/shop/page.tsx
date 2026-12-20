@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
 import { publicCatalog } from "@/lib/server/commerce";
-import { FAMILY_ORDER, isComingSoon, isListed } from "@/lib/pricing";
+import { FAMILY_ORDER, SELECT_SAVE_OFFERS, isComingSoon, isListed } from "@/lib/pricing";
 import { isTemporarySaleActive } from "@/lib/temporary-sale";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +30,9 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         {isTemporarySaleActive()
           ? " Temporary prices until 10 January 2027: Zest and Bloom ₹99, Still ₹159, Mystique and Exomyst ₹179, Ocean Mist ₹199."
           : ""}
+      </p>
+      <p className="mt-3 max-w-xl text-sm text-muted">
+        {SELECT_SAVE_OFFERS.map((offer) => offer.label).join(" ")} The better offer applies once.
       </p>
       <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3" aria-label="Scent families">
         <Link href="/shop" className={`text-[11px] uppercase tracking-[0.18em] ${current ? "text-muted" : "border-b border-navy pb-1"}`} aria-current={current ? undefined : "page"}>

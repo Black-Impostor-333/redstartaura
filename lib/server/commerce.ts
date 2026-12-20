@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { cloneSeed } from "@/lib/catalog";
 import { isListed, isShopVisible } from "@/lib/pricing";
-import { applyDiscount, withHouseOffers } from "@/lib/pricing";
+import { applyDiscount, quantityOffer, withHouseOffers } from "@/lib/pricing";
 import { REMEMBERED_CODE, hasPaidRemembered, rememberedStillDiscount, type RememberedBuyer } from "@/lib/remembered";
 import { isIndianMobile, normalizeEmail, normalizePhone, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, PINCODE_UNSERVICEABLE_MESSAGE } from "@/lib/india";
 import { makeOrderId } from "@/lib/format";
@@ -63,14 +63,17 @@ function quoteFrom(
     });
   }
   const subtotal = lines.reduce((sum, line) => sum + line.unitPriceInr * line.qty, 0);
+  const units = lines.reduce((sum, line) => sum + line.qty, 0);
+  const quantity = quantityOffer(units);
   const discount = applyDiscount(subtotal, state.discounts, code);
   if (discount.error) throw new ShopError(discount.error);
-  let discountInr = discount.discount;
+  let codeDiscount = discount.discount;
   if ((discount.code || "").toUpperCase() === REMEMBERED_CODE && buyer && hasPaidRemembered(state.orders, buyer)) {
     const repeat = rememberedStillDiscount(lines);
     if (repeat.error) throw new ShopError(repeat.error);
-    discountInr = repeat.discount;
+    codeDiscount = repeat.discount;
   }
+  const discountInr = Math.min(subtotal, quantity.discount + codeDiscount);
   const shipping = Math.max(0, Math.round(shippingInr));
   return {
     lines,
