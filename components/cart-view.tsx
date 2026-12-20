@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
-import { SELECT_SAVE_OFFERS, primarySize, quantityOffer, selectSaveOffersActive } from "@/lib/pricing";
+import { SELECT_SAVE_OFFERS, primarySize, quantityOffer } from "@/lib/pricing";
 import { PREMIUM_BOTTLE_LABEL, cartLineKey, lineUnitPrice, sizeLabelWithPremium } from "@/lib/premium-bottle";
 import { REMEMBERED_REPEAT_MESSAGE } from "@/lib/remembered";
 
@@ -94,16 +94,12 @@ export function CartView() {
           <span className="tabular-nums">{formatInr(payable)}</span>
         </p>
         <p className="mt-3 text-sm leading-6 text-muted">Shipping calculated at checkout.</p>
-        {selectSaveOffersActive() ? (
-          <>
-            <p className="mt-4 text-[11px] uppercase tracking-[0.18em] text-muted">Offers</p>
-            {SELECT_SAVE_OFFERS.map((offer) => (
-              <p key={offer.units} className="mt-2 text-sm text-muted">
-                {offer.label}
-              </p>
-            ))}
-          </>
-        ) : null}
+        <p className="mt-4 text-[11px] uppercase tracking-[0.18em] text-muted">Offers</p>
+        {SELECT_SAVE_OFFERS.map((offer) => (
+          <p key={offer.units} className="mt-2 text-sm text-muted">
+            {offer.label}
+          </p>
+        ))}
         {shop.offers.map((offer) => (
           <p key={offer.code} className="mt-3 text-sm text-muted">
             Code {offer.code}: {offer.label}.{offer.code.toUpperCase() === "REMEMBERED" ? ` ${REMEMBERED_REPEAT_MESSAGE}` : ""}

@@ -6,7 +6,7 @@ import { Button, Field, Input } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
 import { PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN } from "@/lib/india";
-import { SELECT_SAVE_OFFERS, activeSizes, selectSaveOffersActive } from "@/lib/pricing";
+import { SELECT_SAVE_OFFERS, activeSizes } from "@/lib/pricing";
 import { PREMIUM_BOTTLE_DETAIL, PREMIUM_BOTTLE_INR, PREMIUM_BOTTLE_LABEL, lineUnitPrice } from "@/lib/premium-bottle";
 import { bottleSaleSaving } from "@/lib/temporary-sale";
 import type { PublicProduct, Serviceability } from "@/lib/types";
@@ -82,9 +82,7 @@ export function PurchasePanel({ product }: { product: PublicProduct }) {
         {saving ? <p className="mt-2 text-sm text-gold">{saving.label}</p> : null}
         {size.priceIsPlaceholder ? <p className="mt-2 text-sm text-gold">This price is a placeholder until it is confirmed.</p> : null}
         <p className="mt-2 text-sm text-muted">{soldOut ? "Currently unavailable" : `${size.stock} in the atelier`}</p>
-        {selectSaveOffersActive() ? (
-          <p className="mt-2 text-sm text-muted">{SELECT_SAVE_OFFERS.map((offer) => offer.label).join(" ")}</p>
-        ) : null}
+        <p className="mt-2 text-sm text-muted">{SELECT_SAVE_OFFERS.map((offer) => offer.label).join(" ")}</p>
       </div>
       {sizes.length > 1 ? (
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Bottle size">

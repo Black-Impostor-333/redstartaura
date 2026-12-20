@@ -8,7 +8,7 @@ import { Button, Field, Input, Select } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
 import { INDIAN_STATES, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, isIndianMobile, normalizePhone } from "@/lib/india";
-import { SELECT_SAVE_OFFERS, applyDiscount, quantityOffer, selectSaveOffersActive } from "@/lib/pricing";
+import { SELECT_SAVE_OFFERS, applyDiscount, quantityOffer } from "@/lib/pricing";
 import { REMEMBERED_CODE, REMEMBERED_REPEAT_MESSAGE, rememberedStillDiscount } from "@/lib/remembered";
 import { cartLineKey, lineUnitPrice } from "@/lib/premium-bottle";
 import type { CartLine, Order, Serviceability, ShippingPlan } from "@/lib/types";
@@ -394,9 +394,9 @@ export function CheckoutView() {
           <Input id="code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder={shop.offers[0]?.code || "Code"} />
         </Field>
         <ul className="text-sm text-muted">
-          {selectSaveOffersActive()
-            ? SELECT_SAVE_OFFERS.map((offer) => <li key={offer.units}>{offer.label}</li>)
-            : null}
+          {SELECT_SAVE_OFFERS.map((offer) => (
+            <li key={offer.units}>{offer.label}</li>
+          ))}
           {shop.offers.map((offer) => (
             <li key={offer.code}>
               {offer.code} — {offer.label}

@@ -1,5 +1,4 @@
 import type { DiscountCode, Product, PublicProduct } from "@/lib/types";
-import { TEMPORARY_SALE_ENDS_LABEL, isTemporarySaleActive } from "@/lib/temporary-sale";
 
 export const PREVIEW_SHIPPING_INR = 49;
 
@@ -43,22 +42,17 @@ export function primarySize(product: Pick<Product, "sizes"> | PublicProduct) {
   return activeSizes(product)[0] ?? product.sizes[0];
 }
 
-/** Automatic house offers. The better tier applies once per order, through the sale window. */
+/** Automatic house offers. These stay on. The better tier applies once per order. */
 export const SELECT_SAVE_OFFERS = [
-  { units: 3, saveInr: 30, label: `Select three, save ₹30 until ${TEMPORARY_SALE_ENDS_LABEL}.` },
-  { units: 6, saveInr: 60, label: `Select six, save ₹60 until ${TEMPORARY_SALE_ENDS_LABEL}.` },
+  { units: 3, saveInr: 30, label: "Select three, save ₹30." },
+  { units: 6, saveInr: 60, label: "Select six, save ₹60." },
 ] as const;
 
-export function quantityOffer(units: number, now = Date.now()) {
+export function quantityOffer(units: number) {
   const count = Math.max(0, Math.floor(units));
-  if (!isTemporarySaleActive(now)) return { discount: 0, label: "", units: count };
   const match = [...SELECT_SAVE_OFFERS].reverse().find((offer) => count >= offer.units);
   if (!match) return { discount: 0, label: "", units: count };
   return { discount: match.saveInr, label: match.label, units: count };
-}
-
-export function selectSaveOffersActive(now = Date.now()) {
-  return isTemporarySaleActive(now);
 }
 
 export function applyDiscount(subtotal: number, discounts: DiscountCode[], rawCode?: string) {

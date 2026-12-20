@@ -35,7 +35,7 @@ function faqGroups() {
         ["Are the notes the ingredient list?", "No. Notes describe the scent. The carton carries the full ingredient list; we do not publish formula copy on the product pages. Every listed bottle is alcohol-based and for external use."],
         ["Why are some names missing?", `Midnight, Zest Cool, Zester, Still Exocool, Zest Ice, Ylang Mystique, Herbal Noir, Zest Enhanced, and Ocean Mist Enhanced are coming soon — visible in the shop, not buyable yet. Still Fresh, Luxe, and Still Dark stay unlisted until they are safety-checked and priced. ${listedShopPricesCopy()}`],
         ["Is the price inclusive?", "Prices are in INR and include applicable taxes."],
-        ["Are there quantity offers?", "Until 10 January 2027, select three bottles and save ₹30, or select six and save ₹60. The better offer applies once, automatically, in the bag and at checkout."],
+        ["Are there quantity offers?", "Select three bottles and save ₹30, or select six and save ₹60. These offers stay on. The better offer applies once, automatically, in the bag and at checkout."],
         ["How does REMEMBERED work?", `Ten percent off the house. ${REMEMBERED_REPEAT_MESSAGE}`],
         ["How long does the perfume last?", perfumeLongevity],
         ["Do batches smell exactly the same?", perfumeBatches],

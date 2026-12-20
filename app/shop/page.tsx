@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
 import { publicCatalog } from "@/lib/server/commerce";
-import { FAMILY_ORDER, SELECT_SAVE_OFFERS, isComingSoon, isListed, selectSaveOffersActive } from "@/lib/pricing";
+import { FAMILY_ORDER, SELECT_SAVE_OFFERS, isComingSoon, isListed } from "@/lib/pricing";
 import { TEMPORARY_SALE_HEADLINE, isTemporarySaleActive } from "@/lib/temporary-sale";
 
 export const dynamic = "force-dynamic";
@@ -29,11 +29,9 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         Exocool, Zest Ice, Ylang Mystique, Herbal Noir, Zest Enhanced, and Ocean Mist Enhanced are coming soon.
         {isTemporarySaleActive() ? ` ${TEMPORARY_SALE_HEADLINE} Zest save ₹20, Still save ₹10, Mystique and Exomyst save ₹20, Ocean Mist save ₹30.` : ""}
       </p>
-      {selectSaveOffersActive() ? (
-        <p className="mt-3 max-w-xl text-sm text-muted">
-          {SELECT_SAVE_OFFERS.map((offer) => offer.label).join(" ")} The better offer applies once.
-        </p>
-      ) : null}
+      <p className="mt-3 max-w-xl text-sm text-muted">
+        {SELECT_SAVE_OFFERS.map((offer) => offer.label).join(" ")} These offers stay on. The better offer applies once.
+      </p>
       <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3" aria-label="Scent families">
         <Link href="/shop" className={`text-[11px] uppercase tracking-[0.18em] ${current ? "text-muted" : "border-b border-navy pb-1"}`} aria-current={current ? undefined : "page"}>
           All
