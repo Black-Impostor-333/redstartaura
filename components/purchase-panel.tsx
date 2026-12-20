@@ -6,10 +6,9 @@ import { Button, Field, Input } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
 import { PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN } from "@/lib/india";
-import { activeSizes } from "@/lib/pricing";
+import { SELECT_SAVE_OFFERS, activeSizes, selectSaveOffersActive } from "@/lib/pricing";
 import { PREMIUM_BOTTLE_DETAIL, PREMIUM_BOTTLE_INR, PREMIUM_BOTTLE_LABEL, lineUnitPrice } from "@/lib/premium-bottle";
-import { SELECT_SAVE_OFFERS } from "@/lib/pricing";
-import { TEMPORARY_SALE_NOTE, TEMPORARY_SALE_PRICES_INR, isTemporarySaleActive } from "@/lib/temporary-sale";
+import { bottleSaleSaving } from "@/lib/temporary-sale";
 import type { PublicProduct, Serviceability } from "@/lib/types";
 
 export function PurchasePanel({ product }: { product: PublicProduct }) {
@@ -24,6 +23,7 @@ export function PurchasePanel({ product }: { product: PublicProduct }) {
   const [checking, setChecking] = useState(false);
   const size = useMemo(() => sizes.find((entry) => entry.id === sizeId) ?? sizes[0], [sizeId, sizes]);
   const unitPrice = size ? lineUnitPrice(size.priceInr, premiumBottle) : 0;
+  const saving = bottleSaleSaving(product.id);
 
   if (!size) return <p>This bottle is not available.</p>;
   const soldOut = size.stock < 1;
@@ -70,18 +70,21 @@ export function PurchasePanel({ product }: { product: PublicProduct }) {
     <div className="space-y-6">
       <div>
         <p className="text-sm text-muted">{size.label} · Eau de Parfum</p>
-        <p className="mt-2 font-serif text-4xl tabular-nums">{formatInr(unitPrice)}</p>
+        <p className="mt-2 font-serif text-4xl tabular-nums">
+          {saving && !premiumBottle ? <span className="mr-3 text-2xl text-muted line-through">{formatInr(saving.regularInr)}</span> : null}
+          {formatInr(unitPrice)}
+        </p>
         {premiumBottle ? (
           <p className="mt-2 text-sm text-muted">
             Includes {formatInr(PREMIUM_BOTTLE_INR)} for the {PREMIUM_BOTTLE_LABEL.toLowerCase()}.
           </p>
         ) : null}
-        {isTemporarySaleActive() && product.id in TEMPORARY_SALE_PRICES_INR ? (
-          <p className="mt-2 text-sm text-gold">{TEMPORARY_SALE_NOTE}</p>
-        ) : null}
+        {saving ? <p className="mt-2 text-sm text-gold">{saving.label}</p> : null}
         {size.priceIsPlaceholder ? <p className="mt-2 text-sm text-gold">This price is a placeholder until it is confirmed.</p> : null}
         <p className="mt-2 text-sm text-muted">{soldOut ? "Currently unavailable" : `${size.stock} in the atelier`}</p>
-        <p className="mt-2 text-sm text-muted">{SELECT_SAVE_OFFERS.map((offer) => offer.label).join(" ")}</p>
+        {selectSaveOffersActive() ? (
+          <p className="mt-2 text-sm text-muted">{SELECT_SAVE_OFFERS.map((offer) => offer.label).join(" ")}</p>
+        ) : null}
       </div>
       {sizes.length > 1 ? (
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Bottle size">

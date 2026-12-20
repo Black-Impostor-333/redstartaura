@@ -8,7 +8,7 @@ import { Button, Field, Input, Select } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
 import { INDIAN_STATES, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, isIndianMobile, normalizePhone } from "@/lib/india";
-import { SELECT_SAVE_OFFERS, applyDiscount, quantityOffer } from "@/lib/pricing";
+import { SELECT_SAVE_OFFERS, applyDiscount, quantityOffer, selectSaveOffersActive } from "@/lib/pricing";
 import { REMEMBERED_CODE, REMEMBERED_REPEAT_MESSAGE, rememberedStillDiscount } from "@/lib/remembered";
 import { cartLineKey, lineUnitPrice } from "@/lib/premium-bottle";
 import type { CartLine, Order, Serviceability, ShippingPlan } from "@/lib/types";
@@ -394,9 +394,9 @@ export function CheckoutView() {
           <Input id="code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder={shop.offers[0]?.code || "Code"} />
         </Field>
         <ul className="text-sm text-muted">
-          {SELECT_SAVE_OFFERS.map((offer) => (
-            <li key={offer.units}>{offer.label}</li>
-          ))}
+          {selectSaveOffersActive()
+            ? SELECT_SAVE_OFFERS.map((offer) => <li key={offer.units}>{offer.label}</li>)
+            : null}
           {shop.offers.map((offer) => (
             <li key={offer.code}>
               {offer.code} — {offer.label}
@@ -440,9 +440,9 @@ export function CheckoutView() {
           <span className="tabular-nums">{formatInr(subtotal)}</span>
         </p>
         {quantity.discount > 0 ? (
-          <p className="mt-2 flex justify-between text-sm text-muted">
+          <p className="mt-2 flex justify-between gap-4 text-sm text-muted">
             <span>{quantity.label}</span>
-            <span className="tabular-nums">−{formatInr(quantity.discount)}</span>
+            <span className="shrink-0 whitespace-nowrap tabular-nums">−{formatInr(quantity.discount)}</span>
           </p>
         ) : null}
         {codeDiscount > 0 ? (

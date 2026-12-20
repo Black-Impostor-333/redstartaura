@@ -3,8 +3,8 @@ import Link from "next/link";
 import { DiscoverAura } from "@/components/discover-aura";
 import { ProductCard } from "@/components/product-card";
 import { publicCatalog } from "@/lib/server/commerce";
-import { isComingSoon, isListed } from "@/lib/pricing";
-import { isTemporarySaleActive } from "@/lib/temporary-sale";
+import { SELECT_SAVE_OFFERS, isComingSoon, isListed, selectSaveOffersActive } from "@/lib/pricing";
+import { TEMPORARY_SALE_HEADLINE, isTemporarySaleActive } from "@/lib/temporary-sale";
 
 export const dynamic = "force-dynamic";
 
@@ -18,10 +18,10 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
           <div className="rise">
             <p className="eyebrow text-silver">{content.announcement}</p>
-            {isTemporarySaleActive() ? (
-              <p className="mt-3 text-sm text-silver">Temporary prices until 10 January 2027 on listed bottles.</p>
+            {isTemporarySaleActive() ? <p className="mt-3 text-sm text-silver">{TEMPORARY_SALE_HEADLINE}</p> : null}
+            {selectSaveOffersActive() ? (
+              <p className="mt-3 text-sm text-silver">{SELECT_SAVE_OFFERS.map((offer) => offer.label).join(" ")}</p>
             ) : null}
-            <p className="mt-3 text-sm text-silver">Select three, save thirty. Select six, save sixty.</p>
             <h1 className="mt-6 max-w-xl font-serif text-5xl leading-[0.95] font-medium tracking-tight sm:text-7xl">{content.heroLine}</h1>
             <p className="mt-6 text-[12px] tracking-[0.42em] text-silver">{content.tagline}</p>
             <Link href="/shop" className="mt-10 inline-flex min-h-12 items-center bg-ice px-6 text-[11px] uppercase tracking-[0.22em] text-navy">

@@ -13,7 +13,7 @@ The shop lists these fragrances:
 | AURA EXOMYST | ₹199 | Confirmed, listed |
 | AURA OCEAN MIST | ₹229 | Confirmed, listed |
 
-Until 10 January 2027 the shop shows temporary prices: Zest and Bloom ₹99, Still ₹159, Mystique and Exomyst ₹179, Ocean Mist ₹199. Regular prices return after that date.
+Until 10 January 2027 the shop shows sale prices and the rupee saving: Zest ₹99 (save ₹20), Still ₹159 (save ₹10), Mystique and Exomyst ₹179 (save ₹20), Ocean Mist ₹199 (save ₹30). Bloom stays ₹99. Regular prices return after that date. The select-three save ₹30 and select-six save ₹60 offers also run until that date.
 
 Midnight, Zest Cool, Zester, Still Exocool, Zest Ice, Ylang Mystique, Herbal Noir, Zest Enhanced, and Ocean Mist Enhanced can appear as Coming Soon. AURA STILL FRESH, AURA LUXE, and AURA STILL DARK stay unlisted at a **placeholder** of ₹150 until priced and safety-checked. Buyable bottles need **Listed** and **Safety-checked** on, with **Coming soon** off.
 
@@ -34,7 +34,7 @@ No Firebase, Razorpay, or Delhivery keys are required. Without them the shop run
 - Checkout records a paid order and a preview airway bill. No money moves.
 - Any other email and a password of 8 or more characters creates a customer account.
 - Pincodes are checked by a preview courier. `111111`, `999999`, and `123456` are treated as unserviceable. Shipping is calculated at checkout from that quote.
-- Quantity offers apply automatically: select three bottles and save ₹30, or select six and save ₹60. The better offer applies once.
+- Until 10 January 2027, quantity offers apply automatically: select three bottles and save ₹30, or select six and save ₹60. The better offer applies once.
 - Codes: `REMEMBERED` (10%) and `ATELIER` (₹30 off orders of ₹249 or more).
 - REMEMBERED can be used once per customer on any order. After that, it gives 10% off every 3rd bottle of STILL.
 
