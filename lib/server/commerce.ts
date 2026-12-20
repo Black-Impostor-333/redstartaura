@@ -1,6 +1,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from "crypto";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
+import { cloneSeed } from "@/lib/catalog";
 import { isListed, isShopVisible } from "@/lib/pricing";
 import { applyDiscount, withHouseOffers } from "@/lib/pricing";
 import { REMEMBERED_CODE, hasPaidRemembered, rememberedStillDiscount, type RememberedBuyer } from "@/lib/remembered";
@@ -86,12 +87,11 @@ function toPublicProduct(product: Product) {
   return publicProduct;
 }
 
-export async function publicCatalog() {
-  const state = await readState();
+function catalogPayload(products: Product[], discounts: AppState["discounts"], content: AppState["content"]) {
   return {
-    products: state.products.filter(isShopVisible).map((product) => toPublicProduct(withTemporarySalePrices(product))),
-    content: state.content,
-    offers: withHouseOffers(state.discounts)
+    products: products.filter(isShopVisible).map((product) => toPublicProduct(withTemporarySalePrices(product))),
+    content,
+    offers: withHouseOffers(discounts)
       .filter((discount) => discount.active)
       .map((discount) => ({
         code: discount.code,
@@ -104,6 +104,17 @@ export async function publicCatalog() {
     payments: paymentsMode(),
     shipping: shippingMode(),
   };
+}
+
+export async function publicCatalog() {
+  try {
+    const state = await readState();
+    return catalogPayload(state.products, state.discounts, state.content);
+  } catch (error) {
+    console.error("Catalogue fell back to the seed after a live read failed.", error instanceof Error ? error.message : error);
+    const seed = cloneSeed();
+    return catalogPayload(seed.products, seed.discounts, seed.content);
+  }
 }
 
 export async function checkServiceability(pincode: string, units: number, _merchandise: number, preferredMode?: ShippingPlan) {

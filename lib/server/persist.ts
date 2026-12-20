@@ -209,11 +209,17 @@ async function liveRead(): Promise<AppState> {
   const storedProducts = products.docs.map((doc) => doc.data() as Product);
   const productRows = mergeProducts(storedProducts);
   const storedIds = new Set(products.docs.map((doc) => doc.id));
+  const storedById = new Map(storedProducts.map((product) => [product.id, product]));
   for (const doc of products.docs) {
     const data = doc.data() as Product;
     if (data.id) storedIds.add(data.id);
   }
-  const toWrite = seedProducts.filter((product) => !storedIds.has(product.id) || SEED_SYNC_IDS.has(product.id));
+  const toWrite = seedProducts.filter((product) => {
+    if (!storedIds.has(product.id)) return true;
+    if (!SEED_SYNC_IDS.has(product.id)) return false;
+    const stored = storedById.get(product.id);
+    return JSON.stringify(strip(normalizeProduct(stored as Product))) !== JSON.stringify(strip(normalizeProduct(product)));
+  });
   if (toWrite.length || storedIds.has("aura-zest-mystique")) {
     void Promise.all([
       ...toWrite.map((product) =>
