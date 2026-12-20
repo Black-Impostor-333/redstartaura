@@ -59,7 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Shell>{children}</Shell>
         </Providers>
         <MetaPixel />
-        <Toaster position="top-center" />
+        <Toaster position="top-center" offset={88} />
       </body>
     </html>
   );

@@ -46,18 +46,13 @@ export function StickyBagBar() {
 
   return (
     <div className="sticky-bag" role="region" aria-label="Bag summary">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-2.5 sm:px-6">
+        <div className="flex items-center gap-2 sm:gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-silver">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-silver sm:text-[11px] sm:tracking-[0.18em]">
               Bag · {shop.cartCount} {shop.cartCount === 1 ? "bottle" : "bottles"}
             </p>
-            <p className="mt-1 font-serif text-2xl tabular-nums text-ice">{formatInr(summary.payable)}</p>
-            {summary.quantity.discount > 0 ? (
-              <p className="text-xs text-silver">{summary.quantity.label}</p>
-            ) : (
-              <p className="text-xs text-silver">Select three, save ₹30. Select six, save ₹60.</p>
-            )}
+            <p className="font-serif text-xl tabular-nums text-ice sm:text-2xl">{formatInr(summary.payable)}</p>
           </div>
           <Link href="/cart" className="sticky-bag-link">
             View bag
@@ -70,7 +65,8 @@ export function StickyBagBar() {
           <div className="h-1 overflow-hidden bg-white/15">
             <div className="h-full bg-gold transition-[width] duration-300" style={{ width: `${progress}%` }} />
           </div>
-          <p className="mt-2 text-[11px] leading-4 text-silver">
+          <p className="mt-1.5 text-[11px] leading-4 text-silver">
+            {summary.quantity.discount > 0 ? `${summary.quantity.label} ` : "Select three, save ₹30. Select six, save ₹60. "}
             {remaining > 0
               ? `Add ${formatInr(remaining)} more for ${atelier.code}: ${atelier.label}.`
               : `${atelier.code} is ready at checkout: ${atelier.label}.`}

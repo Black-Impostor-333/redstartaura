@@ -48,7 +48,7 @@ export function SiteHeader({ admin = false }: { admin?: boolean }) {
             <Link href="/cart" className="text-[11px] uppercase tracking-[0.2em] text-ink" aria-label={count ? `Bag, ${count} items` : "Bag"}>
               Bag{count ? ` ${count}` : ""}
             </Link>
-            <button type="button" className="text-[11px] uppercase tracking-[0.2em] md:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(true)}>
+            <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center text-[11px] uppercase tracking-[0.2em] md:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(true)}>
               Menu
             </button>
           </div>
