@@ -61,7 +61,7 @@ export function SiteHeader({ admin = false }: { admin?: boolean }) {
               {link.label}
             </Link>
           ))}
-          <Link href="/track" onClick={() => setOpen(false)} className="text-[11px] uppercase tracking-[0.2em] text-muted">
+          <Link href="/track" onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.2em] text-muted">
             Track an order
           </Link>
         </nav>
