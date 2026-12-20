@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useShop } from "@/components/shop-context";
 import { formatInr, formatWhenTime, shipmentTrackUrl } from "@/lib/format";
+import { trackPurchase } from "@/lib/meta-pixel";
 import type { Order } from "@/lib/types";
 
 function unpaidCopy(status: string) {
@@ -18,12 +19,22 @@ function Confirmation() {
   const shop = useShop();
   const clearPurchased = useRef(shop.clearPurchased);
   const authFetch = useRef(shop.authFetch);
-  clearPurchased.current = shop.clearPurchased;
-  authFetch.current = shop.authFetch;
   const query = params.toString();
+  const paymentReturn = Boolean(
+    params.get("razorpay_payment_id") &&
+      params.get("razorpay_payment_link_id") &&
+      params.get("razorpay_payment_link_reference_id") &&
+      params.get("razorpay_payment_link_status") &&
+      params.get("razorpay_signature"),
+  );
   const [order, setOrder] = useState<Order | null>(null);
   const [problem, setProblem] = useState("");
-  const [checking, setChecking] = useState(false);
+  const [checking, setChecking] = useState(paymentReturn);
+
+  useEffect(() => {
+    clearPurchased.current = shop.clearPurchased;
+    authFetch.current = shop.authFetch;
+  }, [shop.authFetch, shop.clearPurchased]);
 
   useEffect(() => {
     const current = new URLSearchParams(query);
@@ -35,7 +46,6 @@ function Confirmation() {
     const orderId = current.get("order") || "";
     if (paymentId && paymentLinkId && referenceId && status && signature) {
       let cancelled = false;
-      setChecking(true);
       void authFetch.current("/api/checkout/callback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -81,14 +91,27 @@ function Confirmation() {
       };
     }
 
-    try {
-      const stored = JSON.parse(sessionStorage.getItem("aura.lastOrder") || "null") as Order | null;
-      if (stored && (!orderId || stored.id === orderId)) setOrder(stored);
-      else if (orderId) setProblem("If you closed Razorpay before paying, the order is not placed yet.");
-    } catch {
-      setOrder(null);
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        const stored = JSON.parse(sessionStorage.getItem("aura.lastOrder") || "null") as Order | null;
+        if (stored && (!orderId || stored.id === orderId)) setOrder(stored);
+        else if (orderId) setProblem("If you closed Razorpay before paying, the order is not placed yet.");
+      } catch {
+        setOrder(null);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [query]);
+
+  useEffect(() => {
+    if (!order || order.paymentStatus !== "paid" || order.paymentMethod !== "razorpay") return;
+    trackPurchase({
+      orderId: order.id,
+      ids: order.items.map((item) => item.productId),
+      value: order.total,
+      numItems: order.items.reduce((sum, item) => sum + item.qty, 0),
+    });
+  }, [order]);
 
   if (checking) return <p className="px-6 py-20">Confirming your payment…</p>;
 

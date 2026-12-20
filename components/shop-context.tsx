@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { friendlyAuthError, firebaseAuthCode } from "@/lib/auth-errors";
-import { cartLineKey } from "@/lib/premium-bottle";
+import { trackAddToCart } from "@/lib/meta-pixel";
+import { cartLineKey, lineUnitPrice } from "@/lib/premium-bottle";
 import { withTemporarySalePrices } from "@/lib/temporary-sale";
 import type { CartLine, PublicCatalog, SessionUser } from "@/lib/types";
 
@@ -148,8 +149,10 @@ export function Providers({ initial, children }: { initial: PublicCatalog; child
 
   useEffect(() => {
     if (initial.preview) {
-      void refreshUser();
-      return;
+      const timer = window.setTimeout(() => {
+        void refreshUser();
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
     let unsub = () => {};
     let active = true;
@@ -193,8 +196,11 @@ export function Providers({ initial, children }: { initial: PublicCatalog; child
   }, [adoptSession, initial.preview, refreshUser]);
 
   useEffect(() => {
-    setCart(readCart());
-    setCartReady(true);
+    const timer = window.setTimeout(() => {
+      setCart(readCart());
+      setCartReady(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -248,6 +254,16 @@ export function Providers({ initial, children }: { initial: PublicCatalog; child
           return next;
         });
         toast.success("Added to the bag", { description: name });
+        const product = products.find((item) => item.id === incoming.productId);
+        const size = product?.sizes.find((item) => item.id === incoming.sizeId);
+        if (product && size) {
+          trackAddToCart({
+            id: product.id,
+            name: product.name,
+            value: lineUnitPrice(size.priceInr, incoming.premiumBottle),
+            qty: incoming.qty,
+          });
+        }
       },
       setQty(target, qty) {
         setCart((current) => current.map((line) => (cartLineKey(line) === cartLineKey(target) ? { ...line, qty } : line)));

@@ -26,7 +26,7 @@ export function SiteHeader({ admin = false }: { admin?: boolean }) {
           Preview mode · payments and shipping are simulated until the keys are connected
         </p>
       ) : null}
-      <div className="border-b border-line bg-ice/95 backdrop-blur">
+      <div className="border-b border-line bg-ice/95 shadow-[0_1px_0_rgba(154,123,60,0.28)] backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="text-navy" aria-label="AURA home">
             <Wordmark />

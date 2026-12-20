@@ -41,13 +41,13 @@ export function AccountView() {
     };
   }, [shop.authFetch, shop.authReady, shop.preview, shop.user]);
 
-  useEffect(() => {
-    if (!shop.user) {
-      setMode("in");
-      return;
-    }
-    setForm((current) => ({ ...current, name: shop.user?.name || "", email: shop.user?.email || "", phone: shop.user?.phone || "" }));
-  }, [shop.user]);
+  const profileKey = shop.user ? `${shop.user.id}|${shop.user.name}|${shop.user.email}|${shop.user.phone}` : "";
+  const [seenProfile, setSeenProfile] = useState(profileKey);
+  if (profileKey !== seenProfile) {
+    setSeenProfile(profileKey);
+    if (!shop.user) setMode("in");
+    else setForm((current) => ({ ...current, name: shop.user?.name || "", email: shop.user?.email || "", phone: shop.user?.phone || "" }));
+  }
 
   useEffect(() => {
     const next = params.get("next");

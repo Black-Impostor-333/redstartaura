@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Outfit } from "next/font/google";
 import { Toaster } from "sonner";
+import { MetaPixel } from "@/components/meta-pixel";
 import { Providers } from "@/components/shop-context";
 import { Shell } from "@/components/shell";
 import { publicCatalog } from "@/lib/server/commerce";
@@ -57,6 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Providers initial={catalog}>
           <Shell>{children}</Shell>
         </Providers>
+        <MetaPixel />
         <Toaster position="top-center" />
       </body>
     </html>

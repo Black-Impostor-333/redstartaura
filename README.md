@@ -55,6 +55,7 @@ See `.env.example`. Preview keeps working until **both** the Firebase web config
 | Firebase Auth, Firestore, Storage | Web config **and** service account JSON |
 | Razorpay | `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Checkout sends the buyer to a Razorpay Payment Link. |
 | Delhivery | `DELHIVERY_API_TOKEN`. Pickup name and pincode default to the registered warehouse. |
+| Meta Pixel | Optional `NEXT_PUBLIC_META_PIXEL_ID`. If unset, the shop uses pixel `1623296322876492`. PageView, AddToCart, InitiateCheckout, and Purchase (paid Razorpay orders) fire in the browser. |
 
 `AUTH_SECRET` signs the preview session cookie. Set a long random value before anyone else can reach the server. `ADMIN_PREVIEW_PASSWORD` is only for the preview account.
 

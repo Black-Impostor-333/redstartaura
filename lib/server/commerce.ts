@@ -108,7 +108,8 @@ function quoteFrom(
 }
 
 function toPublicProduct(product: Product) {
-  const { ingredients: _ingredients, ...publicProduct } = product;
+  const { ingredients, ...publicProduct } = product;
+  void ingredients;
   return publicProduct;
 }
 
