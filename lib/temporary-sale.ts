@@ -1,7 +1,11 @@
 import type { BottleSize, Product, PublicProduct } from "@/lib/types";
 
+/** End of 10 January 2027, India time. Evening prices stop after this instant. */
+export const TEMPORARY_SALE_ENDS_AT_MS = Date.parse("2027-01-10T23:59:59.999+05:30");
+export const TEMPORARY_SALE_ENDS_LABEL = "10 January 2027";
+
 /**
- * Evening prices, every day, India time.
+ * Evening prices, India time, through 10 January 2027.
  * 7 pm is when most people are home from office, settled, and ready to wear a scent.
  * Regular prices return at 10 pm.
  */
@@ -9,11 +13,11 @@ export const EVENING_SALE_START_HOUR = 19;
 export const EVENING_SALE_END_HOUR = 22;
 export const EVENING_SALE_HOURS_LABEL = "7 to 10 pm";
 
-export const TEMPORARY_SALE_NOTE = `Evening price, ${EVENING_SALE_HOURS_LABEL} India time.`;
+export const TEMPORARY_SALE_NOTE = `Evening price, ${EVENING_SALE_HOURS_LABEL} India time, through ${TEMPORARY_SALE_ENDS_LABEL}.`;
 
-export const TEMPORARY_SALE_HEADLINE = `Evening prices, ${EVENING_SALE_HOURS_LABEL}. Save up to ₹30 a bottle after office hours.`;
+export const TEMPORARY_SALE_HEADLINE = `Evening prices, ${EVENING_SALE_HOURS_LABEL}, through ${TEMPORARY_SALE_ENDS_LABEL}. Save up to ₹30 a bottle after office hours.`;
 
-export const EVENING_SALE_INVITE = `Special bottle prices every evening, ${EVENING_SALE_HOURS_LABEL} India time — when you are home, relaxed, and ready to wear a scent.`;
+export const EVENING_SALE_INVITE = `Special bottle prices every evening, ${EVENING_SALE_HOURS_LABEL} India time, through ${TEMPORARY_SALE_ENDS_LABEL} — when you are home, relaxed, and ready to wear a scent.`;
 
 /** Regular 10 ml prices, used outside the evening window and to show the rupee saving. */
 export const REGULAR_PRICES_INR: Record<string, number> = {
@@ -44,7 +48,12 @@ function indiaHour(now: number) {
   return Number(hour);
 }
 
+export function isEveningSaleSeason(now = Date.now()) {
+  return now <= TEMPORARY_SALE_ENDS_AT_MS;
+}
+
 export function isTemporarySaleActive(now = Date.now()) {
+  if (!isEveningSaleSeason(now)) return false;
   const hour = indiaHour(now);
   return hour >= EVENING_SALE_START_HOUR && hour < EVENING_SALE_END_HOUR;
 }
@@ -58,7 +67,7 @@ export function bottleSaleSaving(productId: string, now = Date.now()) {
     regularInr: regular,
     saleInr: sale,
     saveInr: regular - sale,
-    label: `Save ₹${regular - sale} tonight, ${EVENING_SALE_HOURS_LABEL}.`,
+    label: `Save ₹${regular - sale} tonight, ${EVENING_SALE_HOURS_LABEL}, through ${TEMPORARY_SALE_ENDS_LABEL}.`,
   };
 }
 
@@ -88,7 +97,10 @@ export function withTemporarySalePrices<T extends Pick<Product, "id" | "sizes"> 
 
 export function listedShopPricesCopy(now = Date.now()) {
   if (isTemporarySaleActive(now)) {
-    return `Evening prices are on until 10 pm. Classic range: Bloom ₹99, Zest ₹99 (save ₹20), Still ₹159 (save ₹10). Mystique and Exomyst are ₹179 (save ₹20), and Ocean Mist is ₹199 (save ₹30).`;
+    return `Evening prices are on until 10 pm, through ${TEMPORARY_SALE_ENDS_LABEL}. Classic range: Bloom ₹99, Zest ₹99 (save ₹20), Still ₹159 (save ₹10). Mystique and Exomyst are ₹179 (save ₹20), and Ocean Mist is ₹199 (save ₹30).`;
   }
-  return `Classic range: Bloom ₹99, Zest ₹119, Still ₹169. Mystique and Exomyst are ₹199, and Ocean Mist is ₹229. ${EVENING_SALE_INVITE}`;
+  if (isEveningSaleSeason(now)) {
+    return `Classic range: Bloom ₹99, Zest ₹119, Still ₹169. Mystique and Exomyst are ₹199, and Ocean Mist is ₹229. ${EVENING_SALE_INVITE}`;
+  }
+  return "Classic range: Bloom ₹99, Zest ₹119, Still ₹169. Mystique and Exomyst are ₹199, and Ocean Mist is ₹229.";
 }
