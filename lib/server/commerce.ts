@@ -7,6 +7,7 @@ import { REMEMBERED_CODE, hasPaidRemembered, rememberedStillDiscount, type Remem
 import { isIndianMobile, normalizeEmail, normalizePhone, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, PINCODE_UNSERVICEABLE_MESSAGE } from "@/lib/india";
 import { makeOrderId } from "@/lib/format";
 import { cartLineKey, lineUnitPrice, sizeLabelWithPremium } from "@/lib/premium-bottle";
+import { withTemporarySalePrices } from "@/lib/temporary-sale";
 import { ShopError } from "@/lib/server/errors";
 import { isAdminEmail, isLive, paymentsMode, shippingMode } from "@/lib/server/mode";
 import { readState, updateState, type AppState } from "@/lib/server/persist";
@@ -40,8 +41,9 @@ function quoteFrom(
 ) {
   const lines: OrderItem[] = [];
   for (const item of items) {
-    const product = state.products.find((entry) => entry.id === item.productId);
-    if (!product || !isListed(product)) throw new ShopError("A fragrance in this order is not listed.");
+    const found = state.products.find((entry) => entry.id === item.productId);
+    if (!found || !isListed(found)) throw new ShopError("A fragrance in this order is not listed.");
+    const product = withTemporarySalePrices(found);
     const size = product.sizes.find((entry) => entry.id === item.sizeId && entry.active);
     if (!size) throw new ShopError(`${product.name} is not available in that size.`);
     if (item.qty > size.stock) throw new ShopError(`${product.name} has ${size.stock} left.`);
@@ -87,7 +89,7 @@ function toPublicProduct(product: Product) {
 export async function publicCatalog() {
   const state = await readState();
   return {
-    products: state.products.filter(isShopVisible).map(toPublicProduct),
+    products: state.products.filter(isShopVisible).map((product) => toPublicProduct(withTemporarySalePrices(product))),
     content: state.content,
     offers: withHouseOffers(state.discounts)
       .filter((discount) => discount.active)

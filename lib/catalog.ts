@@ -12,6 +12,9 @@ import type { DiscountCode, HomeContent, InventoryItem, Product } from "@/lib/ty
  * - AURA EXOMYST ₹199
  * - AURA OCEAN MIST ₹229
  *
+ * Temporary shop prices until 10 January 2027 (see lib/temporary-sale.ts):
+ * Zest and Bloom ₹99, Still ₹159, Mystique and Exomyst ₹179, Ocean Mist ₹199.
+ *
  * Coming soon (visible, not buyable):
  * - AURA MIDNIGHT, AURA ZEST COOL, AURA ZESTER, AURA STILL EXOCOOL
  * - AURA ZEST ICE, AURA YLANG MYSTIQUE, AURA HERBAL NOIR

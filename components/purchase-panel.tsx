@@ -8,6 +8,7 @@ import { formatInr } from "@/lib/format";
 import { PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN } from "@/lib/india";
 import { activeSizes } from "@/lib/pricing";
 import { PREMIUM_BOTTLE_DETAIL, PREMIUM_BOTTLE_INR, PREMIUM_BOTTLE_LABEL, lineUnitPrice } from "@/lib/premium-bottle";
+import { TEMPORARY_SALE_NOTE, TEMPORARY_SALE_PRICES_INR, isTemporarySaleActive } from "@/lib/temporary-sale";
 import type { PublicProduct, Serviceability } from "@/lib/types";
 
 export function PurchasePanel({ product }: { product: PublicProduct }) {
@@ -73,6 +74,9 @@ export function PurchasePanel({ product }: { product: PublicProduct }) {
           <p className="mt-2 text-sm text-muted">
             Includes {formatInr(PREMIUM_BOTTLE_INR)} for the {PREMIUM_BOTTLE_LABEL.toLowerCase()}.
           </p>
+        ) : null}
+        {isTemporarySaleActive() && product.id in TEMPORARY_SALE_PRICES_INR ? (
+          <p className="mt-2 text-sm text-gold">{TEMPORARY_SALE_NOTE}</p>
         ) : null}
         {size.priceIsPlaceholder ? <p className="mt-2 text-sm text-gold">This price is a placeholder until it is confirmed.</p> : null}
         <p className="mt-2 text-sm text-muted">{soldOut ? "Currently unavailable" : `${size.stock} in the atelier`}</p>

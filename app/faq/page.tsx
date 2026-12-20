@@ -1,45 +1,51 @@
 import type { Metadata } from "next";
 import { perfumeBatches, perfumeLongevity, stillOnSkin, zestOnSkin } from "@/components/perfume-care";
 import { REMEMBERED_REPEAT_MESSAGE } from "@/lib/remembered";
+import { listedShopPricesCopy } from "@/lib/temporary-sale";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "FAQ",
   description: "Shipping, returns, and product questions for AURA eaux de parfum.",
 };
 
-const groups = [
-  {
-    title: "Shipping",
-    items: [
-      ["Where do you ship?", "Across India. Enter your pincode at checkout, or on the fragrance page, and we check serviceability. When Delhivery is connected, that check and the waybill are live. Until then, a preview courier stands in."],
-      ["How long does it take?", "Checkout offers Delhivery Express and Surface when both are available for your pincode. Express is usually about two to three working days; Surface is usually about three to five. The estimate is a guide, not a promise from the courier."],
-      ["What does shipping cost?", "Shipping is calculated at checkout from your pincode for each delivery speed. The charge for the plan you choose is added to the total before you pay."],
-      ["How do I track?", "Use the order id with the email or phone from checkout. The page shows the status, the airway bill, and the courier once a shipment exists."],
-    ],
-  },
-  {
-    title: "Returns",
-    items: [
-      ["Can I return a bottle?", "Unopened bottles can be returned within 7 days of delivery. Opened fragrances are final sale, for hygiene. If a bottle arrives damaged or is not what you ordered, write to us with the order id and we will replace it or refund it."],
-      ["How do refunds work?", "Approved refunds go back to the original Razorpay payment. In preview mode no money moves."],
-    ],
-  },
-  {
-    title: "The fragrances",
-    items: [
-      ["What size is this?", "10 ml eau de parfum. The catalogue can hold other sizes later. Only sizes marked active are for sale."],
-      ["Are the notes the ingredient list?", "No. Notes describe the scent. The carton carries the full ingredient list; we do not publish formula copy on the product pages. Every listed bottle is alcohol-based and for external use."],
-      ["Why are some names missing?", "Midnight, Zest Cool, Zester, Still Exocool, Zest Ice, Ylang Mystique, Herbal Noir, Zest Enhanced, and Ocean Mist Enhanced are coming soon — visible in the shop, not buyable yet. Still Fresh, Luxe, and Still Dark stay unlisted until they are safety-checked and priced. Classic range: Bloom ₹99, Zest ₹119, Still ₹169. Mystique and Exomyst are ₹199, and Ocean Mist is ₹229."],
-      ["Is the price inclusive?", "Prices are in INR and include applicable taxes."],
-      ["How does REMEMBERED work?", `Ten percent off the house. ${REMEMBERED_REPEAT_MESSAGE}`],
-      ["How long does the perfume last?", perfumeLongevity],
-      ["Do batches smell exactly the same?", perfumeBatches],
-      ["How do Still and Zest change on skin?", `${stillOnSkin} ${zestOnSkin}`],
-    ],
-  },
-];
+function faqGroups() {
+  return [
+    {
+      title: "Shipping",
+      items: [
+        ["Where do you ship?", "Across India. Enter your pincode at checkout, or on the fragrance page, and we check serviceability. When Delhivery is connected, that check and the waybill are live. Until then, a preview courier stands in."],
+        ["How long does it take?", "Checkout offers Delhivery Express and Surface when both are available for your pincode. Express is usually about two to three working days; Surface is usually about three to five. The estimate is a guide, not a promise from the courier."],
+        ["What does shipping cost?", "Shipping is calculated at checkout from your pincode for each delivery speed. The charge for the plan you choose is added to the total before you pay."],
+        ["How do I track?", "Use the order id with the email or phone from checkout. The page shows the status, the airway bill, and the courier once a shipment exists."],
+      ],
+    },
+    {
+      title: "Returns",
+      items: [
+        ["Can I return a bottle?", "Unopened bottles can be returned within 7 days of delivery. Opened fragrances are final sale, for hygiene. If a bottle arrives damaged or is not what you ordered, write to us with the order id and we will replace it or refund it."],
+        ["How do refunds work?", "Approved refunds go back to the original Razorpay payment. In preview mode no money moves."],
+      ],
+    },
+    {
+      title: "The fragrances",
+      items: [
+        ["What size is this?", "10 ml eau de parfum. The catalogue can hold other sizes later. Only sizes marked active are for sale."],
+        ["Are the notes the ingredient list?", "No. Notes describe the scent. The carton carries the full ingredient list; we do not publish formula copy on the product pages. Every listed bottle is alcohol-based and for external use."],
+        ["Why are some names missing?", `Midnight, Zest Cool, Zester, Still Exocool, Zest Ice, Ylang Mystique, Herbal Noir, Zest Enhanced, and Ocean Mist Enhanced are coming soon — visible in the shop, not buyable yet. Still Fresh, Luxe, and Still Dark stay unlisted until they are safety-checked and priced. ${listedShopPricesCopy()}`],
+        ["Is the price inclusive?", "Prices are in INR and include applicable taxes."],
+        ["How does REMEMBERED work?", `Ten percent off the house. ${REMEMBERED_REPEAT_MESSAGE}`],
+        ["How long does the perfume last?", perfumeLongevity],
+        ["Do batches smell exactly the same?", perfumeBatches],
+        ["How do Still and Zest change on skin?", `${stillOnSkin} ${zestOnSkin}`],
+      ],
+    },
+  ];
+}
 
 export default function FaqPage() {
+  const groups = faqGroups();
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <p className="eyebrow text-muted">Questions</p>

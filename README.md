@@ -13,6 +13,8 @@ The shop lists these fragrances:
 | AURA EXOMYST | ₹199 | Confirmed, listed |
 | AURA OCEAN MIST | ₹229 | Confirmed, listed |
 
+Until 10 January 2027 the shop shows temporary prices: Zest and Bloom ₹99, Still ₹159, Mystique and Exomyst ₹179, Ocean Mist ₹199. Regular prices return after that date.
+
 Midnight, Zest Cool, Zester, Still Exocool, Zest Ice, Ylang Mystique, Herbal Noir, Zest Enhanced, and Ocean Mist Enhanced can appear as Coming Soon. AURA STILL FRESH, AURA LUXE, and AURA STILL DARK stay unlisted at a **placeholder** of ₹150 until priced and safety-checked. Buyable bottles need **Listed** and **Safety-checked** on, with **Coming soon** off.
 
 ## Run it
