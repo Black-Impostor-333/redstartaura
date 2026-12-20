@@ -184,6 +184,11 @@ export type ContactMessage = {
   phone: string;
   message: string;
   createdAt: string;
+  kind?: "contact" | "feedback";
+  fragrance?: string;
+  /** True when the note matches a paid AURA order. */
+  fromBuyer?: boolean;
+  orderId?: string;
 };
 
 export type StoredUser = {

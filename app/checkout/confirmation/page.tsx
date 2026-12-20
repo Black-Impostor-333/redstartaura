@@ -144,9 +144,14 @@ function Confirmation() {
       ) : (
         <p className="mt-4 text-muted">If you just paid, the confirmation is stored in this browser. You can also track it with the order id.</p>
       )}
-      <Link href="/track" className="mt-8 inline-flex text-[11px] uppercase tracking-[0.2em]">
-        Track this order
-      </Link>
+      <div className="mt-8 flex flex-wrap gap-6">
+        <Link href="/track" className="inline-flex text-[11px] uppercase tracking-[0.2em]">
+          Track this order
+        </Link>
+        <Link href="/feedback" className="inline-flex text-[11px] uppercase tracking-[0.2em]">
+          Share buyer feedback
+        </Link>
+      </div>
     </div>
   );
 }

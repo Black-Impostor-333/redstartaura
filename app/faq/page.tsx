@@ -39,6 +39,7 @@ function faqGroups() {
         ["How does REMEMBERED work?", `Ten percent off the house. ${REMEMBERED_REPEAT_MESSAGE}`],
         ["How long does the perfume last?", perfumeLongevity],
         ["Do batches smell exactly the same?", perfumeBatches],
+        ["Do you read customer feedback?", "Yes. We read each of our customer feedbacks and improve our products accordingly. Each batch is better than the previous one, and different. Feedback from customers who have already purchased is more valuable than feedback from those who have not. Share a note on the Feedback page."],
         ["How do Still and Zest change on skin?", `${stillOnSkin} ${zestOnSkin}`],
       ],
     },

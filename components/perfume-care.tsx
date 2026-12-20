@@ -2,7 +2,7 @@ export const perfumeLongevity =
   "Worn on skin, these perfumes are long-lasting. They typically last up to 12 hours, and they can go on for as long as 24.";
 
 export const perfumeBatches =
-  "They are handmade in small batches. The strength may vary slightly from batch to batch.";
+  "They are handmade in small batches. The strength may vary slightly from batch to batch. We read each of our customer feedbacks and improve our products accordingly. Each batch is better than the previous one, and different.";
 
 export const stillOnSkin = "A scent evolves on skin over time. Still turns sweeter as the hours pass.";
 

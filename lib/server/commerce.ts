@@ -29,6 +29,28 @@ import type {
   ShippingPlan,
 } from "@/lib/types";
 
+export function matchPaidPurchase(
+  orders: Order[],
+  input: { email: string; phone?: string; orderId?: string; userId?: string },
+) {
+  const email = normalizeEmail(input.email);
+  const phone = normalizePhone(input.phone || "");
+  const phoneOk = isIndianMobile(phone);
+  const paid = orders.filter((order) => order.paymentStatus === "paid");
+  const samePerson = (order: Order) => {
+    if (input.userId && order.userId && order.userId === input.userId) return true;
+    if (email && normalizeEmail(order.email || order.address.email) === email) return true;
+    const orderPhone = normalizePhone(order.phone || order.address.phone || "");
+    return Boolean(phoneOk && isIndianMobile(orderPhone) && orderPhone === phone);
+  };
+  const wanted = input.orderId?.trim().toUpperCase() ?? "";
+  if (wanted) {
+    const named = paid.find((order) => order.id.toUpperCase() === wanted && samePerson(order));
+    if (named) return named;
+  }
+  return paid.find(samePerson) ?? null;
+}
+
 const PACKAGING = ["pkg-bottle-10", "pkg-cap-10", "pkg-carton-10", "pkg-tissue"];
 
 type QuoteItem = { productId: string; sizeId: string; qty: number; premiumBottle?: boolean };
@@ -860,8 +882,28 @@ export async function fillProfileFromCheckout(user: SessionUser, name: string, p
   return updateProfile(user, nextName, nextPhone);
 }
 
-export async function saveMessage(input: { name: string; email: string; phone: string; message: string }) {
-  const message = { id: `msg_${randomUUID()}`, ...input, createdAt: new Date().toISOString() };
+export async function saveMessage(input: {
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  kind?: "contact" | "feedback";
+  fragrance?: string;
+  fromBuyer?: boolean;
+  orderId?: string;
+}) {
+  const message = {
+    id: `msg_${randomUUID()}`,
+    name: input.name,
+    email: input.email,
+    phone: input.phone,
+    message: input.message,
+    kind: input.kind ?? "contact",
+    fragrance: input.fragrance?.trim() || undefined,
+    fromBuyer: input.fromBuyer || undefined,
+    orderId: input.orderId?.trim() || undefined,
+    createdAt: new Date().toISOString(),
+  };
   await updateState((state) => {
     state.messages.unshift(message);
   });

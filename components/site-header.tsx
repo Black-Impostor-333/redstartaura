@@ -10,6 +10,7 @@ const links = [
   { href: "/shop", label: "Shop" },
   { href: "/story", label: "Our Story" },
   { href: "/faq", label: "FAQ" },
+  { href: "/feedback", label: "Feedback" },
   { href: "/contact", label: "Contact" },
 ];
 

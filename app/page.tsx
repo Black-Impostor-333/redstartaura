@@ -82,6 +82,18 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      <section className="border-t border-line">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <p className="eyebrow text-muted">Customer feedback</p>
+          <h2 className="mt-3 max-w-2xl font-serif text-5xl leading-none">We read each feedback.</h2>
+          <p className="mt-4 max-w-2xl text-lg leading-8">
+            We read each of our customer feedbacks and improve our products accordingly. Each batch is better than the previous one, and different. Feedback from customers who have already purchased is more valuable than feedback from those who have not.
+          </p>
+          <Link href="/feedback" className="mt-8 inline-flex min-h-11 items-center bg-navy px-5 text-[11px] uppercase tracking-[0.22em] text-ice">
+            Share feedback
+          </Link>
+        </div>
+      </section>
       <section className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:grid-cols-3 sm:px-6">
         {[
           ["10 ml", "Eau de parfum, sized to be worn before it is owned."],

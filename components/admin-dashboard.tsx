@@ -714,14 +714,20 @@ function Homepage({ content, onSave }: { content: HomeContent; onSave: (content:
 
 function Messages({ messages }: { messages: ContactMessage[] }) {
   if (!messages.length) return <p className="text-muted">No messages yet.</p>;
+  const ranked = [...messages].sort((left, right) => Number(Boolean(right.fromBuyer)) - Number(Boolean(left.fromBuyer)));
   return (
     <div className="space-y-4">
-      {messages.map((message) => (
+      {ranked.map((message) => (
         <article key={message.id} className="border border-line p-4">
-          <p className="font-medium">{message.name}</p>
+          <p className="font-medium">
+            {message.name}
+            {message.fromBuyer ? " · Buyer feedback" : message.kind === "feedback" ? " · Feedback" : ""}
+          </p>
           <p className="text-sm text-muted">
             {message.email}
-            {message.phone ? ` · ${message.phone}` : ""} · {formatWhen(message.createdAt)}
+            {message.phone ? ` · ${message.phone}` : ""}
+            {message.fragrance ? ` · ${message.fragrance}` : ""}
+            {message.orderId ? ` · ${message.orderId}` : ""} · {formatWhen(message.createdAt)}
           </p>
           <p className="mt-3 text-sm leading-6">{message.message}</p>
         </article>

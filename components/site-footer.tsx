@@ -8,6 +8,7 @@ const columns = [
       ["Shop", "/shop"],
       ["Our Story", "/story"],
       ["FAQ", "/faq"],
+      ["Feedback", "/feedback"],
       ["Contact", "/contact"],
     ],
   },

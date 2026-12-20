@@ -50,6 +50,16 @@ export const contactSchema = z.object({
   company: z.string().max(80).optional().default(""),
 });
 
+export const feedbackSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name").max(80),
+  email: z.string().trim().email("Enter a valid email").max(120).transform(normalizeEmail),
+  phone: optionalPhoneSchema.optional().default(""),
+  fragrance: z.string().trim().max(80).optional().default(""),
+  orderId: z.string().trim().max(40).optional().default(""),
+  message: z.string().trim().min(10, "Write a little about the fragrance").max(2000),
+  company: z.string().max(80).optional().default(""),
+});
+
 export const authSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   email: z.string().trim().email("Enter a valid email").max(120).transform(normalizeEmail),
