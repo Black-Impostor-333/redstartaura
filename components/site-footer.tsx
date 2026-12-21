@@ -37,6 +37,7 @@ export function SiteFooter() {
           <Mark className="h-10 w-10 text-navy" />
           <p className="mt-4 max-w-xs font-serif text-3xl leading-none">Be remembered.</p>
           <p className="mt-4 max-w-xs text-sm leading-6 text-muted">10 ml eaux de parfum. One house. Ships across India.</p>
+          <p className="mt-3 max-w-xs text-xs leading-5 text-muted">Prepaid with Razorpay. Dispatched through Delhivery, with a tracking ID when the waybill is assigned.</p>
         </div>
         {columns.map((column) => (
           <div key={column.title}>

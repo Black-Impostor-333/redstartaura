@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { OfferStrip } from "@/components/offer-strip";
 import { ProductCard } from "@/components/product-card";
+import { TrustBadges } from "@/components/trust-badges";
 import { publicCatalog } from "@/lib/server/commerce";
 import { FAMILY_ORDER, SELECT_SAVE_OFFERS, isComingSoon, isListed } from "@/lib/pricing";
 import { EVENING_SALE_INVITE, TEMPORARY_SALE_HEADLINE, isEveningSaleSeason, isTemporarySaleActive } from "@/lib/temporary-sale";
@@ -36,15 +38,21 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <p className="mt-3 max-w-xl text-sm text-muted">
         {SELECT_SAVE_OFFERS.map((offer) => offer.label).join(" ")} These offers stay on. The better offer applies once.
       </p>
-      <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3" aria-label="Scent families">
-        <Link href="/shop" className={`text-[11px] uppercase tracking-[0.18em] ${current ? "text-muted" : "border-b border-navy pb-1"}`} aria-current={current ? undefined : "page"}>
+      <div className="mt-6">
+        <OfferStrip />
+      </div>
+      <div className="mt-5">
+        <TrustBadges />
+      </div>
+      <div className="mt-8 flex flex-wrap gap-2" aria-label="Scent families">
+        <Link href="/shop" className={`family-chip ${current ? "" : "is-active"}`} aria-current={current ? undefined : "page"}>
           All
         </Link>
         {families.map((name) => (
           <Link
             key={name}
             href={`/shop?family=${encodeURIComponent(name)}`}
-            className={`text-[11px] uppercase tracking-[0.18em] ${current === name ? "border-b border-navy pb-1" : "text-muted"}`}
+            className={`family-chip ${current === name ? "is-active" : ""}`}
             aria-current={current === name ? "page" : undefined}
           >
             {name}
@@ -52,7 +60,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         ))}
       </div>
       {visible.length ? (
-        <div className="mt-12 grid gap-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -64,7 +72,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         <section className="mt-20">
           <p className="eyebrow text-muted">Next from the house</p>
           <h2 className="mt-3 font-serif text-4xl">Coming soon</h2>
-          <div className="mt-10 grid gap-12 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {soon.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { DiscoverAura } from "@/components/discover-aura";
+import { FindYourScent } from "@/components/find-your-scent";
+import { OfferStrip } from "@/components/offer-strip";
 import { ProductCard } from "@/components/product-card";
+import { TrustBadges } from "@/components/trust-badges";
 import { publicCatalog } from "@/lib/server/commerce";
 import { SELECT_SAVE_OFFERS, isComingSoon, isListed } from "@/lib/pricing";
 import { EVENING_SALE_INVITE, TEMPORARY_SALE_HEADLINE, isEveningSaleSeason, isTemporarySaleActive } from "@/lib/temporary-sale";
@@ -14,21 +17,30 @@ export default async function HomePage() {
   const soon = products.filter(isComingSoon);
   return (
     <>
-      <section className="bg-navy text-ice">
+      <section className="hero-luxury bg-navy text-ice">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
           <div className="rise">
             <p className="eyebrow text-silver">{content.announcement}</p>
+            <div className="gold-rule mt-4" />
             {isEveningSaleSeason() ? (
               <p className="mt-3 text-sm text-silver">{isTemporarySaleActive() ? TEMPORARY_SALE_HEADLINE : EVENING_SALE_INVITE}</p>
             ) : null}
             <p className="mt-3 text-sm text-silver">{SELECT_SAVE_OFFERS.map((offer) => offer.label).join(" ")} These offers stay on.</p>
             <h1 className="mt-6 max-w-xl font-serif text-5xl leading-[0.95] font-medium tracking-tight sm:text-7xl">{content.heroLine}</h1>
             <p className="mt-6 text-[12px] tracking-[0.42em] text-silver">{content.tagline}</p>
-            <Link href="/shop" className="mt-10 inline-flex min-h-12 items-center bg-ice px-6 text-[11px] uppercase tracking-[0.22em] text-navy">
-              {content.cta}
-            </Link>
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link href="/shop" className="hero-cta inline-flex min-h-12 w-full items-center justify-center bg-ice px-6 text-[11px] uppercase tracking-[0.22em] text-navy sm:w-auto">
+                {content.cta}
+              </Link>
+              <a href="#find-your-scent" className="inline-flex min-h-12 w-full items-center justify-center border border-silver/50 px-6 text-[11px] uppercase tracking-[0.22em] text-ice sm:w-auto">
+                Find your scent
+              </a>
+            </div>
+            <div className="mt-8">
+              <TrustBadges tone="dark" />
+            </div>
           </div>
-          <div className="rise rise-delay relative min-h-[320px] sm:min-h-[460px]">
+          <div className="rise rise-delay hero-frame relative min-h-[320px] sm:min-h-[460px]">
             <Image
               src="/products/aura-hero.jpg"
               alt="Three AURA eaux de parfum — citrus, floral, and amber — on midnight stone"
@@ -40,6 +52,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      <FindYourScent />
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <div className="flex items-end justify-between gap-6">
           <div>
@@ -50,7 +63,10 @@ export default async function HomePage() {
             View all
           </Link>
         </div>
-        <div className="mt-12 grid gap-12 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6">
+          <OfferStrip />
+        </div>
+        <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {listed.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -59,7 +75,7 @@ export default async function HomePage() {
           <div className="mt-20">
             <p className="eyebrow text-muted">Next from the house</p>
             <h2 className="mt-3 font-serif text-4xl">Coming soon</h2>
-            <div className="mt-10 grid gap-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {soon.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

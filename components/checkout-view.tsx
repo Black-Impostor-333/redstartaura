@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button, Field, Input, Select } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
@@ -10,6 +10,7 @@ import { formatInr } from "@/lib/format";
 import { INDIAN_STATES, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, isIndianMobile, normalizePhone } from "@/lib/india";
 import { SELECT_SAVE_OFFERS, applyDiscount, quantityOffer } from "@/lib/pricing";
 import { REMEMBERED_CODE, REMEMBERED_REPEAT_MESSAGE, rememberedStillDiscount } from "@/lib/remembered";
+import { trackInitiateCheckout } from "@/lib/meta-pixel";
 import { cartLineKey, lineUnitPrice } from "@/lib/premium-bottle";
 import type { CartLine, Order, Serviceability, ShippingPlan } from "@/lib/types";
 
@@ -39,28 +40,34 @@ export function CheckoutView() {
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Fields>({});
   const [paying, setPaying] = useState(false);
-  const [rememberedUsed, setRememberedUsed] = useState(false);
+  const [rememberedUsedState, setRememberedUsed] = useState(false);
+  const rememberedUsed = code.trim().toUpperCase() === REMEMBERED_CODE ? rememberedUsedState : false;
+  const checkoutTracked = useRef(false);
 
   useEffect(() => {
     if (mode !== "now") return;
-    try {
-      const parsed = JSON.parse(sessionStorage.getItem("aura.buynow") || "[]") as CartLine[];
-      setBuyNow(Array.isArray(parsed) ? parsed : []);
-    } catch {
-      setBuyNow([]);
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        const parsed = JSON.parse(sessionStorage.getItem("aura.buynow") || "[]") as CartLine[];
+        setBuyNow(Array.isArray(parsed) ? parsed : []);
+      } catch {
+        setBuyNow([]);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [mode]);
 
-  useEffect(() => {
-    if (shop.user) {
-      setForm((current) => ({
-        ...current,
-        fullName: current.fullName || shop.user?.name || "",
-        email: current.email || shop.user?.email || "",
-        phone: current.phone || shop.user?.phone || "",
-      }));
-    }
-  }, [shop.user]);
+  const signedInId = shop.user?.id ?? "";
+  const [seenUserId, setSeenUserId] = useState(signedInId);
+  if (shop.user && signedInId !== seenUserId) {
+    setSeenUserId(signedInId);
+    setForm((current) => ({
+      ...current,
+      fullName: current.fullName || shop.user?.name || "",
+      email: current.email || shop.user?.email || "",
+      phone: current.phone || shop.user?.phone || "",
+    }));
+  }
 
   const lines = mode === "now" ? buyNow : shop.cart;
   const rows = useMemo(() => {
@@ -76,6 +83,16 @@ export function CheckoutView() {
 
   const subtotal = rows.reduce((sum, row) => sum + lineUnitPrice(row.size.priceInr, row.line.premiumBottle) * row.line.qty, 0);
   const units = rows.reduce((sum, row) => sum + row.line.qty, 0);
+
+  useEffect(() => {
+    if (!rows.length || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    trackInitiateCheckout({
+      ids: rows.map((row) => row.product.id),
+      value: subtotal,
+      numItems: units,
+    });
+  }, [rows, subtotal, units]);
   const discountQuote = applyDiscount(
     subtotal,
     shop.offers.map((offer) => ({ ...offer, active: true })),
@@ -161,7 +178,6 @@ export function CheckoutView() {
 
   useEffect(() => {
     if (code.trim().toUpperCase() !== REMEMBERED_CODE) {
-      setRememberedUsed(false);
       return;
     }
     let cancelled = false;

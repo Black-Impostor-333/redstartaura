@@ -59,7 +59,10 @@ export function AdminDashboard() {
 
   useEffect(() => {
     if (!shop.authReady || !shop.user?.admin) return;
-    void load();
+    const timer = window.setTimeout(() => {
+      void load();
+    }, 0);
+    return () => window.clearTimeout(timer);
     // load uses the latest authFetch; authReady gates the first call.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shop.authReady, shop.user?.admin]);
@@ -564,7 +567,11 @@ function FragranceForm({
 
 function Stock({ items, onSave }: { items: InventoryItem[]; onSave: (items: InventoryItem[]) => void }) {
   const [rows, setRows] = useState(items);
-  useEffect(() => setRows(items), [items]);
+  const [source, setSource] = useState(items);
+  if (source !== items) {
+    setSource(items);
+    setRows(items);
+  }
   return (
     <div className="space-y-4">
       {rows.map((item, index) => {
@@ -641,7 +648,11 @@ function Customers({ customers }: { customers: CustomerRow[] }) {
 
 function Codes({ discounts, onSave }: { discounts: DiscountCode[]; onSave: (discounts: DiscountCode[]) => void }) {
   const [rows, setRows] = useState(discounts);
-  useEffect(() => setRows(discounts), [discounts]);
+  const [source, setSource] = useState(discounts);
+  if (source !== discounts) {
+    setSource(discounts);
+    setRows(discounts);
+  }
   return (
     <div className="space-y-4">
       {rows.map((code, index) => (
@@ -688,7 +699,11 @@ function Codes({ discounts, onSave }: { discounts: DiscountCode[]; onSave: (disc
 
 function Homepage({ content, onSave }: { content: HomeContent; onSave: (content: HomeContent) => void }) {
   const [form, setForm] = useState(content);
-  useEffect(() => setForm(content), [content]);
+  const [source, setSource] = useState(content);
+  if (source !== content) {
+    setSource(content);
+    setForm(content);
+  }
   const fields: Array<keyof HomeContent> = ["heroLine", "tagline", "cta", "announcement", "storyTitle", "storyTeaser"];
   return (
     <form

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Field, Input } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
@@ -27,7 +27,8 @@ export function PurchasePanel({ product: listed }: { product: PublicProduct }) {
   const [pincode, setPincode] = useState("");
   const [service, setService] = useState<Serviceability | null>(null);
   const [checking, setChecking] = useState(false);
-  const size = useMemo(() => sizes.find((entry) => entry.id === sizeId) ?? sizes[0], [sizeId, sizes]);
+  const [added, setAdded] = useState(false);
+  const size = sizes.find((entry) => entry.id === sizeId) ?? sizes[0];
   const unitPrice = size ? lineUnitPrice(size.priceInr, premiumBottle) : 0;
   const saving = bottleSaleSaving(product.id, pricedAt);
 
@@ -137,8 +138,16 @@ export function PurchasePanel({ product: listed }: { product: PublicProduct }) {
         />
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button className="flex-1" disabled={soldOut} onClick={() => shop.addToCart(cartLine(), product.name)}>
-          Add to bag
+        <Button
+          className="flex-1"
+          disabled={soldOut}
+          onClick={() => {
+            shop.addToCart(cartLine(), product.name);
+            setAdded(true);
+            window.setTimeout(() => setAdded(false), 1600);
+          }}
+        >
+          {added ? "Added to bag" : "Add to bag"}
         </Button>
         <Button variant="line" className="flex-1" disabled={soldOut} onClick={buyNow}>
           Buy now

@@ -26,7 +26,7 @@ export function SiteHeader({ admin = false }: { admin?: boolean }) {
           Preview mode · payments and shipping are simulated until the keys are connected
         </p>
       ) : null}
-      <div className="border-b border-line bg-ice/95 backdrop-blur">
+      <div className="border-b border-line bg-ice/95 shadow-[0_1px_0_rgba(154,123,60,0.28)] backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="text-navy" aria-label="AURA home">
             <Wordmark />
@@ -48,7 +48,7 @@ export function SiteHeader({ admin = false }: { admin?: boolean }) {
             <Link href="/cart" className="text-[11px] uppercase tracking-[0.2em] text-ink" aria-label={count ? `Bag, ${count} items` : "Bag"}>
               Bag{count ? ` ${count}` : ""}
             </Link>
-            <button type="button" className="text-[11px] uppercase tracking-[0.2em] md:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(true)}>
+            <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center text-[11px] uppercase tracking-[0.2em] md:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(true)}>
               Menu
             </button>
           </div>
@@ -61,7 +61,7 @@ export function SiteHeader({ admin = false }: { admin?: boolean }) {
               {link.label}
             </Link>
           ))}
-          <Link href="/track" onClick={() => setOpen(false)} className="text-[11px] uppercase tracking-[0.2em] text-muted">
+          <Link href="/track" onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.2em] text-muted">
             Track an order
           </Link>
         </nav>

@@ -19,7 +19,7 @@ export function DiscoverAura() {
             <Link
               key={profile.slug}
               href={`/product/${profile.slug}`}
-              className="block border border-silver/30 bg-ice p-6 text-navy transition hover:border-silver"
+              className="block border border-silver/30 bg-ice p-6 text-navy shadow-[0_0_0_1px_rgba(154,123,60,0.12)] transition hover:border-gold"
             >
               <p className="text-[11px] uppercase tracking-[0.2em]">{profile.index}</p>
               <p className="mt-5 text-[11px] tracking-[0.16em] text-muted">{profile.notes}</p>
