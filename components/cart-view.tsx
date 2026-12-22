@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { HouseOffers } from "@/components/house-offers";
 import { Button } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
@@ -31,6 +32,7 @@ export function CartView() {
         <Link href="/shop" className="mt-8 inline-flex min-h-11 items-center bg-navy px-5 text-[11px] uppercase tracking-[0.22em] text-ice">
           Explore the collection
         </Link>
+        <HouseOffers offers={shop.offers} showRememberedRule className="mt-10 text-left" />
       </div>
     );
   }
@@ -78,6 +80,7 @@ export function CartView() {
         </ul>
       </div>
       <aside className="h-fit border border-line bg-paper p-6">
+        <HouseOffers offers={shop.offers} showRememberedRule className="mb-6" />
         <p className="eyebrow text-muted">Summary</p>
         <p className="mt-4 flex justify-between text-sm">
           <span>Subtotal</span>

@@ -69,7 +69,8 @@ export function StickyBagBar() {
             {summary.quantity.discount > 0 ? `${summary.quantity.label} ` : "Select three, save ₹30. Select six, save ₹60. "}
             {remaining > 0
               ? `Add ${formatInr(remaining)} more for ${atelier.code}: ${atelier.label}.`
-              : `${atelier.code} is ready at checkout: ${atelier.label}.`}
+              : `${atelier.code} is ready at checkout: ${atelier.label}.`}{" "}
+            Code REMEMBERED: Ten percent off the house.
           </p>
         </div>
         <div className="hidden sm:block">
