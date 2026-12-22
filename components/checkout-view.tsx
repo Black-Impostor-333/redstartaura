@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { HouseOffers } from "@/components/house-offers";
 import { Button, Field, Input, Select } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
@@ -313,6 +314,7 @@ export function CheckoutView() {
         <Link href="/shop" className="mt-6 inline-block text-[11px] uppercase tracking-[0.2em]">
           Return to the shop
         </Link>
+        <HouseOffers offers={shop.offers} showRememberedRule className="mt-10 text-left" />
       </div>
     );
   }
@@ -406,6 +408,7 @@ export function CheckoutView() {
             </div>
           </fieldset>
         ) : null}
+        <HouseOffers offers={shop.offers} showRememberedRule />
         <Field label="Discount code" htmlFor="code" error={fields.discountCode || discountError}>
           <Input id="code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder={shop.offers[0]?.code || "Code"} />
         </Field>

@@ -264,6 +264,12 @@ body[data-bag-bar="1"] {
   box-shadow: 0 0 0 1px #e3e0d8;
 }
 
+.house-offers {
+  border: 1px solid rgba(154, 123, 60, 0.45);
+  background: rgba(154, 123, 60, 0.08);
+  padding: 1.15rem 1.25rem;
+}
+
 .offer-strip {
   display: flex;
   flex-wrap: wrap;

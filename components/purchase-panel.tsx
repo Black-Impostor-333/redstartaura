@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { HouseOffers } from "@/components/house-offers";
 import { Button, Field, Input } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
@@ -153,6 +154,7 @@ export function PurchasePanel({ product: listed }: { product: PublicProduct }) {
           Buy now
         </Button>
       </div>
+      <HouseOffers offers={shop.offers} showRememberedRule />
       <form
         className="border-t border-line pt-6"
         onSubmit={(event) => {
