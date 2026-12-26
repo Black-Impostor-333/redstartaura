@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { Wordmark } from "@/components/logo";
 import { Sheet } from "@/components/ui";
 import { useShop } from "@/components/shop-context";
@@ -38,7 +39,8 @@ export function SiteHeader({ admin = false }: { admin?: boolean }) {
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <LanguageSwitcher compact />
             <Link href="/track" className="hidden text-[11px] uppercase tracking-[0.2em] text-muted hover:text-ink sm:inline">
               Track
             </Link>
@@ -61,6 +63,7 @@ export function SiteHeader({ admin = false }: { admin?: boolean }) {
               {link.label}
             </Link>
           ))}
+          <LanguageSwitcher />
           <Link href="/track" onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center text-[11px] uppercase tracking-[0.2em] text-muted">
             Track an order
           </Link>
