@@ -21,6 +21,7 @@ import type {
   FulfilmentStatus,
   Order,
   OrderItem,
+  OrderReview,
   Product,
   Serviceability,
   SessionUser,
@@ -881,6 +882,60 @@ export async function fillProfileFromCheckout(user: SessionUser, name: string, p
   const nextPhone = user.phone || phone;
   if (nextName === user.name && nextPhone === user.phone) return user;
   return updateProfile(user, nextName, nextPhone);
+}
+
+export async function saveOrderReview(input: {
+  orderId: string;
+  email: string;
+  ratings: { productId: string; rating: number }[];
+  feedback: string;
+  recommendations: string;
+}) {
+  const email = normalizeEmail(input.email);
+  const next = await updateState((state) => {
+    const order = state.orders.find((entry) => entry.id.toLowerCase() === input.orderId.trim().toLowerCase());
+    if (!order || order.paymentStatus !== "paid") throw new ShopError("We could not find a paid order with those details.", 404);
+    if (normalizeEmail(order.email || order.address.email) !== email) {
+      throw new ShopError("We could not find a paid order with those details.", 404);
+    }
+    const bought = new Set(order.items.map((item) => item.productId));
+    const ratings = input.ratings
+      .filter((entry) => bought.has(entry.productId))
+      .map((entry) => ({
+        productId: entry.productId,
+        name: order.items.find((item) => item.productId === entry.productId)?.name || entry.productId,
+        rating: Math.round(entry.rating * 10) / 10,
+      }));
+    const review: OrderReview = {
+      ratings,
+      feedback: input.feedback.trim(),
+      recommendations: input.recommendations.trim(),
+      submittedAt: new Date().toISOString(),
+    };
+    if (!ratings.length && !review.feedback && !review.recommendations) {
+      throw new ShopError("Add a rating, a note, or a recommendation, or skip for now.");
+    }
+    order.review = review;
+    order.updatedAt = review.submittedAt;
+  });
+  const saved = next.orders.find((entry) => entry.id.toLowerCase() === input.orderId.trim().toLowerCase());
+  if (!saved?.review) throw new ShopError("The rating could not be saved.", 500);
+  const lines = [
+    saved.review.ratings.map((entry) => `${entry.name}: ${entry.rating} / 5`).join("; "),
+    saved.review.feedback ? `Feedback: ${saved.review.feedback}` : "",
+    saved.review.recommendations ? `Recommendations: ${saved.review.recommendations}` : "",
+  ].filter(Boolean);
+  await saveMessage({
+    name: saved.address.fullName || "AURA buyer",
+    email: saved.email,
+    phone: saved.phone,
+    message: lines.join("\n") || "Buyer rating saved with the order.",
+    kind: "feedback",
+    fragrance: saved.review.ratings.map((entry) => entry.name).join(", "),
+    fromBuyer: true,
+    orderId: saved.id,
+  });
+  return saved;
 }
 
 export async function saveMessage(input: {

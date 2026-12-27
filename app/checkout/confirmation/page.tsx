@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { OrderReviewForm } from "@/components/order-review-form";
 import { useShop } from "@/components/shop-context";
 import { formatInr, formatWhenTime, shipmentTrackUrl } from "@/lib/format";
 import { trackPurchase } from "@/lib/meta-pixel";
@@ -163,6 +164,7 @@ function Confirmation() {
               </li>
             ))}
           </ol>
+          <OrderReviewForm order={order} />
         </>
       ) : (
         <p className="mt-4 text-muted">If you just paid, the confirmation is stored in this browser. You can also track it with the order id.</p>
