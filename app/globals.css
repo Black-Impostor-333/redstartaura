@@ -367,10 +367,10 @@ body[data-bag-bar="1"] {
 .decimal-star {
   position: relative;
   display: inline-block;
-  width: 1.85rem;
-  height: 1.85rem;
-  font-size: 1.7rem;
-  line-height: 1.85rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 2.15rem;
+  line-height: 2.75rem;
   color: #d9d3c5;
 }
 

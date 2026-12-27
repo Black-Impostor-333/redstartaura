@@ -6,6 +6,8 @@ function formatRating(value: number) {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
 
+const QUICK_RATINGS = [1, 2, 3, 4, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5];
+
 export function DecimalStars({
   id,
   value,
@@ -50,7 +52,23 @@ export function DecimalStars({
             </span>
           ))}
         </div>
-        <p className="text-sm tabular-nums text-muted">{value ? `${formatRating(value)} / 5` : "Tap a star, including tenths such as 4.1, 4.2, or 4.5"}</p>
+        <p className="text-sm tabular-nums text-muted">{value ? `${formatRating(value)} / 5` : "Tap a star, then a tenth such as 4.1, 4.2, or 4.5"}</p>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={`${label} tenths`}>
+        {QUICK_RATINGS.map((rating) => {
+          const selected = value === rating;
+          return (
+            <button
+              key={rating}
+              type="button"
+              className={`family-chip ${selected ? "is-active" : ""}`}
+              aria-pressed={selected}
+              onClick={() => onChange(rating)}
+            >
+              {formatRating(rating)}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

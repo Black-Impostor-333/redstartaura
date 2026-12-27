@@ -15,15 +15,16 @@ export function FindYourScent({ preference }: { preference?: ScentPreference }) 
   const shop = useShop();
   const [mood, setMood] = useState<ScentMoodId>("fresh-citrus");
   const selected = SCENT_MOODS.find((entry) => entry.id === mood) ?? SCENT_MOODS[0];
-  const matches = useMemo(() => {
+  const { matches, hint } = useMemo(() => {
     const listed = shop.products.filter(isListed);
     const moodMatches = selected.productIds
       .map((id) => listed.find((product) => product.id === id))
       .filter((product): product is NonNullable<typeof product> => Boolean(product));
-    if (!preference) return moodMatches;
+    if (!preference) return { matches: moodMatches, hint: selected.hint };
     const preferred = filterByPreference(listed, preference).products;
     const overlap = moodMatches.filter((product) => preferred.some((entry) => entry.id === product.id));
-    return overlap.length ? overlap : preferred;
+    if (overlap.length) return { matches: overlap, hint: selected.hint };
+    return { matches: preferred, hint: "These bottles match the scent answers above." };
   }, [preference, selected, shop.products]);
 
   return (
@@ -51,7 +52,7 @@ export function FindYourScent({ preference }: { preference?: ScentPreference }) 
             );
           })}
         </div>
-        <p className="mt-4 text-sm text-muted">{selected.hint}</p>
+        <p className="mt-4 text-sm text-muted">{hint}</p>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {matches.map((product) => {
             const size = primarySize(product);
