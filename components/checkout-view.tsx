@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button, Field, Input, Select } from "@/components/ui";
+import { useLanguage } from "@/components/language-provider";
 import { useShop } from "@/components/shop-context";
 import { formatInr } from "@/lib/format";
 import { INDIAN_STATES, PINCODE_FORMAT_MESSAGE, PINCODE_PATTERN, isIndianMobile, normalizePhone } from "@/lib/india";
@@ -29,6 +30,7 @@ const empty = {
 
 export function CheckoutView() {
   const shop = useShop();
+  const { t } = useLanguage();
   const router = useRouter();
   const params = useSearchParams();
   const mode = params.get("mode");
@@ -305,13 +307,13 @@ export function CheckoutView() {
     router.push(`/checkout/confirmation?order=${encodeURIComponent(order.id)}`);
   }
 
-  if (mode === "now" && buyNow === null) return <p className="px-6 py-20">Preparing checkout…</p>;
+  if (mode === "now" && buyNow === null) return <p className="px-6 py-20">{t("Preparing checkout…")}</p>;
   if (!rows.length) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
-        <h1 className="font-serif text-5xl">Nothing to check out.</h1>
+        <h1 className="font-serif text-5xl">{t("Nothing to check out.")}</h1>
         <Link href="/shop" className="mt-6 inline-block text-[11px] uppercase tracking-[0.2em]">
-          Return to the shop
+          {t("Return to the shop")}
         </Link>
       </div>
     );
@@ -324,36 +326,36 @@ export function CheckoutView() {
     <form onSubmit={pay} className="mx-auto grid max-w-5xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.15fr_0.85fr]">
       <div className="space-y-8">
         <div>
-          <p className="eyebrow text-muted">Checkout</p>
-          <h1 className="mt-3 font-serif text-6xl">Delivery</h1>
+          <p className="eyebrow text-muted">{t("Checkout")}</p>
+          <h1 className="mt-3 font-serif text-6xl">{t("Delivery")}</h1>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Full name" htmlFor="fullName" error={fields["address.fullName"]}>
+          <Field label={t("Full name")} htmlFor="fullName" error={fields["address.fullName"]}>
             <Input id="fullName" required autoComplete="name" value={form.fullName} onChange={(event) => setForm({ ...form, fullName: event.target.value })} onInput={(event) => setForm({ ...form, fullName: event.currentTarget.value })} aria-invalid={Boolean(fields["address.fullName"])} />
           </Field>
-          <Field label="Mobile" htmlFor="phone" error={fields["address.phone"]}>
+          <Field label={t("Mobile")} htmlFor="phone" error={fields["address.phone"]}>
             <Input id="phone" required inputMode="tel" autoComplete="tel" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} onInput={(event) => setForm({ ...form, phone: event.currentTarget.value })} aria-invalid={Boolean(fields["address.phone"])} />
           </Field>
-          <Field label="Email" htmlFor="email" error={fields["address.email"]}>
+          <Field label={t("Email")} htmlFor="email" error={fields["address.email"]}>
             <Input id="email" required type="email" autoComplete="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} onInput={(event) => setForm({ ...form, email: event.currentTarget.value })} className="sm:col-span-2" aria-invalid={Boolean(fields["address.email"])} />
           </Field>
-          <Field label="Address" htmlFor="line1" error={fields["address.line1"]}>
+          <Field label={t("Address")} htmlFor="line1" error={fields["address.line1"]}>
             <Input id="line1" required autoComplete="address-line1" value={form.line1} onChange={(event) => setForm({ ...form, line1: event.target.value })} onInput={(event) => setForm({ ...form, line1: event.currentTarget.value })} className="sm:col-span-2" />
           </Field>
-          <Field label="Address line 2" htmlFor="line2">
+          <Field label={t("Address line 2")} htmlFor="line2">
             <Input id="line2" autoComplete="address-line2" value={form.line2} onChange={(event) => setForm({ ...form, line2: event.target.value })} />
           </Field>
-          <Field label="City" htmlFor="city" error={fields["address.city"]}>
+          <Field label={t("City")} htmlFor="city" error={fields["address.city"]}>
             <Input id="city" required autoComplete="address-level2" value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} onInput={(event) => setForm({ ...form, city: event.currentTarget.value })} />
           </Field>
-          <Field label="State" htmlFor="state" error={fields["address.state"]}>
+          <Field label={t("State")} htmlFor="state" error={fields["address.state"]}>
             <Select id="state" value={form.state} onChange={(event) => setForm({ ...form, state: event.target.value })}>
               {INDIAN_STATES.map((state) => (
                 <option key={state}>{state}</option>
               ))}
             </Select>
           </Field>
-          <Field label="Pincode" htmlFor="pincode" error={fields["address.pincode"]}>
+          <Field label={t("Pincode")} htmlFor="pincode" error={fields["address.pincode"]}>
             <Input
               id="pincode"
               required
@@ -376,14 +378,14 @@ export function CheckoutView() {
         </div>
         <p className={delivery && !delivery.serviceable ? "text-sm text-red-800" : "text-sm text-muted"} aria-live="polite" role={delivery && !delivery.serviceable ? "alert" : undefined}>
           {delivery?.serviceable
-            ? "Choose a delivery speed. Express is the faster Delhivery lane when it is available for your pincode."
+            ? t("Choose a delivery speed. Express is the faster Delhivery lane when it is available for your pincode.")
             : delivery
-              ? delivery.message
-              : "Enter your pincode to calculate shipping."}
+              ? t(delivery.message)
+              : t("Enter your pincode to calculate shipping.")}
         </p>
         {delivery?.serviceable && delivery.options && delivery.options.length > 0 ? (
           <fieldset className="space-y-2">
-            <legend className="text-[11px] uppercase tracking-[0.18em] text-muted">Delivery</legend>
+            <legend className="text-[11px] uppercase tracking-[0.18em] text-muted">{t("Delivery")}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {delivery.options.map((option) => {
                 const selected = (delivery.shippingMode || shippingPlan) === option.mode;
@@ -396,9 +398,9 @@ export function CheckoutView() {
                     onClick={() => setShippingPlan(option.mode)}
                     className={`min-h-11 border px-4 py-3 text-left text-sm ${selected ? "border-navy bg-navy text-ice" : "border-line bg-white"}`}
                   >
-                    <span className="block font-medium">{option.label}</span>
+                    <span className="block font-medium">{t(option.label)}</span>
                     <span className={`mt-1 block text-xs ${selected ? "text-ice/80" : "text-muted"}`}>
-                      about {option.etaDays} day{option.etaDays === 1 ? "" : "s"} · {formatInr(option.shippingInr)}
+                      {t(`about ${option.etaDays} day${option.etaDays === 1 ? "" : "s"}`)} · {formatInr(option.shippingInr)}
                     </span>
                   </button>
                 );
@@ -406,37 +408,37 @@ export function CheckoutView() {
             </div>
           </fieldset>
         ) : null}
-        <Field label="Discount code" htmlFor="code" error={fields.discountCode || discountError}>
-          <Input id="code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder={shop.offers[0]?.code || "Code"} />
+        <Field label={t("Discount code")} htmlFor="code" error={fields.discountCode || discountError ? t(fields.discountCode || discountError || "") : undefined}>
+          <Input id="code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} placeholder={shop.offers[0]?.code || t("Code")} />
         </Field>
         <ul className="text-sm text-muted">
           {SELECT_SAVE_OFFERS.map((offer) => (
-            <li key={offer.units}>{offer.label}</li>
+            <li key={offer.units}>{t(offer.label)}</li>
           ))}
           {shop.offers.map((offer) => (
             <li key={offer.code}>
-              {offer.code} — {offer.label}
-              {offer.code.toUpperCase() === REMEMBERED_CODE ? ` ${REMEMBERED_REPEAT_MESSAGE}` : ""}
+              {offer.code} — {t(offer.label)}
+              {offer.code.toUpperCase() === REMEMBERED_CODE ? ` ${t(REMEMBERED_REPEAT_MESSAGE)}` : ""}
             </li>
           ))}
         </ul>
         {error ? (
           <p className="text-sm text-red-800" role="alert">
-            {error}
+            {t(error)}
           </p>
         ) : null}
         <Button type="submit" disabled={paying || !detailsReady || !delivery?.serviceable || Boolean(discountError)}>
-          {paying ? (shop.payments === "razorpay" ? "Redirecting to Razorpay…" : "Placing the order") : shop.payments === "razorpay" ? "Pay with Razorpay" : "Place preview order"}
+          {paying ? (shop.payments === "razorpay" ? t("Redirecting to Razorpay…") : t("Placing the order")) : shop.payments === "razorpay" ? t("Pay with Razorpay") : t("Place preview order")}
         </Button>
         <p className="text-xs leading-5 text-muted">
           {shop.payments === "razorpay"
-            ? "You will be taken to Razorpay to pay by UPI, card, or netbanking."
-            : "No charge is made. Connect Razorpay keys to take a real test payment."}{" "}
-          {shop.shipping === "delhivery" ? "Delhivery books the shipment after payment." : "A preview airway bill is created until Delhivery is connected."}
+            ? t("You will be taken to Razorpay to pay by UPI, card, or netbanking.")
+            : t("No charge is made. Connect Razorpay keys to take a real test payment.")}{" "}
+          {shop.shipping === "delhivery" ? t("Delhivery books the shipment after payment.") : t("A preview airway bill is created until Delhivery is connected.")}
         </p>
       </div>
       <aside className="h-fit border border-line bg-paper p-6">
-        <h2 className="font-serif text-3xl">Order</h2>
+        <h2 className="font-serif text-3xl">{t("Order")}</h2>
         <ul className="mt-4 space-y-3 text-sm">
           {rows.map(({ line, product, size }) => {
             const unit = lineUnitPrice(size.priceInr, line.premiumBottle);
@@ -444,7 +446,7 @@ export function CheckoutView() {
               <li key={cartLineKey(line)} className="flex justify-between gap-4">
                 <span>
                   {product.name} · {size.label}
-                  {line.premiumBottle ? " · Premium bottle" : ""} × {line.qty}
+                  {line.premiumBottle ? ` · ${t("Premium bottle")}` : ""} × {line.qty}
                 </span>
                 <span className="tabular-nums">{formatInr(unit * line.qty)}</span>
               </li>
@@ -452,30 +454,30 @@ export function CheckoutView() {
           })}
         </ul>
         <p className="mt-4 flex justify-between border-t border-line pt-4 text-sm">
-          <span>Subtotal</span>
+          <span>{t("Subtotal")}</span>
           <span className="tabular-nums">{formatInr(subtotal)}</span>
         </p>
         {quantity.discount > 0 ? (
           <p className="mt-2 flex justify-between gap-4 text-sm text-muted">
-            <span>{quantity.label}</span>
+            <span>{t(quantity.label)}</span>
             <span className="shrink-0 whitespace-nowrap tabular-nums">−{formatInr(quantity.discount)}</span>
           </p>
         ) : null}
         {codeDiscount > 0 ? (
           <p className="mt-2 flex justify-between text-sm text-muted">
-            <span>{stillQuote?.label || `Discount${discountQuote.code ? ` ${discountQuote.code}` : ""}`}</span>
+            <span>{stillQuote?.label ? t(stillQuote.label) : `${t("Discount")}${discountQuote.code ? ` ${discountQuote.code}` : ""}`}</span>
             <span className="tabular-nums">−{formatInr(codeDiscount)}</span>
           </p>
         ) : null}
         <p className="mt-2 flex justify-between text-sm text-muted">
-          <span>Shipping{delivery?.shippingMode ? ` · ${delivery.shippingMode}` : ""}</span>
+          <span>{t("Shipping")}{delivery?.shippingMode ? ` · ${t(delivery.shippingMode)}` : ""}</span>
           <span className="tabular-nums">{shipping === null ? "—" : formatInr(shipping)}</span>
         </p>
         {delivery?.serviceable && delivery.etaDays ? (
-          <p className="mt-1 text-xs text-muted">About {delivery.etaDays} day{delivery.etaDays === 1 ? "" : "s"} after dispatch</p>
+          <p className="mt-1 text-xs text-muted">{t(`About ${delivery.etaDays} day${delivery.etaDays === 1 ? "" : "s"} after dispatch`)}</p>
         ) : null}
         <p className="mt-3 flex justify-between font-serif text-2xl">
-          <span>Total to pay</span>
+          <span>{t("Total to pay")}</span>
           <span className="tabular-nums">{total === null ? "—" : formatInr(total)}</span>
         </p>
       </aside>

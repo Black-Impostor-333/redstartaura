@@ -11,7 +11,7 @@ export function Mark({ className }: { className?: string }) {
 
 export function Wordmark({ className, mark = true }: { className?: string; mark?: boolean }) {
   return (
-    <span className={classNames("inline-flex items-center gap-2.5", className)}>
+    <span className={classNames("inline-flex items-center gap-2.5", className)} data-no-translate="true">
       {mark ? <Mark className="h-7 w-7" /> : null}
       <span className="text-[15px] font-medium tracking-[0.42em]">AURA</span>
     </span>

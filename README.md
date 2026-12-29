@@ -44,6 +44,8 @@ No Firebase, Razorpay, or Delhivery keys are required. Without them the shop run
 
 Home, shop (filter by scent family), product, our story, contact, bag, checkout, order confirmation, tracking, account, FAQ, privacy, terms, shipping and returns, and the atelier at `/admin`.
 
+The header has a Language control. Visitors can read the shop in English, Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, or Urdu. The choice is remembered in the browser. Brand and fragrance names such as AURA, Zest, Bloom, and Still stay in their original spelling. The atelier stays in English.
+
 Photographs live in `public/products/`. Replace a file, or upload another from the fragrance editor. The image field on each product is the path the shop renders.
 
 ## Environment
