@@ -18,6 +18,80 @@ html {
   scroll-behavior: smooth;
 }
 
+html[data-lang="hi"],
+html[data-lang="mr"] {
+  --font-sans: var(--font-noto-devanagari), var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-noto-devanagari), var(--font-cormorant), "Times New Roman", serif;
+}
+
+html[data-lang="bn"] {
+  --font-sans: var(--font-noto-bengali), var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-noto-bengali), var(--font-cormorant), "Times New Roman", serif;
+}
+
+html[data-lang="ta"] {
+  --font-sans: var(--font-noto-tamil), var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-noto-tamil), var(--font-cormorant), "Times New Roman", serif;
+}
+
+html[data-lang="te"] {
+  --font-sans: var(--font-noto-telugu), var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-noto-telugu), var(--font-cormorant), "Times New Roman", serif;
+}
+
+html[data-lang="gu"] {
+  --font-sans: var(--font-noto-gujarati), var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-noto-gujarati), var(--font-cormorant), "Times New Roman", serif;
+}
+
+html[data-lang="kn"] {
+  --font-sans: var(--font-noto-kannada), var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-noto-kannada), var(--font-cormorant), "Times New Roman", serif;
+}
+
+html[data-lang="ml"] {
+  --font-sans: var(--font-noto-malayalam), var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-noto-malayalam), var(--font-cormorant), "Times New Roman", serif;
+}
+
+html[data-lang="pa"] {
+  --font-sans: var(--font-noto-gurmukhi), var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-noto-gurmukhi), var(--font-cormorant), "Times New Roman", serif;
+}
+
+html[data-lang="ur"] {
+  --font-sans: var(--font-noto-naskh), var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-noto-naskh), var(--font-cormorant), "Times New Roman", serif;
+}
+
+.language-switcher {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.language-switcher-label {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.language-switcher select {
+  min-height: 2.5rem;
+  max-width: 8.5rem;
+  border: 1px solid var(--color-line);
+  background: white;
+  padding: 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-ink);
+}
+
+.language-switcher.is-compact select {
+  max-width: 7.2rem;
+}
+
 body {
   background: var(--color-ice);
   color: var(--color-ink);
