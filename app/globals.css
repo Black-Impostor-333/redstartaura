@@ -359,14 +359,6 @@ body[data-bag-bar="1"] {
   box-shadow: 0 0 0 1px rgba(154, 123, 60, 0.18);
 }
 
-html:not([data-scent-pref="saved"]) .scent-reveal {
-  display: none !important;
-}
-
-html[data-scent-pref="saved"]:not([data-scent-hydrated="1"]) .scent-quiz-panel {
-  display: none !important;
-}
-
 .decimal-stars {
   display: inline-flex;
   gap: 0.15rem;

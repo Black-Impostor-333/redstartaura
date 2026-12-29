@@ -100,12 +100,8 @@ export function subscribeScentPreference(listener: () => void) {
 
 export function scentPreferenceSnapshot() {
   try {
-    const raw = localStorage.getItem(SCENT_PREFERENCE_KEY);
-    markScentPreferenceState(Boolean(parseScentPreference(JSON.parse(raw || "null"))));
-    if (typeof document !== "undefined") document.documentElement.setAttribute("data-scent-hydrated", "1");
-    return raw;
+    return localStorage.getItem(SCENT_PREFERENCE_KEY);
   } catch {
-    markScentPreferenceState(false);
     return null;
   }
 }
@@ -118,14 +114,8 @@ export function readStoredPreference(): ScentPreference | null {
   }
 }
 
-export function markScentPreferenceState(saved: boolean) {
-  if (typeof document === "undefined") return;
-  document.documentElement.setAttribute("data-scent-pref", saved ? "saved" : "ask");
-}
-
 export function writeStoredPreference(preference: ScentPreference) {
   localStorage.setItem(SCENT_PREFERENCE_KEY, JSON.stringify(preference));
-  markScentPreferenceState(true);
   preferenceListeners.forEach((listener) => listener());
 }
 

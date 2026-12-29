@@ -8,16 +8,14 @@ import {
   fragranceProfiles,
 } from "@/lib/fragrance-profiles";
 
-export function DiscoverAura({ slugs }: { slugs?: string[] }) {
-  const profiles = slugs?.length ? fragranceProfiles.filter((profile) => slugs.includes(profile.slug)) : fragranceProfiles;
-  if (!profiles.length) return null;
+export function DiscoverAura() {
   return (
     <section className="bg-navy text-ice">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <h2 className="font-serif text-5xl leading-none sm:text-6xl">{discoverTitle}</h2>
         <p className="mt-5 max-w-xl text-lg leading-8 text-silver">{discoverIntro}</p>
         <div className="mt-12 grid gap-6 lg:grid-cols-3">
-          {profiles.map((profile) => (
+          {fragranceProfiles.map((profile) => (
             <Link
               key={profile.slug}
               href={`/product/${profile.slug}`}
