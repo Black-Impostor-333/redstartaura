@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { DiscoverAura } from "@/components/discover-aura";
 import { HomePreferredListings } from "@/components/preferred-listings";
 import { TrustBadges } from "@/components/trust-badges";
 import { publicCatalog } from "@/lib/server/commerce";
@@ -15,43 +14,47 @@ export default async function HomePage() {
   const soon = products.filter(isComingSoon);
   return (
     <>
-      <section className="hero-luxury bg-navy text-ice">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
-          <div className="rise">
-            <p className="eyebrow text-silver">{content.announcement}</p>
-            <div className="gold-rule mt-4" />
-            {isEveningSaleSeason() ? (
-              <p className="mt-3 text-sm text-silver">{isTemporarySaleActive() ? TEMPORARY_SALE_HEADLINE : EVENING_SALE_INVITE}</p>
-            ) : null}
-            <p className="mt-3 text-sm text-silver">{SELECT_SAVE_OFFERS.map((offer) => offer.label).join(" ")} These offers stay on.</p>
-            <h1 className="mt-6 max-w-xl font-serif text-5xl leading-[0.95] font-medium tracking-tight sm:text-7xl">{content.heroLine}</h1>
-            <p className="mt-6 text-[12px] tracking-[0.42em] text-silver">{content.tagline}</p>
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href="/shop" className="hero-cta inline-flex min-h-12 w-full items-center justify-center bg-ice px-6 text-[11px] uppercase tracking-[0.22em] text-navy sm:w-auto">
-                {content.cta}
-              </Link>
-              <a href="#scent-preference" className="inline-flex min-h-12 w-full items-center justify-center border border-silver/50 px-6 text-[11px] uppercase tracking-[0.22em] text-ice sm:w-auto">
-                Find your scent
-              </a>
+      <HomePreferredListings
+        listed={listed}
+        soon={soon}
+        hero={
+          <section className="hero-luxury bg-navy text-ice">
+            <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
+              <div className="rise">
+                <p className="eyebrow text-silver">{content.announcement}</p>
+                <div className="gold-rule mt-4" />
+                {isEveningSaleSeason() ? (
+                  <p className="mt-3 text-sm text-silver">{isTemporarySaleActive() ? TEMPORARY_SALE_HEADLINE : EVENING_SALE_INVITE}</p>
+                ) : null}
+                <p className="mt-3 text-sm text-silver">{SELECT_SAVE_OFFERS.map((offer) => offer.label).join(" ")} These offers stay on.</p>
+                <h1 className="mt-6 max-w-xl font-serif text-5xl leading-[0.95] font-medium tracking-tight sm:text-7xl">{content.heroLine}</h1>
+                <p className="mt-6 text-[12px] tracking-[0.42em] text-silver">{content.tagline}</p>
+                <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <Link href="/shop" className="hero-cta inline-flex min-h-12 w-full items-center justify-center bg-ice px-6 text-[11px] uppercase tracking-[0.22em] text-navy sm:w-auto">
+                    {content.cta}
+                  </Link>
+                  <a href="#find-your-scent" className="inline-flex min-h-12 w-full items-center justify-center border border-silver/50 px-6 text-[11px] uppercase tracking-[0.22em] text-ice sm:w-auto">
+                    Find your scent
+                  </a>
+                </div>
+                <div className="mt-8">
+                  <TrustBadges tone="dark" />
+                </div>
+              </div>
+              <div className="rise rise-delay hero-frame relative min-h-[320px] sm:min-h-[460px]">
+                <Image
+                  src="/products/aura-hero.jpg"
+                  alt="Three AURA eaux de parfum — citrus, floral, and amber — on midnight stone"
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
             </div>
-            <div className="mt-8">
-              <TrustBadges tone="dark" />
-            </div>
-          </div>
-          <div className="rise rise-delay hero-frame relative min-h-[320px] sm:min-h-[460px]">
-            <Image
-              src="/products/aura-hero.jpg"
-              alt="Three AURA eaux de parfum — citrus, floral, and amber — on midnight stone"
-              fill
-              priority
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-        </div>
-      </section>
-      <HomePreferredListings listed={listed} soon={soon} />
-      <DiscoverAura />
+          </section>
+        }
+      />
       <section className="border-y border-line bg-paper">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
           <div>

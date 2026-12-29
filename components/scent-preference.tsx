@@ -43,7 +43,9 @@ export function useScentPreference() {
     setEditing(false);
   }
 
-  return { ready, preference, editing, setEditing, save };
+  const answered = Boolean(preference) && !editing;
+
+  return { ready, preference, editing, setEditing, save, answered };
 }
 
 export function ScentPreferenceQuiz({
@@ -65,7 +67,7 @@ export function ScentPreferenceQuiz({
   const canSave = Boolean(strength) && tastes.length > 0;
 
   return (
-    <section id="scent-preference" className="scent-quiz scroll-mt-32 border border-line bg-paper p-5 sm:p-8" aria-labelledby="scent-preference-title">
+    <section id="scent-preference" className="scent-quiz scent-quiz-panel scroll-mt-32 border border-line bg-paper p-5 sm:p-8" aria-labelledby="scent-preference-title">
       <p className="eyebrow text-gold">Before the bottles</p>
       <h2 id="scent-preference-title" className="mt-3 max-w-xl font-serif text-4xl leading-none sm:text-5xl">
         What kind of perfume do you like?

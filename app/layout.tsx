@@ -50,8 +50,14 @@ export const dynamic = "force-dynamic";
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const catalog = await publicCatalog();
   return (
-    <html lang="en" className={`${outfit.variable} ${cormorant.variable} h-full`}>
+    <html lang="en" className={`${outfit.variable} ${cormorant.variable} h-full`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col antialiased">
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{var r=localStorage.getItem("aura.scentPreference.v1");document.documentElement.setAttribute("data-scent-pref",r?"saved":"ask")}catch(e){document.documentElement.setAttribute("data-scent-pref","ask")}',
+          }}
+        />
         <a className="skip" href="#main">
           Skip to content
         </a>
