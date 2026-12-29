@@ -164,7 +164,7 @@ service cloud.firestore {
           "id", "userId", "email", "phone", "address", "items", "subtotal", "discount",
           "discountCode", "shipping", "total", "paymentStatus", "paymentMethod",
           "razorpayOrderId", "razorpayPaymentId", "razorpayPaymentLinkId", "razorpayReferenceId", "ownerNotifiedAt", "buyerNotifiedAt", "buyerTrackingAt",
-          "fulfilmentStatus", "shipment", "timeline", "createdAt", "updatedAt"
+          "fulfilmentStatus", "shipment", "timeline", "review", "createdAt", "updatedAt"
         ])
         && data.id is string && data.id.size() >= 6 && data.id.size() <= 40
         && data.email is string && data.email.size() <= 120
@@ -182,7 +182,14 @@ service cloud.firestore {
         && isIso(data.createdAt)
         && isIso(data.updatedAt)
         && (!("userId" in data) || (data.userId is string && data.userId.size() <= 128))
-        && (!("discountCode" in data) || (data.discountCode is string && data.discountCode.size() <= 40));
+        && (!("discountCode" in data) || (data.discountCode is string && data.discountCode.size() <= 40))
+        && (!("review" in data) || (
+          data.review is map
+          && data.review.ratings is list && data.review.ratings.size() <= 12
+          && data.review.feedback is string && data.review.feedback.size() <= 2000
+          && data.review.recommendations is string && data.review.recommendations.size() <= 2000
+          && isIso(data.review.submittedAt)
+        ));
     }
 
     function canReadOrder() {

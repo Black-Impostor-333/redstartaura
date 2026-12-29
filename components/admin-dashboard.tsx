@@ -364,6 +364,16 @@ function Orders({
             {order.address.fullName} · {order.email} · {order.phone} · {formatWhen(order.createdAt)}
           </p>
           <p className="mt-2 text-sm">{order.items.map((item) => `${item.name} ${item.sizeLabel} × ${item.qty}`).join(", ")}</p>
+          {order.review ? (
+            <div className="mt-3 border-t border-line pt-3 text-sm leading-6">
+              <p className="font-medium">Buyer rating</p>
+              {order.review.ratings.length ? (
+                <p>{order.review.ratings.map((entry) => `${entry.name}: ${entry.rating} / 5`).join(" · ")}</p>
+              ) : null}
+              {order.review.feedback ? <p className="mt-1">Feedback: {order.review.feedback}</p> : null}
+              {order.review.recommendations ? <p className="mt-1">Recommendations: {order.review.recommendations}</p> : null}
+            </div>
+          ) : null}
           <p className="mt-2 text-sm">
             {order.paymentStatus === "paid" ? "Paid" : "Awaiting payment"} · {order.paymentMethod === "preview" ? "Preview payment" : "Razorpay"} · {order.shipment?.awb ? `Waybill ${order.shipment.awb}` : "No waybill yet"}
             {shipmentTrackUrl(order.shipment) ? (

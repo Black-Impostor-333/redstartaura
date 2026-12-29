@@ -125,6 +125,19 @@ export type ShipmentInfo = {
 
 export type FulfilmentStatus = "processing" | "dispatched" | "delivered" | "cancelled";
 
+export type OrderRating = {
+  productId: string;
+  name: string;
+  rating: number;
+};
+
+export type OrderReview = {
+  ratings: OrderRating[];
+  feedback: string;
+  recommendations: string;
+  submittedAt: string;
+};
+
 export type Order = {
   id: string;
   userId?: string;
@@ -150,6 +163,7 @@ export type Order = {
   fulfilmentStatus: FulfilmentStatus;
   shipment?: ShipmentInfo;
   timeline: TimelineEvent[];
+  review?: OrderReview;
   createdAt: string;
   updatedAt: string;
 };

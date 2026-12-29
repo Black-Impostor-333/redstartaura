@@ -60,6 +60,29 @@ export const feedbackSchema = z.object({
   company: z.string().max(80).optional().default(""),
 });
 
+const tenthRating = z
+  .number()
+  .min(1, "Rate from 1 to 5")
+  .max(5, "Rate from 1 to 5")
+  .refine((value) => Math.abs(value * 10 - Math.round(value * 10)) < 1e-6, "Use tenths, such as 4.1, 4.2, or 4.5");
+
+export const orderReviewSchema = z.object({
+  orderId: z.string().trim().min(6).max(40),
+  email: z.string().trim().email("Enter a valid email").max(120).transform(normalizeEmail),
+  ratings: z
+    .array(
+      z.object({
+        productId: z.string().trim().min(1).max(80),
+        rating: tenthRating,
+      }),
+    )
+    .max(12)
+    .optional()
+    .default([]),
+  feedback: z.string().trim().max(2000).optional().default(""),
+  recommendations: z.string().trim().max(2000).optional().default(""),
+});
+
 export const authSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   email: z.string().trim().email("Enter a valid email").max(120).transform(normalizeEmail),

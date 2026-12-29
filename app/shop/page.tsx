@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OfferStrip } from "@/components/offer-strip";
-import { ProductCard } from "@/components/product-card";
+import { ShopPreferredListings } from "@/components/preferred-listings";
 import { TrustBadges } from "@/components/trust-badges";
 import { publicCatalog } from "@/lib/server/commerce";
 import { FAMILY_ORDER, SELECT_SAVE_OFFERS, isComingSoon, isListed } from "@/lib/pricing";
@@ -20,7 +20,6 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const soon = products.filter(isComingSoon);
   const families = FAMILY_ORDER.filter((name) => listed.some((product) => product.families.includes(name)));
   const current = family && families.includes(family) ? family : "";
-  const visible = current ? listed.filter((product) => product.families.includes(current)) : listed;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
@@ -59,26 +58,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           </Link>
         ))}
       </div>
-      {visible.length ? (
-        <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      ) : (
-        <p className="mt-16 text-muted">Nothing in that family is listed right now.</p>
-      )}
-      {!current && soon.length ? (
-        <section className="mt-20">
-          <p className="eyebrow text-muted">Next from the house</p>
-          <h2 className="mt-3 font-serif text-4xl">Coming soon</h2>
-          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {soon.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <ShopPreferredListings listed={listed} soon={soon} family={current} />
     </div>
   );
 }

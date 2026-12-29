@@ -1,9 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { DiscoverAura } from "@/components/discover-aura";
-import { FindYourScent } from "@/components/find-your-scent";
-import { OfferStrip } from "@/components/offer-strip";
-import { ProductCard } from "@/components/product-card";
+import { HomePreferredListings } from "@/components/preferred-listings";
 import { TrustBadges } from "@/components/trust-badges";
 import { publicCatalog } from "@/lib/server/commerce";
 import { SELECT_SAVE_OFFERS, isComingSoon, isListed } from "@/lib/pricing";
@@ -32,7 +30,7 @@ export default async function HomePage() {
               <Link href="/shop" className="hero-cta inline-flex min-h-12 w-full items-center justify-center bg-ice px-6 text-[11px] uppercase tracking-[0.22em] text-navy sm:w-auto">
                 {content.cta}
               </Link>
-              <a href="#find-your-scent" className="inline-flex min-h-12 w-full items-center justify-center border border-silver/50 px-6 text-[11px] uppercase tracking-[0.22em] text-ice sm:w-auto">
+              <a href="#scent-preference" className="inline-flex min-h-12 w-full items-center justify-center border border-silver/50 px-6 text-[11px] uppercase tracking-[0.22em] text-ice sm:w-auto">
                 Find your scent
               </a>
             </div>
@@ -52,37 +50,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-      <FindYourScent />
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <div className="flex items-end justify-between gap-6">
-          <div>
-            <p className="eyebrow text-muted">The collection</p>
-            <h2 className="mt-3 font-serif text-5xl">Now in the house</h2>
-          </div>
-          <Link href="/shop" className="hidden text-[11px] uppercase tracking-[0.2em] text-muted sm:inline">
-            View all
-          </Link>
-        </div>
-        <div className="mt-6">
-          <OfferStrip />
-        </div>
-        <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {listed.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-        {soon.length ? (
-          <div className="mt-20">
-            <p className="eyebrow text-muted">Next from the house</p>
-            <h2 className="mt-3 font-serif text-4xl">Coming soon</h2>
-            <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {soon.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          </div>
-        ) : null}
-      </section>
+      <HomePreferredListings listed={listed} soon={soon} />
       <DiscoverAura />
       <section className="border-y border-line bg-paper">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2">

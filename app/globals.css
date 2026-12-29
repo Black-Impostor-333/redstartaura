@@ -428,3 +428,45 @@ body[data-bag-bar="1"] {
   background: #0b1424;
   color: #f3f2ee;
 }
+
+.scent-quiz {
+  box-shadow: 0 0 0 1px rgba(154, 123, 60, 0.18);
+}
+
+.decimal-stars {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+
+.decimal-star {
+  position: relative;
+  display: inline-block;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 2.15rem;
+  line-height: 2.75rem;
+  color: #d9d3c5;
+}
+
+.decimal-star-glyph,
+.decimal-star-fill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.decimal-star-fill {
+  color: #9a7b3c;
+}
+
+.decimal-star-hit {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  width: 10%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
