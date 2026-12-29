@@ -103,6 +103,7 @@ export function translateText(lang: LanguageCode, value: string) {
   if (exact) return `${leading}${exact}${trailing}`;
 
   const patterns: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
+    [/^(Mild|Strong) · (.+)$/, (match) => `${lookup(lang, match[1]) || match[1]} · ${match[2].split(", ").map((taste) => lookup(lang, taste) || taste).join(", ")}`],
     [/^Bag · (\d+) bottles?$/, (match) => `${lookup(lang, "Bag") || "Bag"} · ${match[1]} ${lookup(lang, Number(match[1]) === 1 ? "bottle" : "bottles") || (Number(match[1]) === 1 ? "bottle" : "bottles")}`],
     [/^Bag (\d+)$/, (match) => `${lookup(lang, "Bag") || "Bag"} ${match[1]}`],
     [/^Only (\d+) left\.$/, (match) => `${lookup(lang, "Only") || "Only"} ${match[1]} ${lookup(lang, "left.") || "left."}`],
